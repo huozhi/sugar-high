@@ -14,6 +14,7 @@ const modules = await Promise.all(roots.map(async root => ({
 })))
 const cases = {
  javascript: ['javascript', 'export function greeting(user) { const label = "hello"; return user.name + label; }\n'],
+ comparisons: ['javascript', 'checks.push(value < limit, count < max, index < length, start < end)\n'],
  typescript: ['typescript', 'interface User { name: string; active: boolean }\nconst greet = <T extends User>(user: T): string => user.name;\n'],
  jsx: ['javascript', 'const view = <Panel title="hello" active={user.active}><span>{user.name}</span></Panel>;\n'],
  escapes: ['javascript', String.raw`const text = "a\\b\"c"; const pattern = /[\/]foo/g; const label = ` + '`hello ${name}`;\n'],
