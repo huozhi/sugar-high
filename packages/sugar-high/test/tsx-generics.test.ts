@@ -15,6 +15,7 @@ describe('TypeScript generics surrounded by JSX', () => {
     ['const identity = <T extends (value: string) => number>(value: T) => value;', ['extends => keyword', 'string => keyword', 'number => keyword']],
     ['const identity = <T extends { id: string; active: boolean }>(value: T) => value;', ['string => keyword', 'boolean => keyword', 'value => identifier']],
     ['a < b; c > d;', ['a => identifier', 'b => identifier', 'c => identifier', 'd => identifier']],
+    ['const checks = [a < b, <T,>(value: T) => value];', ['a => identifier', 'T => class', 'value => identifier']],
   ])('keeps type syntax in JavaScript mode: %s', (snippet, expected) => {
     const input = snippet + '\nconst after = 1;'
     const tokens = tokenize(input, typescript)

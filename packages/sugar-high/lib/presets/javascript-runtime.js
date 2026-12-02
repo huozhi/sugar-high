@@ -97,8 +97,9 @@ function isLikelyTypeScript(code) {
 }
 
 /** Find the end of a balanced type argument list, including quoted literal types. */
-function typeArgumentEnd(code, startIndex) {
-  let depth = 0
+function typeArgumentEnd(code, startIndex, unmatched) {
+  if (unmatched.has(startIndex)) return -1
+  const openings = []
   let braces = 0
   for (let i = startIndex; i < code.length; i++) {
     const ch = code[i]
@@ -110,23 +111,25 @@ function typeArgumentEnd(code, startIndex) {
     } else if (ch === '{') {
       braces++
     } else if (ch === '}') {
-      if (!braces) return -1
+      if (!braces) break
       braces--
     } else if (ch === ';' && !braces) {
-      return -1
+      break
     } else if (ch === '<') {
-      depth++
+      openings.push(i)
     } else if (ch === '>' && code[i - 1] !== '=') {
-      if (--depth === 0) return i + 1
+      openings.pop()
+      if (openings.length === 0) return i + 1
     }
   }
+  // Each still-open `<` would hit the same boundary or an earlier one.
+  for (const index of openings) unmatched.add(index)
   return -1
 }
 
 /** Detect `<T, U = ...>(...) => ...` without entering JSX mode. */
-function isTypeParameterListStart(code, startIndex) {
-  const end = typeArgumentEnd(code, startIndex)
-  if (end < 0 || !/^\s*\(/.test(code.slice(end))) return false
+function isTypeParameterListStart(code, end) {
+  if (!/^\s*\(/.test(code.slice(end))) return false
   return /\)\s*(?::[\s\S]{0,120}?)?=>/.test(code.slice(end, end + 320))
 }
 
@@ -289,6 +292,7 @@ function tokenize(code, options) {
   // Each nested element or fragment saves its parent's tag and expression state.
   /** @type {Array<[0 | 1 | 2, number, number]>} */
   const jsxContexts = []
+  const unmatchedTypeArguments = new Set()
   /** @param {0 | 1} tag */
   const openJsx = (tag) => {
     jsxContexts.push([__jsxTag, __jsxExprDepth, __jsxTagExpr])
@@ -461,9 +465,8 @@ function tokenize(code, options) {
       const lhs = current.trim() || last[1]
       const followsValue = (isIdentifier(lhs) && !hasKeyword(lhs)) ||
         isCls(lhs) || lhs === ')' || lhs === ']'
-      const end = (followsValue || isTypeParameterListStart(code, i))
-        ? typeArgumentEnd(code, i) : -1
-      if (end > i) {
+      const end = typeArgumentEnd(code, i, unmatchedTypeArguments)
+      if (end > i && (followsValue || isTypeParameterListStart(code, end))) {
         append()
         for (const [kind, value] of tokenize(code.slice(i, end), {
           ...mergedOptions, jsx: false, typescript: tsKeywords() === Keywords_Ts,
@@ -608,11 +611,9 @@ function tokenize(code, options) {
             (lastType === T_IDENTIFIER ||
               lastType === T_CLS_NUMBER ||
               (lastType === T_SIGN && (lastTok === ')' || lastTok === ']')))))
-      const isTsGenericStart = curr === '<' && isTypeParameterListStart(code, i)
       if (curr === '<' && (next === '/' || isAlpha(next))) {
         if (
           !isTsTypeArgStart &&
-          !isTsGenericStart &&
           !inStringContent() &&
           !inJsxLiterals() &&
           !inRegexQuotes()
