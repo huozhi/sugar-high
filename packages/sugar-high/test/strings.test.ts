@@ -68,4 +68,8 @@ describe('language string literals', () => {
     expect(named('bar"x"', 'rust')).toEqual([['identifier', 'bar'], ['string', '"x"']])
     expect(named('ToR"(x)"', 'cpp')[0]).toEqual(['class', 'ToR'])
   })
+
+  it('keeps TOML literal keys as properties', () => {
+    expect(named("'C:\\' = 1", 'toml')[0]).toEqual(['property', "'C:\\'"])
+  })
 })

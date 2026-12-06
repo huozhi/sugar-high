@@ -2,4 +2,4 @@ export const caseInsensitive: true;
 export const keywords: Set<string>;
 export function onCommentStart(curr: any, next: any): 1 | 0 | 2;
 export function onCommentEnd(prev: any, curr: any): 1 | 0 | 2;
-export const string: RegExp;
+export function onLiteral(curr: string, index: number, code: string): number;

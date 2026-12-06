@@ -1,5 +1,5 @@
 // @ts-check
-import { strings } from '../presets/strings.js'
+import { literal } from '../presets/strings.js'
 
 export const keywords = new Set([
   'add', 'all', 'alter', 'and', 'as', 'asc', 'between', 'by', 'case', 'check',
@@ -32,4 +32,4 @@ export const onCommentEnd = (prevChar, currChar) => {
 }
 
 // Standard SQL quotes escape themselves (`'it''s'`) and keep `\` literal.
-export const string = strings(/'(?:''|[^'])*'?/, /"(?:""|[^"])*"?/)
+export const onLiteral = literal(`'"`, /'(?:''|[^'])*'?/, /"(?:""|[^"])*"?/)
