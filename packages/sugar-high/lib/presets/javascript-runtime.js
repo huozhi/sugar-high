@@ -543,6 +543,16 @@ function tokenize(code, options) {
           continue
         }
 
+        // `prop=<Element />`: an element used as an unbraced attribute value
+        if (curr === '<' && !inStringContent() && !__jsxTagExpr && isIdentifierChar(next) &&
+          (current.trim() || last[1]) === '=') {
+          append()
+          openJsx(1)
+          current = curr
+          append(T_SIGN)
+          continue
+        }
+
         // <: open tag sign
         if (curr === '<' && !inStringContent() && !__jsxTagExpr) {
           append()
@@ -627,7 +637,7 @@ function tokenize(code, options) {
 
     const isQuotationChar = isSingleQuotes(curr) || isTemplateQuote(curr)
     const isStringTemplateLiterals = inStrTemplateLiterals()
-    const isRegexChar = supportsRegex && !__jsxEnter && curr === '/' && !isCommentStart_Js(curr, next)
+    const isRegexChar = supportsRegex && (!__jsxEnter || __jsxExprDepth > 0 || __jsxTagExpr > 0) && curr === '/' && !isCommentStart_Js(curr, next)
     const isJsxLiterals = inJsxLiterals()
 
     // string quotation
