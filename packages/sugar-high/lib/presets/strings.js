@@ -1,14 +1,9 @@
 // @ts-check
-// String literal patterns for `onLiteral`. A pattern with back-references must come first in
-// `literal()` so its groups keep their numbers. An unclosed string runs to the end of the code.
-// Loops are unrolled (`a*(?:\\.a*)*`) so each character is matched one way, without backtracking.
-
-/** `"""` with backslash escapes, such as Python, Java, Swift, and GraphQL. */
-export const tripleQuoted = /"""[^\\"]*(?:(?:\\[\s\S]|"(?!""))[^\\"]*)*(?:"""|\\?$)/
 
 /**
  * Build an `onLiteral` hook that matches `patterns` at a token starting with one of `starts`.
- * Other quotes fall through to the default `"` and `'` strings.
+ * Other quotes fall through to the default `"` and `'` strings. A pattern with back-references
+ * must come first so its groups keep their numbers; an unclosed string runs to the end of the code.
  * @param {string} starts
  * @param {...RegExp} patterns
  */

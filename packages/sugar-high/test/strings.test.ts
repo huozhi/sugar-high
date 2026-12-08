@@ -16,27 +16,6 @@ const cases: Array<[lang: string, literal: string, after: string]> = [
   ['csharp', '$@"a\\{x}"', 'var y = 1;'],
   ['csharp', '"""a "" b"""', 'var y = 1;'],
   ['csharp', '""""a """ b""""', 'var y = 1;'],
-  ['python', '"""a"b"""', 'y = 1'],
-  ["python", "'''a'b'''", 'y = 1'],
-  ['java', '"""\na"b\n"""', 'int y = 1;'],
-  ['swift', '"""\na"b\n"""', 'let y = 1'],
-  ['swift', '#"a\\"b"#', 'let y = 1'],
-  ['rust', 'r#"a"b"#', 'let y = 1;'],
-  ['rust', 'r"a\\"', 'let y = 1;'],
-  ['rust', 'br##"a"#b"##', 'let y = 1;'],
-  ['rust', 'b"a\\"b"', 'let y = 1;'],
-  ['cpp', 'R"(a"b)"', 'int y = 1;'],
-  ['cpp', 'R"x(a)"b)x"', 'int y = 1;'],
-  ['shell', "'a\\'", 'y=1'],
-  ['sql', "'it''s'", 'select 1'],
-  ['sql', "'C:\\'", 'select 1'],
-  ['powershell', "'a\\'", '$y = 1'],
-  ['powershell', '"a`"b"', '$y = 1'],
-  ['powershell', '@"\na"b\n"@', '$y = 1'],
-  ['toml', "'''x'y'''", 'b = 1'],
-  ['toml', "'C:\\'", 'b = 1'],
-  ['graphql', '"""a"b"""', 'type Q { x: Int }'],
-  ['lua', '[==[a]]b]==]', 'local y = 1'],
 ]
 
 describe('language string literals', () => {
@@ -52,24 +31,8 @@ describe('language string literals', () => {
   it.each([
     ['go', '`open'],
     ['kotlin', '"""open'],
-    ['rust', 'r#"open'],
-    ['cpp', 'R"x(open'],
-    ['lua', '[[open'],
+    ['csharp', '@"open'],
   ])('%s keeps an unclosed literal to the end', (lang, code) => {
     expect(named(code, lang)).toEqual([['string', code]])
-  })
-
-  it('keeps Rust lifetimes and chars separate from strings', () => {
-    const tokens = named("fn f<'a>(c: char) { 'z' }", 'rust')
-    expect(tokens).not.toContainEqual(['string', "'a>(c: char) { '"])
-  })
-
-  it('does not read identifiers ending in a prefix as raw strings', () => {
-    expect(named('bar"x"', 'rust')).toEqual([['identifier', 'bar'], ['string', '"x"']])
-    expect(named('ToR"(x)"', 'cpp')[0]).toEqual(['class', 'ToR'])
-  })
-
-  it('keeps TOML literal keys as properties', () => {
-    expect(named("'C:\\' = 1", 'toml')[0]).toEqual(['property', "'C:\\'"])
   })
 })

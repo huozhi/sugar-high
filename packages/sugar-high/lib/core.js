@@ -89,9 +89,8 @@ function tokenize(code, options) {
 
     const literalLength = options?.onLiteral?.(curr, i, code)
     if (literalLength) {
-      const start = i
+      append(T_STRING, code.slice(i, i + literalLength))
       i += literalLength
-      append(options?.keys && isKey(code, i, options.keys) ? T_PROPERTY : T_STRING, code.slice(start, i))
       continue
     }
 

@@ -1,5 +1,4 @@
 // @ts-check
-import { literal, tripleQuoted } from '../presets/strings.js'
 import { onCommentStart, onCommentEnd } from '../presets/clike-base.js'
 
 export const typeKeywords = new Set([
@@ -16,5 +15,3 @@ export const keywords = new Set([
 ])
 
 export { onCommentStart, onCommentEnd }
-
-export const onLiteral = literal('"', tripleQuoted)
