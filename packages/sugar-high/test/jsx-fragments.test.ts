@@ -16,6 +16,11 @@ describe('JSX fragment recovery', () => {
     ['<div>{ready && <><span>hello</span></>}</div>', ['ready => identifier', 'hello => jsxliterals']],
     ['<Panel header={<><Title>{heading}</Title></>} disabled />', ['header => property', 'heading => identifier', 'disabled => property']],
     ['<div title="<> </>">{"<> </>"}</div>', ['<> </> => string']],
+    ['<Panel><Button icon=<Icon />>Open</Button></Panel>', ['Panel => entity', 'Button => entity', 'icon => property', 'Icon => entity', 'Open => jsxliterals']],
+    ['<Button icon=<Icon /> disabled />', ['icon => property', 'Icon => entity', 'disabled => property']],
+    ['<Panel>{/<div>/.test(input) && <Thing />}</Panel>', ['/<div>/ => string', 'test => identifier', 'input => identifier', 'Thing => entity']],
+    ['<Panel render={<Button />}>{/<div>/.test(input) && <Thing />}</Panel>', ['/<div>/ => string', 'Thing => entity']],
+    ['<Input pattern={/<b>/.source} total={count / 2} />', ['/<b>/ => string', 'total => property']],
     ['<><div title={`hello ${user.name}`} /></>', ['hello => string', 'user => identifier', 'name => property']],
   ])('restores JavaScript after %s', (snippet, expected) => {
     const input = snippet + '\nconst after = 1;'
