@@ -1,5 +1,13 @@
 # sugar-high
 
+## 2.7.1
+
+### Patch Changes
+
+- 86c0a4b: Avoid repeatedly scanning the rest of a JavaScript comparison list for TypeScript type arguments.
+- 0d656d3: Keep JavaScript highlighting after an element used as an unbraced attribute value (`icon=<Icon />`) and recognize regex literals inside JSX expression containers.
+- 4b3e771: Keep JavaScript highlighting after a `<` comparison followed by a template literal that contains `>`, and after JSX text that starts with `(` before an arrow function in the same element.
+
 ## 2.7.0
 
 ### Minor Changes
