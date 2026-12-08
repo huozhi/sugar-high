@@ -21,6 +21,8 @@ describe('JSX fragment recovery', () => {
     ['<Panel>{/<div>/.test(input) && <Thing />}</Panel>', ['/<div>/ => string', 'test => identifier', 'input => identifier', 'Thing => entity']],
     ['<Panel render={<Button />}>{/<div>/.test(input) && <Thing />}</Panel>', ['/<div>/ => string', 'Thing => entity']],
     ['<Input pattern={/<b>/.source} total={count / 2} />', ['/<b>/ => string', 'total => property']],
+    ['if (count < limit) console.log(`Threshold > ${limit}`);', ['count => identifier', 'limit => identifier', 'Threshold > => string']],
+    ['const notes = <p title="Status">(Details) {items.map((item) => item.name)}</p>;', ['p => entity', 'title => property', '(Details) => jsxliterals', 'item => identifier']],
     ['<><div title={`hello ${user.name}`} /></>', ['hello => string', 'user => identifier', 'name => property']],
   ])('restores JavaScript after %s', (snippet, expected) => {
     const input = snippet + '\nconst after = 1;'

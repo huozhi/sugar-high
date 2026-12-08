@@ -108,9 +108,10 @@ function typeArgumentEnd(code, startIndex, unmatched) {
       while (++i < code.length && code[i] !== quote) {
         if (code[i] === '\\') i++
       }
-    } else if (ch === '{') {
+    } else if (ch === '{' || ch === '(') {
       braces++
-    } else if (ch === '}') {
+    } else if (ch === '}' || ch === ')') {
+      // An unopened `)` or `}` ends the expression, as in `if (a < b) f(`>`)`.
       if (!braces) break
       braces--
     } else if (ch === ';' && !braces) {
@@ -129,8 +130,17 @@ function typeArgumentEnd(code, startIndex, unmatched) {
 
 /** Detect `<T, U = ...>(...) => ...` without entering JSX mode. */
 function isTypeParameterListStart(code, end) {
-  if (!/^\s*\(/.test(code.slice(end))) return false
-  return /\)\s*(?::[\s\S]{0,120}?)?=>/.test(code.slice(end, end + 320))
+  let i = end
+  while (isSpace(code, i)) i++
+  if (code[i] !== '(') return false
+  // The arrow must follow the parameters' own `)`, not one later in the code.
+  for (let depth = 0, limit = Math.min(code.length, end + 320); i < limit; i++) {
+    if (code[i] === '(') depth++
+    else if (code[i] === ')' && !--depth) {
+      return /^\s*(?::[\s\S]{0,120}?)?=>/.test(code.slice(i + 1, i + 200))
+    }
+  }
+  return false
 }
 
 /**
