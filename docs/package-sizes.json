@@ -1,0 +1,10 @@
+{
+  "sugar-high/core": {
+    "minified": 4939,
+    "gzip": 2278
+  },
+  "sugar-high": {
+    "minified": 34410,
+    "gzip": 12706
+  }
+}

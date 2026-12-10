@@ -130,6 +130,20 @@ input[type='checkbox']:checked {
   font-size: 1.3rem;
   color: #808c97;
 }
+.header .size-label {
+  display: inline-block;
+  margin: 1.5rem 0 0;
+  padding: 4px 12px;
+  border: 1px solid #e3e7eb;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #788592;
+  font-variant-numeric: tabular-nums;
+}
+.size-label strong {
+  font-weight: 600;
+  color: #354150;
+}
 
 .code-frame {
   position: relative;
@@ -418,6 +432,12 @@ input[type='checkbox']:checked {
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* Filename inputs still paint as selected when a page selection spans the cards. */
+.showcase-stack [data-codice-title]::selection {
+  background: transparent;
+  color: currentColor;
 }
 
 code {

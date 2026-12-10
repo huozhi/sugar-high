@@ -10,6 +10,9 @@
 - Keep README benchmarks after the usage and API documentation, before License. Refresh the
   existing benchmark markers in place; do not move the section back above Install.
 - Use pnpm. Run `pnpm test`, `pnpm build`, and `git diff --check` before submitting changes.
+- The homepage size label reads `docs/package-sizes.json`. When a change moves the core or full
+  gzip size by 0.1 KiB or more, run `pnpm --filter sugar-high sizes` and commit the file; CI fails
+  otherwise.
 - For React layout changes, build the React package and optionally run
   `pnpm --filter @sugar-high/react test:browser`. This uses an existing `agent-browser` installation
   to verify the built components without a site server. It skips successfully when the CLI is

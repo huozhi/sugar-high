@@ -36,7 +36,8 @@
     "test": "vitest",
     "build": "echo 'package requires no build'",
     "benchmark": "node scripts/benchmark.mjs",
-    "benchmark:large": "node scripts/benchmark-large.mjs"
+    "benchmark:large": "node scripts/benchmark-large.mjs",
+    "sizes": "node scripts/sizes.mjs"
   },
   "devDependencies": {
     "@types/node": "22.12.0",
