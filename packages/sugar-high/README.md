@@ -65,7 +65,7 @@ behavior.
 
 `javascript`, `typescript`, `css`, `python`, `c`, `go`, `glsl`, `java`, `rust`, `json`, `diff`, `shell`,
 `cpp`, `csharp`, `sql`, `html`, `vue`, `svelte`, `yaml`, `markdown`, `plaintext`, `ruby`, `kotlin`, `swift`, `php`,
-`toml`, `powershell`, `dockerfile`, `graphql`, `hcl`, `zig`, and `lua`.
+`toml`, `powershell`, `dockerfile`, `graphql`, `hcl`, `zig`, `lua`, and `elixir`.
 
 Related dialects share one implementation: JavaScript includes JSX, TypeScript includes TSX, JSON
 includes JSONC comments, Shell includes sh/Bash/Zsh, HTML currently provides the base highlighting

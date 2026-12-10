@@ -771,4 +771,26 @@ for index, project in ipairs(featured_projects(projects)) do
     index, project.name, project.stars))
 end
 `,
+  elixir: `defmodule Projects do
+  @moduledoc """
+  Ranks active projects by stars.
+  """
+
+  @spec featured([map()]) :: [map()]
+  def featured(projects) do
+    projects
+    |> Enum.filter(&(&1.active and &1.stars >= 100))
+    |> Enum.sort_by(& &1.stars, :desc)
+  end
+
+  def slug!(%{name: name}) when is_binary(name) do
+    name |> String.downcase() |> String.replace(~r/\\s+/, "-")
+  end
+end
+
+# Print a numbered feed of active projects.
+for {project, index} <- Enum.with_index(Projects.featured(projects), 1) do
+  IO.puts("#{index}. #{project.name}: #{project.stars} stars")
+end
+`,
 }

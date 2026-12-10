@@ -1,7 +1,7 @@
 // @ts-check
 
 import {
-  c, cpp, csharp, css, diff, dockerfile, go, glsl, graphql, hcl, html, java, javascript, json,
+  c, cpp, csharp, css, diff, dockerfile, elixir, go, glsl, graphql, hcl, html, java, javascript, json,
   kotlin, lua, markdown, php, plaintext, powershell, python, ruby, rust, shell, sql,
   svelte, swift, toml, typescript, vue, yaml, zig,
 } from './presets/configs.js'
@@ -50,6 +50,7 @@ const languages = [
   { id: 'hcl', extension: 'hcl', aliases: ['terraform', 'tf'], config: hcl },
   { id: 'zig', extension: 'zig', aliases: [], config: zig },
   { id: 'lua', extension: 'lua', aliases: [], config: lua },
+  { id: 'elixir', extension: 'ex', aliases: ['exs'], config: elixir },
 ]
 
 /** @param {string} value */
