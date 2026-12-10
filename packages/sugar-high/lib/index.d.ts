@@ -40,6 +40,7 @@ export type LanguageName =
   | 'hcl'
   | 'zig'
   | 'lua'
+  | 'elixir'
 
 export type HighlightOptions = DisplayOptions & {
   /** Canonical language name. Fence and extension aliases must be normalized first. */

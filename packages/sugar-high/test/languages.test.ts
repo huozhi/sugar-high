@@ -61,6 +61,8 @@ describe('language registry', () => {
     ['tf', 'hcl'],
     ['zig', 'zig'],
     ['lua', 'lua'],
+    ['ex', 'elixir'],
+    ['exs', 'elixir'],
     ['vert', 'glsl'],
     ['frag', 'glsl'],
     ['rb', 'ruby'],

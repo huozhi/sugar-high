@@ -18,6 +18,7 @@ const cases: Array<[LanguageName, string, string, string]> = [
   ['hcl', 'enabled = true # rollout', 'true => keyword', '# rollout => comment'],
   ['zig', 'const answer: u32 = 42; // result', 'const => keyword', 'u32 => class'],
   ['lua', 'local ready = true -- status', 'local => keyword', '-- status => comment'],
+  ['elixir', 'defmodule App do # main', 'defmodule => keyword', '# main => comment'],
 ]
 
 describe('second-wave language presets', () => {
@@ -87,5 +88,24 @@ describe('second-wave language presets', () => {
     }))
     expect(actual).toContain('\\\\first line => string')
     expect(actual).toContain('\\\\second line; => string')
+  })
+
+  it('supports Elixir atoms, sigils, heredocs, and character literals', () => {
+    const source = [
+      '@doc """',
+      'Says "hi".',
+      '"""',
+      '@spec run(t) :: {:ok, String.t()}',
+      'def run!(opts), do: [empty?: Enum.empty?(opts), q: ?", h: ?#, re: ~r/#\\d+/i]',
+    ].join('\n')
+    const actual = getTokensAsString(tokenize(source, { lang: 'elixir' }))
+    expect(actual).toContain('"""\nSays "hi".\n""" => string')
+    expect(actual).toContain(':ok => string')
+    expect(actual).toContain('run! => identifier')
+    expect(actual).toContain('empty? => property')
+    expect(actual).toContain('?" => string')
+    expect(actual).toContain('?# => string')
+    expect(actual).toContain('~r/#\\d+/i => string')
+    expect(actual).not.toContain('=> comment')
   })
 })

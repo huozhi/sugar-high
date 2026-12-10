@@ -54,6 +54,7 @@ const languageLabels: Record<string, string> = {
   hcl: 'HCL, Terraform',
   zig: 'Zig',
   lua: 'Lua',
+  elixir: 'Elixir',
 }
 
 const lineHighlightCss = `\
