@@ -9,7 +9,7 @@
   --sh-jsxliterals: #6266d1;
   --sh-string: #00a99a;
   --sh-keyword: #f47067;
-  --sh-comment: #a19595;
+  --sh-comment: #627387;
   --code-background: #f6f6f6;
 
   display: flex;
@@ -68,6 +68,10 @@
   min-height: 1.6em;
 }
 
+.code-animation-container .code-line:first-child {
+  text-align: center;
+}
+
 .code-line-invisible {
   opacity: 0;
   pointer-events: none;
@@ -76,6 +80,7 @@
 }
 
 .code-line-encoded {
+  transition: opacity 0.4s ease;
   color: #8996a3;
   display: block;
   position: absolute;
@@ -94,7 +99,11 @@
   transition: opacity 0.4s ease;
 }
 
-.code-line-colored-visible {
+.code-line[data-decoded="true"] .code-line-encoded {
+  opacity: 0;
+}
+
+.code-line[data-decoded="true"] .code-line-colored {
   opacity: 1;
 }
 

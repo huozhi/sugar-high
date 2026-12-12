@@ -143,12 +143,8 @@ export default function ThemeGuide({ themes, tailwindRecipe }: { themes: ThemeOp
 
   return (
     <div className="product-page theme-product">
+      <ProductNav active="theme" />
       <div className="product-shell">
-        <ProductNav
-          active="theme"
-          source="https://github.com/huozhi/sugar-high/tree/main/apps/site/app/theme"
-        />
-
         <header className="product-hero theme-hero">
           <h1>Themes<ProductStrike /></h1>
         </header>

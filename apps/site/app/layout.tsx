@@ -41,9 +41,10 @@ export default function Layout({ children }) {
 }
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://sugar-high.vercel.app'),
   title: 'Sugar High',
   authors: [{ name: '@huozhi' }],
-  description: 'Super lightweight syntax highlighter solution',
+  description: 'Super Lightweight Syntax Highlighter',
   icons: {
     icon: [
       { url: '/icon-light.svg', type: 'image/svg+xml' },

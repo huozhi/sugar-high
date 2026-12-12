@@ -48,9 +48,10 @@ jobs:
       - run: pnpm check:packages
       - name: Set up Bun for bundle measurement
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.13'
       - name: Check website sizes
-        working-directory: packages/sugar-high
-        run: node scripts/sizes.mjs --check
+        run: pnpm --filter sugar-high sizes --check
       - name: Compare bundle size
         if: github.event_name == 'pull_request'
         working-directory: packages/sugar-high
