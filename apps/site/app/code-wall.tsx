@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, type CSSProperties, type ReactNode } from 'react'
+import { useContext, type CSSProperties, type ReactNode, type TouchEvent } from 'react'
 import { Code } from '@sugar-high/react'
 import {
   LIVE_EDITOR_THEME_PRESETS,
@@ -139,6 +139,26 @@ function Example({ index }: { index: number }) {
   )
 }
 
+function reveal(banner: HTMLElement, point: { clientX: number; clientY: number }) {
+  const rect = banner.getBoundingClientRect()
+  banner.style.setProperty('--reveal-x', `${point.clientX - rect.left}px`)
+  banner.style.setProperty('--reveal-y', `${point.clientY - rect.top}px`)
+}
+
+function clearReveal(banner: HTMLElement) {
+  banner.style.removeProperty('--reveal-x')
+  banner.style.removeProperty('--reveal-y')
+  delete banner.dataset.touching
+}
+
+// Touch events keep tracking the finger after native scrolling cancels the pointer.
+function trackTouch(event: TouchEvent<HTMLDivElement>) {
+  const banner = event.currentTarget
+  if (event.touches.length !== 1) return clearReveal(banner)
+  banner.dataset.touching = ''
+  reveal(banner, event.touches[0])
+}
+
 export default function CodeWall({ children }: { children: ReactNode }) {
   const theme = useContext(SyntaxThemeContext)
   const preset = LIVE_EDITOR_THEME_PRESETS[theme?.themeIndex ?? 0]
@@ -158,16 +178,15 @@ export default function CodeWall({ children }: { children: ReactNode }) {
       <div
         className="home-banner"
         onPointerMove={event => {
-          if (event.pointerType === 'touch') return
-          const banner = event.currentTarget
-          const rect = banner.getBoundingClientRect()
-          banner.style.setProperty('--reveal-x', `${event.clientX - rect.left}px`)
-          banner.style.setProperty('--reveal-y', `${event.clientY - rect.top}px`)
+          if (event.pointerType !== 'touch') reveal(event.currentTarget, event)
         }}
         onPointerLeave={event => {
-          event.currentTarget.style.removeProperty('--reveal-x')
-          event.currentTarget.style.removeProperty('--reveal-y')
+          if (event.pointerType !== 'touch') clearReveal(event.currentTarget)
         }}
+        onTouchStart={trackTouch}
+        onTouchMove={trackTouch}
+        onTouchEnd={event => clearReveal(event.currentTarget)}
+        onTouchCancel={event => clearReveal(event.currentTarget)}
       >
         <div className="code-wall">
           <div className="code-wall__examples" aria-hidden="true">

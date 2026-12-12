@@ -178,16 +178,17 @@ input[type='checkbox']:checked {
   color: #354150;
   background: radial-gradient(#e1e7ed 0.6px, transparent 0.85px) center / 6px 6px;
   mask-image: url(/code-band.svg);
-  mask-size: var(--band-width, 100%) 100%;
+  mask-size: var(--band-size, 100% 100%);
   mask-position: center;
   mask-repeat: no-repeat;
 }
 
 /* Invert the band under the pointer. The introduction has its own softer reveal. */
-.code-wall:hover {
+.code-wall:hover,
+.home-banner[data-touching] .code-wall {
   mask-image: radial-gradient(circle 105px at var(--reveal-x, -200px) var(--reveal-y, -200px),
     black 12%, rgb(0 0 0 / 80%) 32%, transparent), url(/code-band.svg);
-  mask-size: 100% 100%, var(--band-width, 100%) 100%;
+  mask-size: 100% 100%, var(--band-size, 100% 100%);
   mask-composite: exclude;
 }
 
@@ -1639,18 +1640,34 @@ code {
   }
 }
 
+@media (max-width: 860px), (pointer: coarse) {
+  .home-banner {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .code-wall button {
+    display: none;
+  }
+}
+
 @media (max-width: 860px) {
   .home-banner {
     padding-block: 136px;
   }
 
   .code-wall {
-    --band-width: 140%;
+    --band-size: 162% 114%;
   }
 
   .code-wall__veil::before {
-    width: min(650px, 144vw);
-    height: 340px;
+    width: min(650px, 126vw);
+    height: clamp(280px, 55vw, 340px);
+  }
+
+  .home-intro[data-dark='true'] .code-wall__veil::before {
+    box-shadow: 0 0 32px 18px var(--intro-surface);
+    filter: blur(12px);
   }
 
   .header {
