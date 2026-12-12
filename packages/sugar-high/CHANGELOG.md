@@ -1,5 +1,15 @@
 # sugar-high
 
+## 2.8.0
+
+### Minor Changes
+
+- d3b9bbf: Add built-in Elixir syntax highlighting (`elixir`, `.ex`, `.exs`).
+
+### Patch Changes
+
+- 4f92659: Close Go raw strings, Kotlin raw strings, and C# verbatim and raw strings at their delimiters, so code after them is no longer highlighted as a string.
+
 ## 2.7.1
 
 ### Patch Changes
