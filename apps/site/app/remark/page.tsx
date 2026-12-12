@@ -1,7 +1,7 @@
 import { Code } from '@sugar-high/react'
 import { renderMarkdown } from './markdown'
 import { ProductNav } from '../product-nav'
-import { ProductStrike } from '../product-strike'
+import { CommandBlock } from '../components/command-block'
 import { code as jsCode } from './languages/javascript'
 import { code as rustCode } from './languages/rust'
 import './page.css'
@@ -27,27 +27,10 @@ const message = 'Small API, bright code'
 console.log(message)
 \`\`\``
 
-function Window({
-  title,
-  controls = false,
-  children,
-}: {
-  title?: string
-  controls?: boolean
-  children: React.ReactNode
-}) {
+function Window({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="product-card">
-      <div className="product-card__bar">
-        {controls && (
-          <span className="product-card__controls" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </span>
-        )}
-        {title ? <span className="product-card__title">{title}</span> : null}
-      </div>
+      <div className="product-card__bar">{title}</div>
       {children}
     </div>
   )
@@ -58,7 +41,7 @@ async function MarkdownPreview() {
   return <div className="remark-preview" dangerouslySetInnerHTML={{ __html: html }} />
 }
 
-async function CodeExample({ filename, code }: { filename: string; code: string }) {
+async function CodeExample({ code }: { code: string }) {
   const html = await renderMarkdown(code)
   return <div className="product-code remark-highlighted" dangerouslySetInnerHTML={{ __html: html }} />
 }
@@ -69,31 +52,22 @@ export default function RemarkPage() {
       <ProductNav active="remark" />
       <div className="product-shell">
         <header className="product-hero">
-          <h1>
-            Remark plugin.
-            <ProductStrike />
-          </h1>
-          <div className="product-install">
-            <code>npm install @sugar-high/remark</code>
-          </div>
+          <h1>Remark plugin</h1>
+          <CommandBlock command="npm install @sugar-high/remark" />
         </header>
 
         <section className="product-section">
           <div className="product-section__head">
-            <h2>
-              Markdown in
-              <br />
-              Highlighted HTML out
-            </h2>
+            <h2>Markdown to HTML</h2>
             <p>Transform fenced code into highlighted HTML.</p>
           </div>
-          <div className="product-grid remark-demo-grid">
+          <div className="remark-demo-grid">
             <Window title="readme.md">
               <div className="remark-source">
                 <pre>{previewMarkdown}</pre>
               </div>
             </Window>
-            <Window controls>
+            <Window title="Rendered HTML">
               <MarkdownPreview />
             </Window>
           </div>
@@ -104,7 +78,7 @@ export default function RemarkPage() {
             <h2>Usage</h2>
           </div>
           <Window title="remark-plugin.js">
-            <Code className="product-code" title="remark-plugin.js" lang="javascript">
+            <Code className="product-code" wrapLongLines={false} lang="javascript">
               {usageCode}
             </Code>
           </Window>
@@ -115,12 +89,12 @@ export default function RemarkPage() {
             <h2>Across languages</h2>
             <p>Use every language supported by Sugar High.</p>
           </div>
-          <div className="product-grid">
+          <div className="remark-examples">
             <Window title="script.js">
-              <CodeExample filename="script.js" code={jsCode} />
+              <CodeExample code={jsCode} />
             </Window>
             <Window title="mod.rs">
-              <CodeExample filename="mod.rs" code={rustCode} />
+              <CodeExample code={rustCode} />
             </Window>
           </div>
         </section>

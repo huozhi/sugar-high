@@ -6,20 +6,19 @@ import './product-nav.css'
 const repo = 'https://github.com/huozhi/sugar-high'
 const links = [
   { id: 'react', label: 'React', source: 'packages/react' },
-  { id: 'theme', label: 'Themes', source: 'apps/site/app/theme' },
   { id: 'remark', label: 'Remark', source: 'packages/remark' },
 ] as const
 
 type Product = (typeof links)[number]['id']
 
-export function ProductNav({ active }: { active?: Product }) {
+export function ProductNav({ active, dark = false }: { active?: Product; dark?: boolean }) {
   const product = links.find(link => link.id === active)
   const source = product ? `${repo}/tree/main/${product.source}` : repo
 
   return (
     <nav className="product-nav" aria-label="Product navigation">
       <Link className="product-nav__brand" href="/" aria-label="Sugar High home">
-        <Image src="/icon-light.svg" alt="" width={36} height={36} />
+        <Image src={dark ? "/icon-dark.svg" : "/icon-light.svg"} alt="" width={36} height={36} />
       </Link>
       <div className="product-nav__links">
         {links.map(link => (

@@ -1,4 +1,11 @@
 :root {
+  --docs-width: 600px;
+  --docs-ink: #354150;
+  --docs-muted: #627181;
+  --docs-line: #dfe5e9;
+  --docs-surface: #f6f6f6;
+  --docs-radius: 6px;
+  --docs-section-gap: clamp(44px, 6vw, 56px);
   --sh-caret-color: #333;
   --sh-line-number-color: #a4a4a4;
   --sh-line-highlight-color: #555555;
@@ -50,6 +57,24 @@ a:hover {
   max-width: 720px;
   padding: 0 16px 24px;
   margin: auto;
+}
+
+.docs-details > summary {
+  width: fit-content;
+  padding-block: 8px;
+  color: var(--docs-ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.docs-details > summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.docs-details[open] > summary {
+  margin-bottom: 12px;
 }
 
 input[type='radio'] {
@@ -114,24 +139,36 @@ input[type='checkbox']:checked {
   display: inline-block;
   margin: 1.5rem 0 0;
   padding: 4px 12px;
-  border: 1px solid #e3e7eb;
-  border-radius: 999px;
   font-size: 12px;
   color: #788592;
   font-variant-numeric: tabular-nums;
 }
 .size-label strong {
   font-weight: 600;
-  color: #354150;
+  color: #455160;
 }
 
 /* Continuous syntax backdrop around the introduction. */
+.home-intro {
+  background: var(--intro-surface);
+}
+
+.home-intro[data-dark='true'] .product-nav a,
+.home-intro[data-dark='true'] .header,
+.home-intro[data-dark='true'] .size-label strong {
+  color: #f1f3f6;
+}
+
+.home-intro[data-dark='true'] .size-label {
+  color: #b7c0cc;
+  border-color: #ffffff30;
+}
+
 .home-banner {
   position: relative;
   display: grid;
   place-items: center;
   min-height: clamp(540px, 44vw, 680px);
-  background: white;
 }
 
 .code-wall {
@@ -154,7 +191,7 @@ input[type='checkbox']:checked {
   mask-composite: exclude;
 }
 
-/* Keep the reveal fixed to the pointer while the white shape moves underneath. */
+/* Keep the reveal fixed to the pointer while the veil moves underneath. */
 .code-wall__veil {
   position: absolute;
   inset: 0;
@@ -169,9 +206,9 @@ input[type='checkbox']:checked {
   content: '';
   width: 660px;
   height: 410px;
-  background: white;
+  background: var(--intro-surface);
   border-radius: 36% 64% 42% 58% / 55% 36% 64% 45%;
-  box-shadow: 0 0 32px 18px white;
+  box-shadow: 0 0 32px 18px var(--intro-surface);
   filter: blur(7px);
   animation: banner-drift 19s ease-in-out infinite;
 }
@@ -193,11 +230,26 @@ input[type='checkbox']:checked {
   }
 }
 
-.code-wall[data-dark='true'] {
+.home-intro[data-dark='true'] .code-wall {
   --veil-opacity: 83%;
-  background-color: #222630;
-  background-image: radial-gradient(#363c48 0.7px, transparent 0.9px);
-  color: white;
+  background-image: radial-gradient(#ffffff18 0.7px, transparent 0.9px);
+  color: var(--sh-identifier);
+}
+
+/* Blend the moving band into the active palette at the viewport edges. */
+.home-intro[data-dark='true'] .code-wall::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, var(--intro-surface), transparent 14%, transparent 86%, var(--intro-surface)),
+    linear-gradient(to bottom, var(--intro-surface), transparent 16%, transparent 84%, var(--intro-surface));
+}
+
+.home-intro[data-dark='true'] .code-wall__veil::before {
+  box-shadow: 0 0 40px 30px var(--intro-surface);
+  filter: blur(clamp(22px, 3.5vw, 52px));
 }
 
 .code-wall__examples {
@@ -1008,11 +1060,11 @@ code {
 .live-editor__theme-picker {
   width: min(100%, 360px);
   min-width: 0;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .live-editor__theme-picker .react-theme-picker {
-  margin-top: 0;
+  margin: 0;
 }
 
 .live-editor__language-scroller {
@@ -1192,6 +1244,31 @@ code {
   box-sizing: border-box;
   background: var(--live-editor-canvas-surface);
   transition: background-color 0.25s ease;
+}
+
+/* The exported image gets its solid canvas from the capture options. */
+.live-editor__capture-area[data-dark='true'] {
+  background: transparent;
+}
+
+.live-editor__capture-area[data-dark='true'] .live-editor__window,
+.install-banner[data-install-theme='dark'] :is(.install-banner__code, .command-block) {
+  position: relative;
+  box-shadow: 0 2px 6px #22263018, 0 8px 24px #22263020;
+}
+
+.live-editor__capture-area[data-dark='true'] .live-editor__window::after,
+.install-banner[data-install-theme='dark'] :is(.install-banner__code, .command-block)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 2px;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #ffffff80, #ffffff14 48%, #ffffff50);
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
 }
 
 .live-editor__window {

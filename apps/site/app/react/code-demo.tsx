@@ -26,7 +26,8 @@ export function CodeDemo({ examples }: { examples: Record<'javascript' | 'typesc
             className="react-code-preview"
             lang={language}
             lineNumbers
-            padding="0"
+            padding="8px"
+            wrapLongLines={false}
             highlightLines={isJavaScript ? [[7, 16]] : language === 'diff' ? [] : [1]}
           >
             {source}

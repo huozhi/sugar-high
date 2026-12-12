@@ -1,6 +1,15 @@
 /* Code animation styles */
 .code-animation-container {
-  /* Define sugar-high colors locally for this component */
+  display: flex;
+  justify-content: center;
+  text-align: left;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.home-intro[data-dark='false'] .code-animation-container {
   --sh-class: #2d5e9d;
   --sh-identifier: #354150;
   --sh-sign: #8996a3;
@@ -10,15 +19,10 @@
   --sh-string: #00a99a;
   --sh-keyword: #f47067;
   --sh-comment: #627387;
-  --code-background: #f6f6f6;
+}
 
-  display: flex;
-  justify-content: center;
-  text-align: left;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
+.home-intro[data-dark='true'] .code-animation-container {
+  --sh-comment: #b7c0cc;
 }
 
 .code-block {

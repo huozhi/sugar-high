@@ -1,5 +1,4 @@
 .remark-product {
-  --product-accent: #2876db;
   --sh-class: #2d5e9d;
   --sh-identifier: #354150;
   --sh-sign: #8996a3;
@@ -12,36 +11,54 @@
 }
 
 .remark-product .product-section > .product-card,
-.remark-product .product-section > .product-grid {
-  width: min(600px, 100%);
+.remark-examples {
+  max-width: var(--docs-width);
   margin-inline: auto;
 }
 
-.remark-product .product-grid {
-  grid-template-columns: 1fr;
+.remark-examples,
+.remark-demo-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.remark-demo-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--docs-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--docs-line);
+}
+
+.remark-demo-grid .product-card {
+  border-radius: 0;
+}
+
+.remark-demo-grid .product-card:last-child {
+  background: white;
 }
 
 .remark-source,
 .remark-preview {
-  min-height: 300px;
-  padding: 22px;
+  padding: 12px 16px 20px;
 }
 
 .remark-source {
-  background: #f6f6f6;
-  color: #62707e;
-}
-
-.remark-source pre {
-  margin: 0;
-  padding: 0;
-  white-space: pre-wrap;
+  color: var(--docs-muted);
 }
 
 .remark-source pre,
-.remark-preview pre,
+.remark-preview pre {
+  display: block;
+  margin: 0;
+  padding: 0;
+  font: var(--docs-code-font-size)/1.6 var(--docs-code-font-family);
+  overflow-wrap: break-word;
+}
+
 .remark-preview pre code {
-  font-size: var(--docs-code-font-size);
+  font-size: inherit;
 }
 
 .remark-preview h1 {
@@ -51,11 +68,10 @@
 }
 
 .remark-preview p {
-  color: #788592;
+  color: var(--docs-muted);
 }
 
 .remark-preview pre {
-  display: block;
   margin: 22px 0 0;
   padding: 16px;
   border-radius: 7px;
@@ -68,27 +84,23 @@
   padding: 0;
 }
 
-.remark-product .product-code code {
-  padding: 0;
+.remark-highlighted pre {
+  display: block;
+  overflow-x: auto;
+  white-space: pre;
+  padding-bottom: 16px;
 }
 
-.remark-product .product-code .sh__line {
-  box-sizing: border-box;
-  width: 100%;
+.remark-highlighted .sh__line {
+  width: max-content;
+  min-width: 100%;
   padding-inline: var(--sh-padding);
 }
 
-.remark-product .product-code[data-codice-code] {
-  border-radius: 0;
-}
-
-.remark-product .product-card .product-code [data-codice-header] {
-  display: none;
-}
-
-@media (max-width: 680px) {
-  .remark-source,
-  .remark-preview {
-    min-height: 240px;
+@media (max-width: 800px) {
+  .remark-demo-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: var(--docs-width);
+    margin-inline: auto;
   }
 }

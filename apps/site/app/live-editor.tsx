@@ -23,25 +23,8 @@ import {
   syntaxPresetSelectValue,
 } from './syntax-highlight-presets'
 import { LANGUAGE_EXAMPLES } from './language-examples'
-import {
-  LIVE_EDITOR_THEME_PRESETS,
-  buildCodiceThemeCopySnippet,
-  buildFlatVarsCopySnippet,
-  type LiveEditorColorPlate,
-} from './live-editor-presets'
+import { LIVE_EDITOR_THEME_PRESETS as themes, plateToShVarMap, themeCss } from './live-editor-presets'
 import { SyntaxThemeContext } from './syntax-theme-context'
-
-const themes = LIVE_EDITOR_THEME_PRESETS
-const themeOptions = themes.map(({ id, name, colors, colorsDark }) => ({
-  id,
-  label: name,
-  theme: {
-    light: { ...colors, background: '#ffffff', foreground: colors.identifier },
-    dark: { ...(colorsDark ?? colors), background: '#242629', foreground: (colorsDark ?? colors).identifier },
-  },
-}))
-
-const defaultColorPlateColors: LiveEditorColorPlate = themes[0].colors
 
 const DEFAULT_LIVE_CODE = LANGUAGE_EXAMPLES.javascript
 
@@ -173,17 +156,10 @@ export default function LiveEditor({
   const [localIsDarkTheme, setLocalIsDarkTheme] = useState(false)
   const syntaxThemeCtx = useContext(SyntaxThemeContext)
   const currentThemeIndex = syntaxThemeCtx?.themeIndex ?? localThemeIndex
-  const isDarkTheme = syntaxThemeCtx
-    ? syntaxThemeCtx.previewMode === 'dark'
-    : localIsDarkTheme
-
-  const [textareaColor, setTextareaColor] = useState('transparent')
-
   const currentTheme = themes[currentThemeIndex]
-  const colorPlateColors =
-    isDarkTheme && currentTheme.colorsDark
-      ? currentTheme.colorsDark
-      : currentTheme.colors
+  const dark = syntaxThemeCtx ? syntaxThemeCtx.previewMode === 'dark' : localIsDarkTheme
+  const isDarkTheme = dark && !!currentTheme.colorsDark
+  const [textareaColor, setTextareaColor] = useState('transparent')
 
   const toggleTextareaColor = () => {
     setTextareaColor((prev) =>
@@ -339,35 +315,14 @@ export default function LiveEditor({
     ]
   )
 
-  const activePlateColors = colorPlate
-    ? colorPlateColors
-    : defaultColorPlateColors
-
-  const customizableColorsString = useMemo(() => {
-    const t = themes[currentThemeIndex]
-    if (t.codiceHighlightTheme && t.colorsDark) {
-      return buildCodiceThemeCopySnippet(
-        t.codiceHighlightTheme,
-        activePlateColors,
-        t.colorsDark
-      )
-    }
-    return buildFlatVarsCopySnippet(activePlateColors)
-  }, [activePlateColors, currentThemeIndex])
+  const palette = isDarkTheme && currentTheme.colorsDark ? currentTheme.colorsDark : currentTheme.colors
+  const activePlateColors = colorPlate ? palette : themes[0].colors
 
   const textareaTint = colorPlate ? textareaColor : 'transparent'
   const editorStyle = useMemo(
     () =>
       ({
-        '--sh-class': activePlateColors.class,
-        '--sh-identifier': activePlateColors.identifier,
-        '--sh-sign': activePlateColors.sign,
-        '--sh-property': activePlateColors.property,
-        '--sh-entity': activePlateColors.entity,
-        '--sh-string': activePlateColors.string,
-        '--sh-keyword': activePlateColors.keyword,
-        '--sh-comment': activePlateColors.comment,
-        '--sh-jsxliterals': activePlateColors.jsxliterals,
+        ...plateToShVarMap(activePlateColors),
         '--live-editor-textarea-color': textareaTint,
         '--live-editor-window-surface': isDarkTheme ? '#242629' : '#ffffff',
         '--live-editor-canvas-surface': isDarkTheme ? '#3a3d42' : '#eef1f3',
@@ -426,9 +381,9 @@ export default function LiveEditor({
             }
           >
             {colorPlate && (
-              <div className="live-editor__theme-picker">
+              <div id="theme-picker" className="live-editor__theme-picker">
                 <ThemePicker
-                  options={themeOptions}
+                  guideHref="#themes"
                   id={currentTheme.id}
                   dark={isDarkTheme}
                   label="Syntax theme"
@@ -464,6 +419,7 @@ export default function LiveEditor({
             <div
               className="live-editor__capture-area"
               ref={captureRef}
+              data-dark={isDarkTheme}
               style={{ padding: capturePadding }}
             >
               <div
@@ -539,7 +495,7 @@ export default function LiveEditor({
                     </svg>
                   </button>
                   <CopyButton
-                    codeSnippet={customizableColorsString}
+                    codeSnippet={themeCss(currentTheme, isDarkTheme)}
                     aria-label="Copy color theme"
                     title="Copy color theme"
                   />

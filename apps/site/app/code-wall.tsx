@@ -6,6 +6,7 @@ import {
   LIVE_EDITOR_THEME_PRESETS,
   plateToShVarMap,
 } from './live-editor-presets'
+import { ProductNav } from './product-nav'
 import { SyntaxThemeContext } from './syntax-theme-context'
 
 const EXAMPLES = [
@@ -141,46 +142,52 @@ function Example({ index }: { index: number }) {
 export default function CodeWall({ children }: { children: ReactNode }) {
   const theme = useContext(SyntaxThemeContext)
   const preset = LIVE_EDITOR_THEME_PRESETS[theme?.themeIndex ?? 0]
-  const dark = theme?.previewMode === 'dark'
+  const dark = theme?.previewMode === 'dark' && !!preset.colorsDark
   const colors = dark ? preset.colorsDark ?? preset.colors : preset.colors
 
   return (
     <header
-      className="home-banner"
-      onPointerMove={event => {
-        if (event.pointerType === 'touch') return
-        const banner = event.currentTarget
-        const rect = banner.getBoundingClientRect()
-        banner.style.setProperty('--reveal-x', `${event.clientX - rect.left}px`)
-        banner.style.setProperty('--reveal-y', `${event.clientY - rect.top}px`)
-      }}
-      onPointerLeave={event => {
-        event.currentTarget.style.removeProperty('--reveal-x')
-        event.currentTarget.style.removeProperty('--reveal-y')
-      }}
+      className="home-intro"
+      data-dark={dark}
+      style={{
+        ...plateToShVarMap(colors),
+        '--intro-surface': dark ? colors.background : 'white',
+      } as CSSProperties}
     >
+      <ProductNav dark={dark} />
       <div
-        className="code-wall"
-        data-dark={dark}
-        style={plateToShVarMap(colors) as CSSProperties}
+        className="home-banner"
+        onPointerMove={event => {
+          if (event.pointerType === 'touch') return
+          const banner = event.currentTarget
+          const rect = banner.getBoundingClientRect()
+          banner.style.setProperty('--reveal-x', `${event.clientX - rect.left}px`)
+          banner.style.setProperty('--reveal-y', `${event.clientY - rect.top}px`)
+        }}
+        onPointerLeave={event => {
+          event.currentTarget.style.removeProperty('--reveal-x')
+          event.currentTarget.style.removeProperty('--reveal-y')
+        }}
       >
-        <div className="code-wall__examples" aria-hidden="true">
-          {[0, 4, 7, 2].map(start => (
-            <div key={start}>
-              {EXAMPLES.map((_, i) => (
-                <Example key={i} index={(start + i) % EXAMPLES.length} />
-              ))}
-            </div>
-          ))}
+        <div className="code-wall">
+          <div className="code-wall__examples" aria-hidden="true">
+            {[0, 4, 7, 2].map(start => (
+              <div key={start}>
+                {EXAMPLES.map((_, i) => (
+                  <Example key={i} index={(start + i) % EXAMPLES.length} />
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="code-wall__veil" aria-hidden="true" />
+          <button
+            type="button"
+            aria-label="Switch syntax theme"
+            onClick={() => theme?.setThemeIndex(i => (i + 1) % LIVE_EDITOR_THEME_PRESETS.length)}
+          />
         </div>
-        <div className="code-wall__veil" aria-hidden="true" />
-        <button
-          type="button"
-          aria-label="Switch syntax theme"
-          onClick={() => theme?.setThemeIndex(i => (i + 1) % LIVE_EDITOR_THEME_PRESETS.length)}
-        />
+        {children}
       </div>
-      {children}
     </header>
   )
 }

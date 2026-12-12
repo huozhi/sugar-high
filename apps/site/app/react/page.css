@@ -1,5 +1,4 @@
 .react-product {
-  --product-accent: #f47067;
   --sh-caret-color: #354150;
   --sh-title-color: #6f7b86;
   --sh-control-color: #a8b1b8;
@@ -17,12 +16,12 @@
 }
 
 .react-product .product-section > .product-card {
-  width: min(600px, 100%);
+  width: min(var(--docs-width), 100%);
   margin-inline: auto;
 }
 
 .react-api {
-  width: min(600px, 100%);
+  width: min(var(--docs-width), 100%);
   margin-inline: auto;
 }
 
@@ -56,7 +55,7 @@
 }
 
 .react-api th {
-  color: #9aa3ac;
+  color: var(--docs-muted);
   font-size: 11px;
   font-weight: 550;
   letter-spacing: 0.04em;
@@ -74,7 +73,7 @@
 }
 
 .react-api td:last-child {
-  color: #788592;
+  color: var(--docs-muted);
 }
 
 .react-api td code {
@@ -84,17 +83,12 @@
 .react-api__link {
   display: inline-block;
   margin-top: 18px;
-  color: #788592;
+  color: var(--docs-muted);
   text-underline-offset: 4px;
 }
 
 .react-api__link:hover {
   color: #354150;
-}
-
-.react-style-example[data-codice-code] {
-  color-scheme: light dark;
-  margin-bottom: 24px;
 }
 
 .react-style-variables td:first-child {
@@ -107,7 +101,7 @@
 
 .react-style-note {
   margin: 18px 0 0;
-  color: #788592;
+  color: var(--docs-muted);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -121,7 +115,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #788592;
+  min-height: 38px;
+  padding: 0 16px;
   font-size: 12px;
 }
 
@@ -129,6 +124,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
+  min-height: 36px;
   cursor: pointer;
 }
 
@@ -139,9 +135,24 @@
 }
 
 .react-demo__status input[type='checkbox'] {
-  width: 13px;
-  height: 13px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  color: inherit;
   margin: 0;
+}
+
+.react-demo__status input[type='checkbox']:checked::after {
+  content: '';
+  width: 8px;
+  height: 4px;
+  margin-top: -2px;
+  border: solid var(--demo-background);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
 }
 
 .react-demo__status select {
@@ -171,15 +182,7 @@
   min-height: 260px;
 }
 
-.react-demo__status {
-  min-height: 38px;
-  padding: 0 16px;
-  background: #eef2f4;
-  color: #788592;
-}
-
 .react-code-preview[data-codice-code] {
-  --sh-padding: 0px;
   --sh-line-number-color: #a4a4a4;
   --sh-line-highlight-color: #dff1ff;
   padding: 0;
@@ -216,45 +219,33 @@
 .react-theme-preview .react-product .product-card__bar,
 .react-theme-preview .react-demo__status {
   background: var(--demo-background);
-  color: var(--demo-muted);
+  color: color-mix(in srgb, var(--demo-foreground) 78%, var(--demo-background));
 }
 
 .react-theme-preview .react-product [data-highlight] {
   background: var(--demo-highlight);
 }
 
-.react-api-details {
-  border-top: 1px solid #dfe5e9;
-  border-bottom: 1px solid #dfe5e9;
-  padding: 16px 0;
+.react-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 8px;
 }
 
-.react-api-details > summary {
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 15px;
+.react-section-title h2 {
+  margin-bottom: 0;
 }
 
-.react-api-details[open] > summary {
-  margin-bottom: 24px;
+.react-product .product-card {
+  border-radius: 12px;
+  box-shadow: 0 8px 26px rgb(53 65 80 / 9%);
 }
 
-.react-demo-theme-picker,
 .react-code-demo {
-  --code-demo-height: 520px;
-  width: min(600px, 100%);
+  width: min(var(--docs-width), 100%);
   margin-inline: auto;
-}
-
-.react-demo-theme-picker {
-  margin-bottom: 16px;
-}
-
-.react-demo-theme-picker .react-theme-picker {
-  margin-top: 0;
-}
-
-.react-code-demo {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
@@ -264,7 +255,7 @@
 .react-code-demo > .product-card {
   display: flex;
   flex-direction: column;
-  height: var(--code-demo-height);
+  max-height: 520px;
 }
 
 .react-code-demo .product-card__bar {
@@ -276,8 +267,7 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: none;
-  mask-image: linear-gradient(black calc(100% - 12px), transparent);
+  scrollbar-width: thin;
 }
 
 .react-code-scroll:focus-visible {
@@ -295,26 +285,22 @@
 
 .react-code-preview .sh__line--diff-meta,
 .react-code-preview .sh__line--diff-hunk {
-  color: var(--demo-muted);
-}
-
-.react-code-scroll::-webkit-scrollbar {
-  display: none;
+  color: color-mix(in srgb, var(--demo-foreground) 78%, var(--demo-background));
 }
 
 .react-demo__files { display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); }
 .react-demo__files [data-sh-file-tree] { border-right: 1px solid color-mix(in srgb, #888 20%, transparent); }
 .react-demo__document { min-width: 0; }
-.filetree-demo__source { min-height: 260px; font-family: ui-monospace, monospace; font-size: 13px; }
+.filetree-demo__source { min-height: 180px; }
 @media (max-width: 600px) {
   .react-demo__files { grid-template-columns: minmax(0, 1fr); }
-  .react-demo__files [data-sh-file-tree] { max-height: 180px; border-right: 0; border-bottom: 1px solid color-mix(in srgb, #888 20%, transparent); }
+  .react-demo__files [data-sh-file-tree] { max-height: 144px; overflow-y: auto; border-right: 0; border-bottom: 1px solid color-mix(in srgb, #888 20%, transparent); }
 }
 
 .react-product [data-sh] pre,
 .react-product [data-sh] code,
 .react-product [data-sh] textarea {
-  font-family: ui-monospace, monospace;
+  font-family: var(--docs-code-font-family);
   font-size: var(--docs-code-font-size);
   line-height: 22px;
   letter-spacing: normal;
@@ -322,11 +308,9 @@
 
 .react-product .product-section > .filetree-demo { width: min(800px, 100%); }
 
-.react-product .product-card__bar { height: 28px; font: 13px/20px ui-monospace, monospace; }
-.react-product .product-card__title { line-height: 20px; }
 .filetree-demo [data-sh-file-tree] { padding-block: 12px; }
 .filetree-demo [data-sh-file-tree] [role="treeitem"] { min-height: 22px; line-height: 22px; }
 
 .react-product [data-sh="code"],
-.react-product [data-sh="editor"] { font: var(--docs-code-font-size)/22px ui-monospace, monospace; }
-.react-product [data-sh-header] [data-sh-title] { font: 13px/20px ui-monospace, monospace; }
+.react-product [data-sh="editor"] { font: var(--docs-code-font-size)/22px var(--docs-code-font-family); }
+.react-product [data-sh-header] [data-sh-title] { font: 13px/20px var(--docs-code-font-family); }

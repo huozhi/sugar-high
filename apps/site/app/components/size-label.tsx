@@ -12,9 +12,9 @@ export default function SizeLabel() {
   if (!core || !full) return null
   return (
     <p className="size-label">
-      Core <strong>{core}</strong>
+      core <strong>{core}</strong>
       <span aria-hidden="true"> · </span>
-      {languages.length} languages in <strong>{full}</strong>
+      {languages.length} languages <strong>{full}</strong>
     </p>
   )
 }

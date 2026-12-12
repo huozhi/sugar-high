@@ -40,9 +40,16 @@
 }
 
 .product-nav__source {
+  position: relative;
   width: 24px;
   height: 24px;
   margin-left: 8px;
+}
+
+.product-nav__source::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
 }
 
 @media (max-width: 680px) {

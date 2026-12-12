@@ -5,12 +5,10 @@ import HeroAnimation from './components/code-animation'
 import Benchmarks from './components/benchmarks'
 import SizeLabel from './components/size-label'
 import { SyntaxThemeProvider } from './syntax-theme-context'
-import { ProductNav } from './product-nav'
 
 export default function Page() {
   return (
     <>
-      <ProductNav />
       <SyntaxThemeProvider>
         <CodeWall>
           <div className="header">
