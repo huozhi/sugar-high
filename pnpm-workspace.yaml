@@ -4,3 +4,14 @@ packages:
 allowBuilds:
   '@swc/core': true
   esbuild: true
+minimumReleaseAgeExclude:
+  - '@next/env@16.6.0-canary.16'
+  - '@next/swc-darwin-arm64@16.6.0-canary.16'
+  - '@next/swc-darwin-x64@16.6.0-canary.16'
+  - '@next/swc-linux-arm64-gnu@16.6.0-canary.16'
+  - '@next/swc-linux-arm64-musl@16.6.0-canary.16'
+  - '@next/swc-linux-x64-gnu@16.6.0-canary.16'
+  - '@next/swc-linux-x64-musl@16.6.0-canary.16'
+  - '@next/swc-win32-arm64-msvc@16.6.0-canary.16'
+  - '@next/swc-win32-x64-msvc@16.6.0-canary.16'
+  - next@16.6.0-canary.16
