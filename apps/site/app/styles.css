@@ -229,22 +229,34 @@ input[type='checkbox']:checked {
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .code-wall__examples {
+    height: 100%;
+    overflow: hidden;
+    animation: wall-spread 700ms cubic-bezier(0.36, 0.28, 0.38, 1);
+  }
+}
+
+@keyframes wall-spread {
+  from, to {
+    mask-image: radial-gradient(ellipse closest-side, black 68%, transparent);
+    mask-position: center;
+    mask-repeat: no-repeat;
+  }
+  from { mask-size: 38% 38%; }
+  to { mask-size: 210% 210%; }
+}
+
 @media (min-width: 681px) and (prefers-reduced-motion: no-preference) {
   .code-wall [data-sh-code] {
     mask-image: linear-gradient(to right, black 50%, rgb(0 0 0 / 23%) 50%);
     mask-size: 200% 100%;
-    animation: wall-type 1.3s steps(200) backwards,
-      wall-edit 8s steps(48) infinite;
-    animation-delay: var(--delay, 0s), calc(4s + var(--delay, 0s) * 5);
+    animation: wall-edit 8s steps(48) infinite;
+    animation-delay: calc(4s + var(--delay, 0s) * 5);
   }
 
   .code-wall [data-sh-code]:nth-child(3n + 1) { --delay: 0.25s; }
   .code-wall [data-sh-code]:nth-child(3n + 2) { --delay: 0.55s; }
-}
-
-@keyframes wall-type {
-  from { mask-position: 100% 0; }
-  to { mask-position: 0 0; }
 }
 
 @keyframes wall-edit {
