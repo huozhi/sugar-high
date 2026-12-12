@@ -1,9 +1,72 @@
 import { describe, expect, it } from 'vitest'
 import { renderToString } from 'react-dom/server'
+import { generate, parse } from 'sugar-high/core'
+import * as diff from 'sugar-high/lang/diff'
 import * as python from 'sugar-high/lang/python'
+import { Code as DefaultCode, type CodeProps } from './code'
 import { Code, Highlight } from './core'
 
 describe('core Code', () => {
+  it.each([
+    ['', python],
+    ['def hello():\r\n    return "<&>"\n\n', python],
+    ['+ added\n- removed\n unchanged', diff],
+  ] as const)('matches generated lines and markup for %j', (code, lang) => {
+    const expected = generate(parse(code, lang)).map(({ children, ...line }) => ({
+      ...line,
+      tokens: children.map(({ children, ...token }) => ({
+        ...token,
+        value: children[0].value,
+      })),
+    }))
+    let result: unknown
+    renderToString(
+      <Highlight code={code} lang={lang} render={({ lines }) => {
+        result = lines
+        return null
+      }} />
+    )
+    expect(result).toStrictEqual(expected)
+
+    const props: CodeProps = {
+      lang: lang === diff ? 'diff' : 'python',
+      children: code,
+      lineNumbers: true,
+      highlightLines: [1],
+    }
+    expect(renderToString(<DefaultCode {...props} />)).toBe(
+      renderToString(<DefaultCode {...props} mark={() => {}} />)
+    )
+  })
+
+  it('keeps token and line hook mutations in the headless output', () => {
+    const calls: string[] = []
+    renderToString(
+      <Highlight
+        code="hello"
+        cx={{ identifier: 'custom' }}
+        markLine={(line) => {
+          calls.push('line')
+          line.className += ' active'
+        }}
+        mark={(token) => {
+          calls.push('token')
+          token.value = 'changed'
+          token.style.color = 'red'
+        }}
+        render={({ lines }) => {
+          expect(lines[0].properties.className).toBe('sh__line active')
+          expect(lines[0].tokens[0]).toMatchObject({
+            value: 'changed',
+            properties: { className: 'sh__token--identifier custom', style: { color: 'red' } },
+          })
+          return null
+        }}
+      />
+    )
+    expect(calls).toEqual(['line', 'token'])
+  })
+
   it('renders an imported language configuration on the server', () => {
     const html = renderToString(
       <Code lang={python}>{'def hello(): # greeting'}</Code>
