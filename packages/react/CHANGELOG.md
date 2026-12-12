@@ -1,5 +1,14 @@
 # @sugar-high/react
 
+## 2.5.2
+
+### Patch Changes
+
+- d92dab6: Reduce temporary objects when rendering Code and Highlight without custom classes or display hooks.
+- Updated dependencies [d3b9bbf]
+- Updated dependencies [4f92659]
+  - sugar-high@2.8.0
+
 ## 2.5.1
 
 ### Patch Changes

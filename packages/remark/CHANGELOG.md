@@ -1,5 +1,14 @@
 # @sugar-high/remark
 
+## 1.0.5
+
+### Patch Changes
+
+- 9f49f39: Resolve punctuation in code fence aliases such as `c++` and `c#` and handle empty code blocks.
+- Updated dependencies [d3b9bbf]
+- Updated dependencies [4f92659]
+  - sugar-high@2.8.0
+
 ## 1.0.4
 
 ### Patch Changes
