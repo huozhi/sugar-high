@@ -1,36 +1,31 @@
 import Link from 'next/link'
 import Image from 'next/image'
 
-type Product = 'theme' | 'react' | 'remark'
+import './product-nav.css'
 
-const links: { href: `/${Product}`; label: string; id: Product }[] = [
-  { href: '/react', label: 'React', id: 'react' },
-  { href: '/theme', label: 'Themes', id: 'theme' },
-  { href: '/remark', label: 'Remark', id: 'remark' },
-]
+const repo = 'https://github.com/huozhi/sugar-high'
+const links = [
+  { id: 'react', label: 'React', source: 'packages/react' },
+  { id: 'theme', label: 'Themes', source: 'apps/site/app/theme' },
+  { id: 'remark', label: 'Remark', source: 'packages/remark' },
+] as const
 
-export function ProductNav({
-  active,
-  source,
-  showBrand = true,
-}: {
-  active?: Product
-  source: string
-  showBrand?: boolean
-}) {
+type Product = (typeof links)[number]['id']
+
+export function ProductNav({ active }: { active?: Product }) {
+  const product = links.find(link => link.id === active)
+  const source = product ? `${repo}/tree/main/${product.source}` : repo
+
   return (
     <nav className="product-nav" aria-label="Product navigation">
-      {showBrand && (
-        <Link className="product-nav__brand" href="/" aria-label="Sugar High home">
-          <Image src="/icon-light.svg" alt="" width={36} height={36} />
-        </Link>
-      )}
+      <Link className="product-nav__brand" href="/" aria-label="Sugar High home">
+        <Image src="/icon-light.svg" alt="" width={36} height={36} />
+      </Link>
       <div className="product-nav__links">
         {links.map(link => (
           <Link
             key={link.id}
-            className={active === link.id ? 'product-nav__link--active' : undefined}
-            href={link.href}
+            href={`/${link.id}`}
             aria-current={active === link.id ? 'page' : undefined}
           >
             {link.label}

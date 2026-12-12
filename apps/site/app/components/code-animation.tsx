@@ -107,16 +107,14 @@ function CodeAnimation({
     const encodedText = displayLines[lineIndex] !== undefined ? displayLines[lineIndex] : line
 
     return (
-      <div key={lineIndex} className="code-line">
+      <div key={lineIndex} className="code-line" data-decoded={hasDecoded}>
         {/* Invisible original text to reserve layout space */}
         <span className="code-line-invisible">{line}</span>
         {/* Encoded gray text (absolute overlay) */}
         <span className="code-line-encoded">{encodedText}</span>
         {/* Colored code fades in on decode (absolute overlay) */}
         <span
-          className={`code-line-colored ${
-            hasDecoded ? 'code-line-colored-visible' : ''
-          }`}
+          className="code-line-colored"
           dangerouslySetInnerHTML={{ __html: highlightedCode }}
         />
       </div>
@@ -137,7 +135,8 @@ function CodeAnimation({
 export default function HeroAnimation() {
   const [isLive, setIsLive] = useState(false)
   const codeLines = [
-    '/* super tiny syntax highlighter */',
+    '/* Super Lightweight Syntax Highlighter */',
+    '',
     "import { highlight } from 'sugar-high'",
     "const code = highlight('const text = 1')",
   ]

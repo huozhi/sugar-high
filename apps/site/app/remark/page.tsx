@@ -66,9 +66,8 @@ async function CodeExample({ filename, code }: { filename: string; code: string 
 export default function RemarkPage() {
   return (
     <div className="product-page remark-product">
+      <ProductNav active="remark" />
       <div className="product-shell">
-        <ProductNav active="remark" source="https://github.com/huozhi/sugar-high/tree/main/packages/remark" />
-
         <header className="product-hero">
           <h1>
             Remark plugin.

@@ -7,6 +7,11 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
+const bunVersion = '1.3.13'
+if (process.versions.bun !== bunVersion) {
+  throw new Error(`Use Bun ${bunVersion} to measure website sizes.`)
+}
+
 const lib = fileURLToPath(new URL('../lib/', import.meta.url))
 const output = new URL('../../../docs/package-sizes.json', import.meta.url)
 const entries = { 'sugar-high/core': 'core.js', 'sugar-high': 'index.js' }
@@ -17,7 +22,7 @@ const sizes = {}
 try {
   for (const [entry, file] of Object.entries(entries)) {
     const outfile = join(directory, file)
-    execFileSync(process.env.BUN_BIN || 'bun', [
+    execFileSync(process.execPath, [
       'build', join(lib, file), '--bundle', '--minify', '--target=browser', `--outfile=${outfile}`,
     ], { stdio: 'pipe' })
     const bundled = readFileSync(outfile)

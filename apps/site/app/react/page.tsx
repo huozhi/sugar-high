@@ -58,12 +58,8 @@ export default function ReactPage() {
   return (
     <ReactThemeProvider>
       <div className="product-page react-product">
+        <ProductNav active="react" />
         <div className="product-shell">
-          <ProductNav
-            active="react"
-            source="https://github.com/huozhi/sugar-high/tree/main/packages/react"
-          />
-
           <header className="product-hero">
             <h1>Editor & Code<ProductStrike /></h1>
             <div className="product-install"><code>npm install @sugar-high/react react</code></div>
