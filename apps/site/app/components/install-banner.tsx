@@ -5,8 +5,9 @@ import {
   useMemo,
   useState,
   type CSSProperties,
-  type ReactNode,
 } from 'react'
+import { ThemeGuide } from './theme-guide'
+import { CommandBlock } from './command-block'
 import { CopyButton } from './copy-button'
 import { Code } from '@sugar-high/react'
 import { languages } from 'sugar-high/lang'
@@ -14,9 +15,6 @@ import './install-banner.css'
 import Link from 'next/link'
 import {
   LIVE_EDITOR_THEME_PRESETS,
-  buildInstallBannerColorCss,
-  darkPlateForPresetIndex,
-  formatPlateAsCssVars,
   plateToDocsUiVarMap,
   plateToShVarMap,
 } from '../live-editor-presets'
@@ -73,51 +71,14 @@ highlight('name: sugar-high', { lang: lang('yml') }) // yml → yaml`
 
 const agentSkillCommand = 'npx skills add huozhi/sugar-high --skill sugar-high'
 
-export default function InstallBanner({ children }: { children?: ReactNode }) {
+export default function InstallBanner() {
   const [languagesOpen, setLanguagesOpen] = useState(false)
-  const [localBannerTheme, setLocalBannerTheme] = useState<'light' | 'dark'>('light')
-  const syntaxThemeCtx = useContext(SyntaxThemeContext)
-  const bannerTheme = syntaxThemeCtx?.previewMode ?? localBannerTheme
-  const themeIndex = syntaxThemeCtx?.themeIndex ?? 0
-  const plateColors = LIVE_EDITOR_THEME_PRESETS[themeIndex].colors
-
-  const darkPlate = useMemo(
-    () => darkPlateForPresetIndex(themeIndex),
-    [themeIndex]
-  )
-
-  const cssCode = useMemo(
-    () => buildInstallBannerColorCss(plateColors, darkPlate),
-    [plateColors, darkPlate]
-  )
-
-  const lightThemeCss = useMemo(
-    () => `:root {
-${formatPlateAsCssVars(plateColors)}
-}`,
-    [plateColors]
-  )
-
-  const darkThemeCss = useMemo(
-    () => `:root[data-theme='dark'] {
-${formatPlateAsCssVars(darkPlate)}
-}`,
-    [darkPlate]
-  )
-
-  const chromeVars = useMemo(
-    () => plateToDocsUiVarMap(plateColors),
-    [plateColors]
-  )
-
-  const lightCodeShVars = useMemo(() => plateToShVarMap(plateColors), [plateColors])
-  const darkCodeShVars = useMemo(() => plateToShVarMap(darkPlate), [darkPlate])
-  const codeShVars = bannerTheme === 'light' ? lightCodeShVars : darkCodeShVars
-
-  const setBannerTheme = (theme: 'light' | 'dark') => {
-    setLocalBannerTheme(theme)
-    syntaxThemeCtx?.setPreviewMode(theme)
-  }
+  const { themeIndex, setThemeIndex, previewMode, setPreviewMode } = useContext(SyntaxThemeContext)!
+  const preset = LIVE_EDITOR_THEME_PRESETS[themeIndex]
+  const bannerTheme = preset.colorsDark ? previewMode : 'light'
+  const colors = bannerTheme === 'dark' && preset.colorsDark ? preset.colorsDark : preset.colors
+  const chromeVars = useMemo(() => plateToDocsUiVarMap(preset.colors), [preset])
+  const codeShVars = useMemo(() => plateToShVarMap(colors), [colors])
 
   return (
     <div
@@ -135,68 +96,6 @@ ${formatPlateAsCssVars(darkPlate)}
       <div className="container-960">
         <div className="install-banner__section-title">
           <h2>Basics</h2>
-        </div>
-        <div className="install-banner__block">
-          <h2 className="install-banner__mode-heading">
-            <button type="button" aria-pressed={bannerTheme === 'light'} onClick={() => setBannerTheme('light')}>Light</button>
-            <span aria-hidden="true"> &amp; </span>
-            <button type="button" aria-pressed={bannerTheme === 'dark'} onClick={() => setBannerTheme('dark')}>Dark</button>
-          </h2>
-          <p>
-            Match light and dark token palettes for your theme
-          </p>
-        </div>
-        <div
-          className="install-banner__theme-split"
-          role="group"
-          aria-label="Theme preview"
-        >
-          <div
-            className={`install-banner__theme-pane install-banner__theme-pane--light${
-              bannerTheme === 'light'
-                ? ' install-banner__theme-pane--active'
-                : ''
-            }`}
-            style={lightCodeShVars as CSSProperties}
-            onClick={() => setBannerTheme('light')}
-          >
-            <div className="install-banner__theme-pane-label">light.css</div>
-            <Code title={null} lang="css">
-              {lightThemeCss}
-            </Code>
-            <button
-              type="button"
-              className="install-banner__theme-pane-action"
-              aria-label="Use light theme preview"
-              aria-pressed={bannerTheme === 'light'}
-              onClick={() => setBannerTheme('light')}
-            />
-          </div>
-          <div
-            className={`install-banner__theme-pane install-banner__theme-pane--dark${
-              bannerTheme === 'dark' ? ' install-banner__theme-pane--active' : ''
-            }`}
-            style={darkCodeShVars as CSSProperties}
-            onClick={() => setBannerTheme('dark')}
-          >
-            <div className="install-banner__theme-pane-label">dark.css</div>
-            <Code title={null} lang="css">
-              {darkThemeCss}
-            </Code>
-            <button
-              type="button"
-              className="install-banner__theme-pane-action"
-              aria-label="Use dark theme preview"
-              aria-pressed={bannerTheme === 'dark'}
-              onClick={() => setBannerTheme('dark')}
-            />
-          </div>
-          <div className="install-banner__theme-copy">
-            <CopyButton
-              codeSnippet={cssCode}
-              aria-label="Copy light and dark theme CSS"
-            />
-          </div>
         </div>
         <div className="install-banner__block">
           <h2>Line highlighting</h2>
@@ -249,7 +148,7 @@ ${formatPlateAsCssVars(darkPlate)}
         </div>
         <details
           id="all-languages"
-          className="install-banner__languages"
+          className="install-banner__languages docs-details"
           open={languagesOpen}
           onToggle={event => setLanguagesOpen(event.currentTarget.open)}
         >
@@ -266,6 +165,7 @@ ${formatPlateAsCssVars(darkPlate)}
             </tbody>
           </table>
         </details>
+        <ThemeGuide preset={preset} mode={bannerTheme} onThemeChange={setThemeIndex} onModeChange={setPreviewMode} />
         <div className="install-banner__section-title">
           <h2>Solution</h2>
         </div>
@@ -277,10 +177,10 @@ ${formatPlateAsCssVars(darkPlate)}
           </p>
         </div>
         <div className="install-banner__block install-banner__solution-item">
-          <h2>Themes</h2>
+          <h2>Remark plugin</h2>
           <p>
-            Set token colors with scoped CSS variables, then use <code>cx</code> for emphasis.
-            Explore the copyable <Link href="/theme">CSS and Tailwind theme guide</Link>.
+            Use <Link href="/remark"><code>@sugar-high/remark</code></Link> with{' '}
+            <a href="https://remark.js.org/">remark</a> to highlight fenced code blocks in Markdown.
           </p>
         </div>
         <div className="install-banner__block install-banner__solution-item">
@@ -290,18 +190,7 @@ ${formatPlateAsCssVars(darkPlate)}
             guidance with the Skills CLI.
           </p>
         </div>
-        <div className="install-banner__code" style={codeShVars as CSSProperties}>
-          <Code title="agent-skill.sh" lang="shell">{agentSkillCommand}</Code>
-          <CopyButton codeSnippet={agentSkillCommand} aria-label="Copy agent skill installation command" />
-        </div>
-        {children}
-        <div className="install-banner__block install-banner__solution-item">
-          <h2>Remark plugin</h2>
-          <p>
-            <a href='https://remark.js.org/' target='_blank' rel='noreferrer'>Remark.js</a>{' '}
-            is a powerful markdown processor, you can use the <Link href='/remark'>sugar-high remark plugin</Link> with remark.js to highlight code blocks in markdown.
-          </p>
-        </div>
+        <CommandBlock command={agentSkillCommand} />
       </div>
     </div>
   )

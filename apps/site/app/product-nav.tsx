@@ -6,7 +6,6 @@ import './product-nav.css'
 const repo = 'https://github.com/huozhi/sugar-high'
 const links = [
   { id: 'react', label: 'React', source: 'packages/react' },
-  { id: 'theme', label: 'Themes', source: 'apps/site/app/theme' },
   { id: 'remark', label: 'Remark', source: 'packages/remark' },
 ] as const
 

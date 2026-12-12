@@ -1,9 +1,11 @@
 .react-theme-picker {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  width: min(100%, 560px);
+  margin-inline: auto;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
   align-items: center;
   gap: 6px 12px;
-  margin-top: 28px;
+  margin-block: 0 12px;
 }
 
 .react-theme-picker__swatches {
@@ -49,23 +51,46 @@
 .react-theme-picker__name {
   grid-column: 1 / -1;
   text-align: center;
-  color: #788592;
+  color: var(--docs-muted);
   font-size: 12px;
 }
 
 .react-theme-names {
-  width: min(600px, 100%);
-  margin: 16px auto 0;
-  color: #788592;
+  width: min(var(--docs-width), 100%);
+  margin: 8px auto 0;
+  color: var(--docs-muted);
   font-size: 13px;
 }
 
-.react-theme-names summary {
+.react-style-example[data-sh-code] {
+  margin-bottom: 12px;
+  border-radius: var(--docs-radius);
+  overflow: hidden;
+}
+
+.react-theme-picker__mode.live-editor__appearance-toggle {
+  width: 40px;
+  height: 40px;
+}
+
+.theme-select {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.theme-select select {
+  max-width: 110px;
+  min-height: 34px;
+  border: none;
+  background: transparent;
+  color: var(--docs-muted);
+  font-size: 13px;
   cursor: pointer;
 }
 
 .react-theme-names p {
-  margin: 8px 0 0;
+  margin: 0;
   line-height: 1.6;
 }
 

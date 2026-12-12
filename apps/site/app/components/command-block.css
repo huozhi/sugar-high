@@ -1,0 +1,44 @@
+.command-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: var(--docs-width);
+  margin-inline: auto;
+  padding: 8px 6px 8px 16px;
+  border-radius: var(--docs-radius);
+  background: var(--docs-surface);
+  color: var(--docs-ink);
+}
+
+.command-block code {
+  flex: 1;
+  min-width: 0;
+  padding-block: 6px;
+  font: var(--docs-code-font-size)/22px var(--docs-code-font-family);
+  overflow-wrap: anywhere;
+}
+
+.command-block .copy-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: inherit;
+  border-radius: 5px;
+}
+
+.command-block .copy-button:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.install-banner[data-install-theme='dark'] .command-block {
+  color: #eee;
+  background: #383838;
+}
+
+@media (max-width: 420px) {
+  .command-block code {
+    font-size: 13px;
+  }
+}

@@ -9,153 +9,9 @@
   touch-action: pan-y;
 }
 
-.install-banner__theme-split {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+.install-banner .container-960 {
   width: 100%;
-  max-width: 720px;
-  min-height: 258px;
-  margin: 16px auto;
-  overflow: hidden;
-  border-radius: 6px;
-  background: linear-gradient(90deg, #f6f6f6 0 50%, #383838 50% 100%);
-  box-shadow:
-    0 -1px 0 rgb(255 255 255 / 58%),
-    0 18px 42px rgb(53 65 80 / 14%);
-}
-
-.install-banner__theme-pane {
-  --sh-title-color: currentColor;
-  --sh-caret-color: currentColor;
-  position: relative;
-  min-width: 0;
-  padding: 0 0 14px;
-  overflow: hidden;
-  font-size: var(--docs-code-font-size, 15px);
-  line-height: 1.5;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    opacity 0.18s ease,
-    background-color 0.18s ease;
-}
-
-.install-banner__theme-pane--light {
-  background: #f6f6f6;
-  color: #333;
-}
-
-.install-banner__theme-pane--dark {
-  background: #383838;
-  color: #fff;
-}
-
-.install-banner__theme-pane + .install-banner__theme-pane {
-  border-left: 1px solid rgb(255 255 255 / 16%);
-}
-
-.install-banner__theme-pane:not(.install-banner__theme-pane--active) {
-  opacity: 0.78;
-}
-
-.install-banner__theme-pane:hover,
-.install-banner__theme-pane--active {
-  opacity: 1;
-}
-
-.install-banner__theme-pane-label {
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  box-sizing: border-box;
-  padding: 0 12px;
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--sh-title-color);
-}
-
-.install-banner__theme-pane pre {
-  margin: 0;
-  overflow: hidden;
-}
-
-.install-banner__theme-pane [data-codice-code-content],
-.install-banner__theme-pane .sh__line {
-  padding-right: 0;
-  padding-left: 0;
-}
-
-.install-banner__theme-pane [data-codice-code],
-.install-banner__theme-pane [data-codice-code-content] {
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-}
-
-.install-banner__theme-pane-action {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 52px;
-  padding: 0;
-  border: 0;
-  outline-offset: -3px;
-  background: linear-gradient(90deg, transparent, rgb(127 127 127 / 9%));
-  box-shadow: -8px 8px 18px rgb(0 0 0 / 12%);
-  cursor: pointer;
-}
-
-.install-banner__theme-pane-action:hover,
-.install-banner__theme-pane-action:focus-visible {
-  background: linear-gradient(90deg, transparent, rgb(127 127 127 / 18%));
-  box-shadow: -10px 10px 22px rgb(0 0 0 / 18%);
-}
-
-@media screen and (min-width: 641px) {
-  .install-banner__theme-pane .sh__line {
-    padding-inline: 12px;
-  }
-
-  .install-banner__theme-pane-action {
-    top: 0;
-    height: auto;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  .install-banner__theme-pane-action:hover,
-  .install-banner__theme-pane-action:focus-visible {
-    background: transparent;
-    box-shadow: none;
-  }
-}
-
-.install-banner__theme-copy {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 2;
-}
-
-.install-banner__theme-copy .copy-button {
-  display: inline-flex;
-  width: 24px;
-  height: 24px;
-  align-items: center;
-  justify-content: center;
-  color: #a8a8a8;
-  background: transparent;
-  border-radius: 2px;
-  transition: color 0.16s ease;
-}
-
-.install-banner__theme-copy .copy-button:hover {
-  color: #fff;
-  background: transparent;
+  padding-inline: 16px;
 }
 
 .install-banner__code {
@@ -169,14 +25,18 @@
   line-height: 1.5;
   padding: 24px 0 0;
   width: 100%;
-  max-width: 600px;
+  max-width: var(--docs-width);
   margin-inline: auto;
-  border-radius: 4px;
+  border-radius: var(--docs-radius);
   overflow: hidden;
   /* Smooth bg when View Transitions are unavailable */
   transition:
     background-color 0.3s ease,
     color 0.3s ease;
+}
+
+.install-banner [data-sh-code] code {
+  line-break: auto;
 }
 
 .install-banner__code pre {
@@ -225,19 +85,19 @@
 .install-banner__block {
   position: relative;
   font-size: 1rem;
-  margin-top: clamp(44px, 6vw, 64px);
+  margin-top: var(--docs-section-gap);
   margin-inline: auto;
   padding: 8px 0;
   width: 100%;
-  max-width: 600px;
+  max-width: var(--docs-width);
   border-radius: 2px;
   color: var(--docs-ui-secondary, #5c6570);
 }
 
 .install-banner__section-title {
   width: 100%;
-  max-width: 600px;
-  margin: clamp(44px, 6vw, 64px) auto 0;
+  max-width: var(--docs-width);
+  margin: var(--docs-section-gap) auto 0;
   padding: 8px 0;
   border-top: 1px solid color-mix(in srgb, var(--docs-ui-secondary, #5c6570) 22%, transparent);
 }
@@ -255,10 +115,6 @@
 
 .install-banner__solution-item {
   margin-top: 24px;
-}
-
-.install-banner__theme-split + .install-banner__block {
-  margin-top: 28px;
 }
 
 .install-banner__block h2 {
@@ -302,97 +158,23 @@
   }
 
   .install-banner .container-960 {
-    padding: 0 12px 16px;
-  }
-
-  .install-banner__theme-split {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-    margin: 12px 0;
-    max-width: 100%;
-    background: linear-gradient(180deg, #f6f6f6 0 50%, #383838 50% 100%);
-  }
-
-  .install-banner__theme-pane {
-    position: relative;
-    height: 142px;
-    padding: 0 0 8px;
-    font-size: 11px;
-  }
-
-  .install-banner__theme-pane::after {
-    content: '';
-    position: absolute;
-    z-index: 1;
-    right: 52px;
-    bottom: 0;
-    left: 0;
-    height: 38px;
-    pointer-events: none;
-  }
-
-  .install-banner__theme-pane--light::after {
-    background: linear-gradient(transparent, #f6f6f6 88%);
-  }
-
-  .install-banner__theme-pane--dark::after {
-    background: linear-gradient(transparent, #383838 88%);
-  }
-
-  .install-banner__theme-pane + .install-banner__theme-pane {
-    border-top: 1px solid rgb(255 255 255 / 16%);
-    border-left: 0;
-  }
-
-  .install-banner__theme-pane [data-codice-content] {
-    max-height: 88px;
-    overflow: hidden;
-  }
-
-  .install-banner__block {
-    margin-top: 44px;
-  }
-
-  .install-banner__solution-item {
-    margin-top: 24px;
-  }
-
-  .install-banner__theme-split + .install-banner__block {
-    margin-top: 24px;
-  }
-
-  .install-banner__theme-pane-label {
-    height: 24px;
-  }
-
-  .install-banner__theme-copy .copy-button {
-    color: #707070;
-    background: transparent;
-  }
-
-  .install-banner__theme-copy .copy-button:hover {
-    color: #333;
-    background: transparent;
+    padding: 0 16px 16px;
   }
 
 }
+
 .install-banner__languages {
   width: 100%;
-  max-width: 600px;
-  margin: 12px auto 0;
+  max-width: var(--docs-width);
+  margin: 8px auto 0;
 }
 
 .install-banner__language-description {
   color: var(--docs-ui-primary, #354150);
 }
 
-.install-banner__languages summary {
-  cursor: pointer;
-}
-
 .install-banner__languages table {
   width: 100%;
-  margin-top: 8px;
   border-collapse: collapse;
   font-size: 14px;
   text-align: left;
@@ -411,22 +193,4 @@
 .install-banner__block .install-banner__language-toggle:hover {
   color: inherit;
   text-decoration: underline;
-}
-.install-banner__mode-heading button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  opacity: 0.4;
-  cursor: pointer;
-  transition: opacity 0.16s ease, color 0.16s ease;
-}
-
-.install-banner__mode-heading button[aria-pressed='true'] {
-  opacity: 1;
-}
-
-.install-banner__mode-heading span {
-  opacity: 0.4;
 }

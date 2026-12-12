@@ -2,18 +2,10 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { Code } from '@sugar-high/react'
-import * as themes from '@sugar-high/react/themes'
+import { LIVE_EDITOR_THEME_PRESETS as options } from '../live-editor-presets'
 import type { Theme, ThemePalette } from '@sugar-high/react/themes'
 import { scrollItemScale } from './scroll-effects'
 import './react-themes.css'
-
-const { taffy, ...otherThemes } = themes
-const options = Object.entries({ taffy, ...otherThemes }).map(([id, theme]) => ({
-  id,
-  theme: theme as Theme,
-  label: ({ vscode: 'VS Code', oneDarkPro: 'One Dark Pro', tokyoNight: 'Tokyo Night', nordLight: 'Nord Light', softMinimal: 'Soft Minimal' } as Record<string, string>)[id]
-    ?? id[0].toUpperCase() + id.slice(1),
-}))
 
 const ThemeContext = createContext<{
   id: string
@@ -33,8 +25,9 @@ export function ReactThemeProvider({ children }: { children: ReactNode }) {
   const [id, setId] = useState('taffy')
   const [dark, setDark] = useState(false)
   const selected = options.find(option => option.id === id)!
-  const palette = 'light' in selected.theme ? selected.theme[dark ? 'dark' : 'light'] : selected.theme
+  const palette: ThemePalette = 'light' in selected.theme ? selected.theme[dark ? 'dark' : 'light'] : selected.theme
   const style = {
+    '--demo-foreground': palette.foreground,
     '--demo-background': palette.background,
     '--demo-muted': palette.comment ?? palette.foreground,
     '--demo-highlight': palette.lineHighlight ?? `color-mix(in srgb, ${palette.foreground} 8%, transparent)`,
@@ -47,19 +40,48 @@ export function ReactThemeProvider({ children }: { children: ReactNode }) {
   )
 }
 
-export function ReactThemePicker({ label = 'Preview theme' }: { label?: string }) {
+export function ReactThemePicker({ label = 'Preview theme', compact = false }: { label?: string; compact?: boolean }) {
   const { id, dark, setId, setDark } = useReactTheme()
-  return <ThemePicker options={options} id={id} dark={dark} setId={setId} setDark={setDark} label={label} />
+  const Picker = compact ? ThemeSelect : ThemePicker
+  return <Picker id={id} dark={dark} setId={setId} setDark={setDark} label={label} />
 }
 
-export function ThemePicker({ options, id, dark, setId, setDark, label = 'Preview theme' }: {
-  options: readonly { id: string; label: string; theme: Theme }[]
+type ThemePickerProps = {
   id: string
   dark: boolean
   setId: (id: string) => void
   setDark: (dark: boolean) => void
   label?: string
-}) {
+}
+
+export function ThemeSelect({ id, dark, setId, setDark, label = 'Preview theme' }: ThemePickerProps) {
+  return (
+    <div className="theme-select">
+      <select aria-label={label} value={id} onChange={event => setId(event.target.value)}>
+        {options.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+      </select>
+      <ThemeMode theme={options.find(option => option.id === id)!.theme} dark={dark} setDark={setDark} />
+    </div>
+  )
+}
+
+function ThemeMode({ theme, dark, setDark }: { theme: Theme; dark: boolean; setDark: (dark: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      className="live-editor__appearance-toggle react-theme-picker__mode"
+      aria-label={dark && 'light' in theme ? 'Use light code theme' : 'Use dark code theme'}
+      aria-pressed={dark && 'light' in theme}
+      title={'light' in theme ? (dark ? 'Light theme' : 'Dark theme') : 'Light theme only'}
+      disabled={!('light' in theme)}
+      onClick={() => setDark(!dark)}
+    >
+      <span aria-hidden="true" />
+    </button>
+  )
+}
+
+export function ThemePicker({ guideHref, id, dark, setId, setDark, label = 'Preview theme' }: ThemePickerProps & { guideHref?: string }) {
   const repeatedOptions = Array.from({ length: 5 }, () => options).flat()
   const swatches = useRef<HTMLDivElement>(null)
   const [scrollPosition, setScrollPosition] = useState(() =>
@@ -90,7 +112,9 @@ export function ThemePicker({ options, id, dark, setId, setDark, label = 'Previe
   const selected = options.find(option => option.id === id)!
   return (
     <div className="react-theme-picker">
-      <span className="react-theme-picker__name" aria-live="polite">{selected.label}</span>
+      <span className="react-theme-picker__name" aria-live="polite">
+        {guideHref ? <a href={guideHref} title="View theme usage">{selected.label}</a> : selected.label}
+      </span>
       <div className="react-theme-picker__swatches scroll-edge-fade" role="group" aria-label={label} ref={swatches}
         onScroll={event => {
           const element = event.currentTarget
@@ -128,17 +152,7 @@ export function ThemePicker({ options, id, dark, setId, setDark, label = 'Previe
           )
         })}
       </div>
-      <button
-        type="button"
-        className="live-editor__appearance-toggle react-theme-picker__mode"
-        aria-label={dark && 'light' in selected.theme ? 'Use light code theme' : 'Use dark code theme'}
-        aria-pressed={dark && 'light' in selected.theme}
-        title={'light' in selected.theme ? (dark ? 'Light theme' : 'Dark theme') : 'Light theme only'}
-        disabled={!('light' in selected.theme)}
-        onClick={() => setDark(!dark)}
-      >
-        <span aria-hidden="true" />
-      </button>
+      <ThemeMode theme={selected.theme} dark={dark} setDark={setDark} />
     </div>
   )
 }
@@ -155,7 +169,7 @@ import { ${id} } from '@sugar-high/react/themes'
 
 <Editor theme={${id}} value={source} onChange={setSource} />`
   return (
-    <ThemedCode className="react-style-example" lang="typescript" title="editor-theme.tsx">
+    <ThemedCode className="react-style-example" wrapLongLines={false} lang="typescript" title="editor-theme.tsx">
       {source}
     </ThemedCode>
   )
@@ -163,7 +177,7 @@ import { ${id} } from '@sugar-high/react/themes'
 
 export function ThemeNames() {
   return (
-    <details className="react-theme-names">
+    <details className="react-theme-names docs-details">
       <summary>All themes</summary>
       <p>{options.map(option => option.label).join(', ')}.</p>
     </details>

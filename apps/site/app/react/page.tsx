@@ -3,7 +3,7 @@ import { ReactDemo } from './react-demo'
 import { FileTreeDemo } from './file-tree-demo'
 import { CodeDemo } from './code-demo'
 import { ProductNav } from '../product-nav'
-import { ProductStrike } from '../product-strike'
+import { CommandBlock } from '../components/command-block'
 import '../product-page.css'
 import './page.css'
 
@@ -11,7 +11,7 @@ function codeBlockExample(typed: boolean) {
   return `import { Code } from '@sugar-high/react'
 import { taffy } from '@sugar-high/react/themes'
 
-export default function CodePreview({ source }${typed ? ': { source: string }' : ''}) {
+export function Preview({ source }${typed ? ': { source: string }' : ''}) {
   return (
     <section>
       <Code
@@ -61,49 +61,54 @@ export default function ReactPage() {
         <ProductNav active="react" />
         <div className="product-shell">
           <header className="product-hero">
-            <h1>Editor & Code<ProductStrike /></h1>
-            <div className="product-install"><code>npm install @sugar-high/react react</code></div>
+            <h1>Editor &amp; Code</h1>
+            <CommandBlock command="npm install @sugar-high/react react" />
           </header>
-
 
           <section className="product-section">
             <div className="product-section__head">
-              <h2>{'<Code />'}</h2>
+              <h2><code>{'<Code />'}</code></h2>
               <p>Present code with optional line numbers and marked lines.</p>
             </div>
-            <div className="react-demo-theme-picker"><ReactThemePicker label="Code theme" /></div>
+            <ReactThemePicker label="Code theme" />
             <CodeDemo examples={{ typescript: codeBlockExample(true), javascript: codeBlockExample(false) }} />
           </section>
 
           <section className="product-section react-api">
             <div className="product-section__head">
-              <h2>Themes</h2>
+              <div className="react-section-title">
+                <h2>Themes</h2>
+                <ReactThemePicker compact label="Theme example" />
+              </div>
               <p>Import a JavaScript theme or pass your own token colors.</p>
             </div>
-            <div className="react-demo-theme-picker"><ReactThemePicker label="Theme example" /></div>
             <ThemeUsage />
             <ThemeNames />
           </section>
 
           <section className="product-section">
             <div className="product-section__head">
-              <h2>{'<Editor />'}</h2>
+              <div className="react-section-title">
+                <h2><code>{'<Editor />'}</code></h2>
+                <ReactThemePicker compact label="Editor theme" />
+              </div>
               <p>A controlled, highlighted editor with optional line numbers.</p>
             </div>
-            <div className="react-demo-theme-picker"><ReactThemePicker label="Editor theme" /></div>
             <Window title="editor-example.tsx"><ReactDemo /></Window>
           </section>
 
           <section className="product-section">
             <div className="product-section__head">
-              <h2>{'<FileTree />'}</h2>
+              <div className="react-section-title">
+                <h2><code>{'<FileTree />'}</code></h2>
+                <ReactThemePicker compact label="FileTree theme" />
+              </div>
               <p>Compose with Editor to edit files, or Code for read-only viewing.</p>
             </div>
-            <div className="react-demo-theme-picker"><ReactThemePicker label="FileTree theme" /></div>
             <FileTreeDemo />
           </section>
 
-          <details className="product-section react-api react-api-details">
+          <details className="product-section react-api docs-details">
             <summary>API details</summary>
             <div className="product-section__head">
               <p>Props at a glance. All three components also accept standard div attributes.</p>

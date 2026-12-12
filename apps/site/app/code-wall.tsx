@@ -141,7 +141,7 @@ function Example({ index }: { index: number }) {
 export default function CodeWall({ children }: { children: ReactNode }) {
   const theme = useContext(SyntaxThemeContext)
   const preset = LIVE_EDITOR_THEME_PRESETS[theme?.themeIndex ?? 0]
-  const dark = theme?.previewMode === 'dark'
+  const dark = theme?.previewMode === 'dark' && !!preset.colorsDark
   const colors = dark ? preset.colorsDark ?? preset.colors : preset.colors
 
   return (
