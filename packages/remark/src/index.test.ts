@@ -21,6 +21,28 @@ describe('@sugar-high/remark', () => {
     expect(code.children[1].properties.className).toContain('sh__line--highlighted')
   })
 
+  it.each([
+    ['c++', 'cpp'],
+    ['C#', 'csharp'],
+    ['.ts', 'typescript'],
+    ['js{1}', 'javascript'],
+    ['custom-lang', 'custom-lang'],
+  ])('resolves %s as %s', (fence, language) => {
+    const pre = highlight()(tree(fence)).children[0]
+    expect(pre.properties.className).toBe(`sh-lang--${language}`)
+    expect(pre.children[0].properties['data-sh-language']).toBe(language)
+  })
+
+  it('renders empty code blocks with or without text children', () => {
+    for (const input of [
+      tree('js', undefined, ''),
+      { type: 'root', children: [{ type: 'element', tagName: 'code', children: [] }] },
+    ]) {
+      const pre = highlight()(input).children[0]
+      expect(pre.data.hChildren[0].data.hChildren).toEqual([])
+    }
+  })
+
   it('composes semantic annotations and display hooks', () => {
     const mark = vi.fn((token) => {
       if (token.type === 'sign') token.properties['data-sign'] = true
