@@ -1,6 +1,6 @@
+import { mapLines } from '../lines'
 import {
   parse,
-  generate,
   type DisplayOptions,
   type ParsedCode,
   type ParseOptions,
@@ -33,8 +33,6 @@ function generateHighlightedLines(
   markLine: DisplayOptions['markLine'],
   startingLineNumber: number
 ) {
-  const childrenLines = generate(parsed, { cx, mark, markLine })
-
   // each line will contain class name 'sh__line',
   // if it's highlighted, it will contain [data-highlight]
   const highlightedLines = highlightLines?.length ? new Set<number>() : undefined
@@ -43,7 +41,7 @@ function generateHighlightedLines(
       if (Array.isArray(line)) {
         // Add range of lines
         const start = Math.max(1, line[0])
-        const end = Math.min(childrenLines.length, line[1])
+        const end = Math.min(parsed.lines.length, line[1])
         for (let i = start; i <= end; i++) {
           highlightedLines?.add(i)
         }
@@ -54,27 +52,18 @@ function generateHighlightedLines(
     }
   }
 
-  const lines = (
-    childrenLines.map((line, index) => {
+  return mapLines(
+    parsed,
+    { cx, mark, markLine },
+    (type, value, properties, index) => (
+      <span data-sh-token-type={type} key={index} {...properties}>
+        {value}
+      </span>
+    ),
+    (lineProperties, tokens, index) => {
       const isHighlighted = highlightedLines?.has(index + 1)
-      const { tagName: Line, properties: lineProperties } = line
-      const tokens = line.children
-        .map((child, childIndex) => {
-          const { tagName: Token, tokenType, children, properties } = child
-          return (
-            <Token
-              data-sh-token-type={tokenType}
-              key={childIndex}
-              {...properties}
-            >
-              {(children[0].value)}
-            </Token>
-          )
-        })
-
-
       return (
-        <Line
+        <span
           {...lineProperties}
           // Add data-highlight attribute if line is highlighted
           {...(isHighlighted ? {'data-highlight': true} : {})}
@@ -88,11 +77,10 @@ function generateHighlightedLines(
             </span>
           ) : null}
           {tokens}
-        </Line>
+        </span>
       )
-    })
+    }
   )
-  return lines
 }
 
 function TitleInput({

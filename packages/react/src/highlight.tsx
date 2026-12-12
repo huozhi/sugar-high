@@ -1,5 +1,5 @@
+import { mapLines } from './lines'
 import {
-  generate,
   parse,
   type DisplayOptions,
   type GeneratedLine,
@@ -28,13 +28,14 @@ export type HighlightProps = DisplayOptions & {
 
 /** Parse and generate highlighted tokens while leaving all React markup to the consumer. */
 export function Highlight({ code, lang, cx, mark, markLine, render }: HighlightProps) {
-  const lines = generate(parse(code, lang), { cx, mark, markLine }).map(
-    ({ children: generatedTokens, ...line }): HighlightLine => ({
-      ...line,
-      tokens: generatedTokens.map(({ children: text, ...token }) => ({
-        ...token,
-        value: text[0].value,
-      })),
+  const lines = mapLines(
+    parse(code, lang),
+    { cx, mark, markLine },
+    (tokenType, value, properties): HighlightToken => ({
+      type: 'element', tokenType, tagName: 'span', properties, value,
+    }),
+    (properties, tokens): HighlightLine => ({
+      type: 'element', tagName: 'span', properties, tokens,
     })
   )
 
