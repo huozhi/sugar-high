@@ -270,6 +270,13 @@ input[type='checkbox']:checked {
   --sh-line-highlight-color: color-mix(in srgb, var(--sh-keyword) 10%, transparent);
 }
 
+/* Keep a word separator when the source lines and examples flow inline. */
+.code-wall .sh__line + .sh__line::before,
+.code-wall [data-sh-code] + [data-sh-code]::before,
+.code-wall__examples > div + div::before {
+  content: ' ';
+}
+
 .code-wall [data-sh-code] .sh__line--diff-add,
 .code-wall [data-sh-code] .sh__line--diff-remove {
   padding-inline: 0.75em;
