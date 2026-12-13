@@ -1817,7 +1817,7 @@ div[data-codice-editor-header="true"] {
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 0.35rem 0.75rem;
+  gap: 0.35rem 0.35rem;
   padding-bottom: 2rem;
 }
 

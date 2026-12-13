@@ -13,24 +13,14 @@ export default function Layout({ children }) {
         {children}
         <footer className="site-footer">
           <div className="container-960 site-footer__inner">
-            <a
-              className="site-footer__link"
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-            >
-              github
-            </a>
-            <span className="site-footer__sep" aria-hidden="true">
-              ·
-            </span>
+            Made by
             <a
               className="site-footer__link"
               href={X_URL}
               target="_blank"
               rel="noreferrer"
             >
-              x.com — @huozhi
+              @huozhi
             </a>
           </div>
         </footer>
