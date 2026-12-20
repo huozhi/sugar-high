@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { tokenize } from '../lib/core.js'
 import * as javascript from '../lib/lang/javascript.js'
+import * as typescript from '../lib/lang/typescript.js'
+import * as html from '../lib/lang/html.js'
 import { getTokensAsString } from './testing-utils'
 
 describe('JSX fragment recovery', () => {
   it.each([
     ['<></>', []],
     ['<>hello</>', ['hello => jsxliterals']],
+    ['<><p>https://example.org</p>/* text */</>', ['https://example.org => jsxliterals', '/* text */ => jsxliterals']],
     ['<><><span>{value}</span></></>', ['span => entity', 'value => identifier']],
     ['<><A /><B />{result.value}</>', ['A => entity', 'B => entity', 'result => identifier', 'value => property']],
     ['<><span>inner</span> tail</>', ['inner => jsxliterals', 'tail => jsxliterals']],
@@ -33,5 +36,40 @@ describe('JSX fragment recovery', () => {
     expect(actual.slice(-5)).toEqual([
       'const => keyword', 'after => identifier', '= => sign', '1 => class', '; => sign',
     ])
+  })
+})
+
+describe('comments in JSX text', () => {
+  it('keeps URLs in TSX text', () => {
+    const opening = 'const link = <p>https://example.org'
+    expect(getTokensAsString(tokenize(opening, typescript))).toContain('https://example.org => jsxliterals')
+    const input = 'const link = <p>Visit; https://example.org</p>;\nconst after = 1;'
+    const tokens = tokenize(input, typescript)
+    expect(tokens.map(([, value]) => value).join('')).toBe(input)
+    expect(getTokensAsString(tokens).slice(-10)).toEqual([
+      'Visit; https://example.org => jsxliterals', '</ => sign', 'p => entity', '> => sign', '; => sign',
+      'const => keyword', 'after => identifier', '= => sign', '1 => class', '; => sign',
+    ])
+  })
+
+  it('preserves quoted attributes and comments in expressions and plain JavaScript', () => {
+    const input = '<p title="https://example.org">{/* note */}{value // line\n}</p>; // plain\n/* block */'
+    const tokens = tokenize(input, javascript)
+    expect(tokens.map(([, value]) => value).join('')).toBe(input)
+    const actual = getTokensAsString(tokens)
+    expect(actual).toContain('https://example.org => string')
+    expect(actual.filter(token => token.endsWith(' => comment'))).toEqual([
+      '/* note */ => comment', '// line => comment', '// plain => comment', '/* block */ => comment',
+    ])
+  })
+
+  it('honors HTML and custom comment hooks in text', () => {
+    const custom = {
+      ...javascript,
+      onCommentStart: (curr, next) => curr === '/' && next === '/',
+      onCommentEnd: (_, curr) => curr === '!',
+    }
+    expect(getTokensAsString(tokenize('<p><!-- note --></p>', html))).toContain('<!-- note --> => comment')
+    expect(getTokensAsString(tokenize('<p>text//note!</p>', custom))).toContain('//note! => comment')
   })
 })
