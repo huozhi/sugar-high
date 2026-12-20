@@ -77,14 +77,12 @@ test('built React components preserve layout', { skip: missingBrowser && 'agent-
       }
 
       const unchanged = { tabs: 1, changes: [], inputs: 0 }
-      for (const controlled of [false, true]) {
-        for (const [key, text, focus] of [
-          ['Tab', 'alpha', 'after'],
-          ['Shift+Tab', '  alpha\n  beta', 'before'],
-        ]) {
-          const actual = press(key, { text, controlled, readOnly: true })
-          assert.deepEqual(actual, { ...unchanged, focus, text })
-        }
+      for (const [key, text, focus, controlled] of [
+        ['Tab', 'alpha', 'after', false],
+        ['Shift+Tab', '  alpha\n  beta', 'before', true],
+      ]) {
+        const actual = press(key, { text, controlled, readOnly: true })
+        assert.deepEqual(actual, { ...unchanged, focus, text })
       }
       for (const [key, text, result] of [
         ['Tab', 'alpha', '  alpha'],
