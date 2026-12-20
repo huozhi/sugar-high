@@ -174,7 +174,7 @@ export type CodeProps = {
   mark?: DisplayOptions['mark']
   markLine?: DisplayOptions['markLine']
   theme?: Theme
-} & React.HTMLAttributes<HTMLDivElement>
+} & Omit<React.HTMLAttributes<HTMLDivElement>, 'lang'>
 
 export type CodeViewProps = Omit<CodeProps, 'lang'> & {
   parsed: ParsedCode | null
