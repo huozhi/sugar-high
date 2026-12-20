@@ -68,6 +68,13 @@ describe('composable core export', () => {
     expect(html).not.toContain('sh__token--keyword')
   })
 
+  it('keeps fallback code points intact and preserves unpaired surrogates', () => {
+    const source = 'a☃👋🚀𐐨\n\ud800x\udc00'
+    expect(tokenize(source).map(([, value]) => value)).toEqual([
+      'a', '☃', '👋', '🚀', '𐐨', '\n', '\ud800', 'x', '\udc00',
+    ])
+  })
+
   it('retains the JavaScript defaults when no preset is supplied', () => {
     const source = 'const answer = 42'
     expect(tokenize(source).map(([, value]) => value).join('')).toBe(source)

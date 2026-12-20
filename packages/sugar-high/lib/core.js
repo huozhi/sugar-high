@@ -160,8 +160,9 @@ function tokenize(code, options) {
       continue
     }
 
-    append(T_STRING, curr)
-    i++
+    const value = code.codePointAt(i) > 0xffff ? curr + next : curr
+    append(T_STRING, value)
+    i += value.length
   }
 
   return tokens

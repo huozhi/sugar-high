@@ -14,6 +14,19 @@ const sources = [
 ]
 
 describe('direct HTML rendering', () => {
+  it.each([
+    ['shell', 'echo 👋 world'],
+    ['yaml', 'name: 🚀 Release'],
+    ['diff', '+🐛 bug fix'],
+    ['python', '𐐨name = 1'],
+    ['shell', 'echo ☃👋🚀\nend🐛'],
+  ])('preserves %s text through UTF-8 encoding: %s', (lang, source) => {
+    for (const output of [highlight(source, { lang }), render(parse(source, configFor(lang)))]) {
+      expect(output.isWellFormed()).toBe(true)
+      expect(Buffer.from(output).toString('utf8').replace(/<[^>]*>/g, '')).toBe(source)
+    }
+  })
+
   it.each(languages)('preserves structured output for $id', ({ id }) => {
     for (const source of sources) {
       expect(highlight(source, { lang: id })).toBe(render(parse(source, configFor(id))))
