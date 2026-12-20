@@ -105,6 +105,22 @@ test('built React components preserve layout', { skip: missingBrowser && 'agent-
         { ...unchanged, focus: 'after', text: 'alpha' })
     })
 
+    await t.test('file tree IDs and sibling positions follow the sorted tree', () => {
+      const rows = () => [...document.querySelectorAll('[role=treeitem]')].map(row => [
+        row.ariaLabel, row.id.split('-').at(-1), row.ariaSetSize, row.ariaPosInSet, row.ariaLevel,
+      ])
+      renderTree({ paths: ['a.ts', 'src/z.ts', 'src/ui/icons/add.ts', 'src/z.ts'] })
+      assert.deepEqual(read(rows), [
+        ['src', '0', '2', '1', '1'],
+        ['ui', '1', '2', '1', '2'],
+        ['icons', '2', '1', '1', '3'],
+        ['add.ts', '3', '1', '1', '4'],
+        ['z.ts', '4', '2', '2', '2'],
+        ['a.ts', '5', '2', '2', '1'],
+      ])
+      renderTree({ paths: [] })
+      assert.deepEqual(read(rows), [])
+    })
     await t.test('file tree rows cover overflowing names and share a full-width hit area', () => {
       renderTree()
       const layout = read(() => {
