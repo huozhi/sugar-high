@@ -1,3 +1,4 @@
+import { buildSync } from 'esbuild'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
@@ -58,6 +59,49 @@ test('built React components preserve layout', { skip: missingBrowser && 'agent-
   FileTree = components.FileTree
   try {
     browser(['open', 'about:blank'], undefined)
+    await t.test('editor respects read-only and editable Tab navigation', () => {
+      const { outputFiles } = buildSync({
+        entryPoints: ['scripts/editor-keyboard.jsx'],
+        bundle: true, write: false, minify: true, jsx: 'automatic',
+      })
+      browser(['eval', '--stdin'], outputFiles[0].text)
+      function press(key, options) {
+        const props = { ...options, select: key === 'Shift+Tab' }
+        browser(['eval', '--stdin'], `mountEditor(${JSON.stringify(props)})`)
+        browser(['press', key])
+        return read(() => ({
+          ...window.calls,
+          focus: document.activeElement.id || document.activeElement.tagName,
+          text: document.querySelector('textarea').value,
+        }))
+      }
+
+      const unchanged = { tabs: 1, changes: [], inputs: 0 }
+      for (const controlled of [false, true]) {
+        for (const [key, text, focus] of [
+          ['Tab', 'alpha', 'after'],
+          ['Shift+Tab', '  alpha\n  beta', 'before'],
+        ]) {
+          const actual = press(key, { text, controlled, readOnly: true })
+          assert.deepEqual(actual, { ...unchanged, focus, text })
+        }
+      }
+      for (const [key, text, result] of [
+        ['Tab', 'alpha', '  alpha'],
+        ['Shift+Tab', '  alpha\n  beta', 'alpha\nbeta'],
+      ]) {
+        assert.deepEqual(press(key, { text }), {
+          tabs: 1, changes: [result], inputs: 0, focus: 'TEXTAREA', text: result,
+        })
+      }
+      for (const readOnly of [true, false]) {
+        assert.deepEqual(press('Tab', { text: 'alpha', readOnly, prevent: true }),
+          { ...unchanged, focus: 'TEXTAREA', text: 'alpha' })
+      }
+      assert.deepEqual(press('Tab', { text: 'alpha', composing: true }),
+        { ...unchanged, focus: 'after', text: 'alpha' })
+    })
+
     await t.test('file tree rows cover overflowing names and share a full-width hit area', () => {
       renderTree()
       const layout = read(() => {
