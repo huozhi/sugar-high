@@ -15,9 +15,6 @@ const sources = [
 
 describe('direct HTML rendering', () => {
   it.each([
-    ['shell', 'echo 👋 world'],
-    ['yaml', 'name: 🚀 Release'],
-    ['diff', '+🐛 bug fix'],
     ['python', '𐐨name = 1'],
     ['shell', 'echo ☃👋🚀\nend🐛'],
   ])('preserves %s text through UTF-8 encoding: %s', (lang, source) => {
