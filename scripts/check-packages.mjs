@@ -73,7 +73,7 @@ import { lang, languages } from 'sugar-high/lang'
 import * as python from 'sugar-high/lang/python'
 import type { ComponentProps } from 'react'
 import { Code, Editor, type Theme } from '@sugar-high/react'
-import { Code as CoreCode, Highlight } from '@sugar-high/react/core'
+import { Code as CoreCode } from '@sugar-high/react/core'
 import { taffy, vercel } from '@sugar-high/react/themes'
 import remarkSugarHigh, { highlight as remarkHighlight } from '@sugar-high/remark'
 
@@ -90,9 +90,8 @@ Editor
 const children = 'print(1)'
 const code: ComponentProps<typeof Code> = { children, lang: 'python' }
 const core: ComponentProps<typeof CoreCode> = { children, lang: python, id: 'example' }
-const headless: ComponentProps<typeof Highlight> = { code: children, lang: python, render: () => null }
-// @ts-expect-error Core Code expects a language configuration.
-const invalid: ComponentProps<typeof CoreCode>['lang'] = 42
+// @ts-expect-error Only the root Code entry accepts a language name.
+const invalid: ComponentProps<typeof CoreCode>['lang'] = 'python'
 const customTheme: Theme = { background: '#fff', foreground: '#111', keyword: '#f00' }
 customTheme
 taffy
