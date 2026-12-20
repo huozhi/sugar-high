@@ -62,6 +62,42 @@ describe('direct HTML rendering', () => {
     }
   })
 
+  it.each([
+    ['', ''],
+    [' ', '  '],
+    ['one two', ' one two'],
+    ['"\'&<>', ' &quot;&#039;&amp;&lt;&gt;'],
+  ])('preserves class-only markup for %j', (extra, suffix) => {
+    const source = '+added <\r\n-removed\r\n'
+    const parsed = parse(source, configFor('diff'))
+    const cx = { identifier: extra, sign: 'operator' }
+    const expected = render(parsed, { cx, mark() {} })
+    expect(expected).toContain(`class="sh__token--identifier${suffix}"`)
+    expect(render(parsed, { cx })).toBe(expected)
+    expect(highlight(source, { lang: 'diff', cx })).toBe(expected)
+  })
+
+  it('applies line and token mutations in source order with custom classes', () => {
+    const calls: Array<number | string> = []
+    const output = highlight('a\r\nb', {
+      cx: { identifier: 'custom' },
+      markLine(line) {
+        calls.push(line.index)
+        line.properties.id = line.index
+      },
+      mark(token) {
+        calls.push(token.value)
+        token.className += ' marked'
+        token.style.fontWeight = 600
+        token.properties.title = '&'
+        token.value += '<'
+      },
+    })
+    expect(calls).toEqual([0, 'a', 1, 'b'])
+    expect(output).toContain('class="sh__line" id="1"')
+    expect(output).toContain('class="sh__token--identifier custom marked" style="color:var(--sh-identifier);font-weight:600" title="&amp;">b&lt;')
+  })
+
   it('preserves annotations, custom classes and mutable display hooks', () => {
     const source = '+added\n-removed\n@@ hunk @@\n'
     const run = (direct: boolean) => {
