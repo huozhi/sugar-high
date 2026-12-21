@@ -99,6 +99,15 @@ function typeArgumentEnd(code, startIndex, unmatched) {
   return -1
 }
 
+// Distinguish <T>value; from JSX text using the same bounded lookahead as generic arrows.
+function isTypeAssertion(code, start, end) {
+  const tail = code.slice(end, end + 320)
+  return /^<[\w$]+[<>]/.test(code.slice(start, end)) &&
+    /^\s*[\w$(][\w$.()[\]]*\s*(?:;|\/[/*])/.test(tail) &&
+    // Prefer JSX when a closing tag appears before a quoted string.
+    !/^[^'"`]*<\//.test(tail)
+}
+
 /** Detect `<T, U = ...>(...) => ...` without entering JSX mode. */
 function isTypeParameterListStart(code, end) {
   let i = end
@@ -439,7 +448,8 @@ function tokenize(code, options) {
       const followsValue = (isIdentifier(lhs) && !hasKeyword(lhs)) ||
         isCls(lhs) || lhs === ')' || lhs === ']'
       const end = typeArgumentEnd(code, i, unmatchedTypeArguments)
-      if (end > i && (followsValue || isTypeParameterListStart(code, end))) {
+      if (end > i && (followsValue || isTypeParameterListStart(code, end) ||
+        isTs && isTypeAssertion(code, i, end))) {
         append()
         for (const [kind, value] of tokenize(code.slice(i, end), {
           ...mergedOptions, jsx: false, typescript: tsKeywords() === Keywords_Ts,
@@ -648,7 +658,10 @@ function tokenize(code, options) {
         append()
         i = start
       }
-    } else if (onCommentStart(curr, next, i, code)) {
+    } else if (
+      (!isJsxLiterals || onCommentStart !== isCommentStart_Js) &&
+      onCommentStart(curr, next, i, code)
+    ) {
       append()
       const start = i
       const startCommentType = onCommentStart(curr, next, i, code)
@@ -703,10 +716,10 @@ function tokenize(code, options) {
         ((isWord(curr) === isWord(current[current.length - 1]) || __jsxChild()) && !Signs.has(curr))
       ) {
         current += curr
-        // JSX text only changes state at brackets, spaces, line breaks and comment slashes.
+        // JSX text only changes state at brackets, spaces and line breaks.
         if (isJsxLiterals && !JSXBrackets.has(curr) && onCommentStart === isCommentStart_Js) {
           let end = i + 1
-          while (end < code.length && !' \n\r/<>{}[]'.includes(code[end])) end++
+          while (end < code.length && !' \n\r<>{}[]'.includes(code[end])) end++
           current += code.slice(i + 1, end)
           i = end - 1
         }
