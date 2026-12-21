@@ -22,36 +22,7 @@ const Keywords_Ts = new Set([
   'boolean', 'bigint', 'symbol', 'object',
 ])
 
-const Signs = new Set([
-  '+',
-  '-',
-  '*',
-  '/',
-  '%',
-  '=',
-  '!',
-  '&',
-  '|',
-  '^',
-  '~',
-  '!',
-  '?',
-  ':',
-  '.',
-  ',',
-  ';',
-  `'`,
-  '"',
-  '.',
-  '(',
-  ')',
-  '[',
-  ']',
-  '#',
-  '@',
-  '\\',
-  ...JSXBrackets,
-])
+const Signs = new Set([..."+-*/%=!&|^~?:.,;'\"()#@\\", ...JSXBrackets])
 
 const DefaultOptions = {
   keywords: Keywords_Js,
@@ -198,16 +169,8 @@ function isCls(str) {
   return /^[0-9A-Z\p{Lu}]/u.test(str) || str === 'null'
 }
 
-function isAlpha(chr) {
-  if (!chr || chr.length !== 1) return false
-  const c = chr.charCodeAt(0)
-  return c >= 65 && c <= 90 || c >= 97 && c <= 122
-}
-
 function isIdentifierChar(chr) {
-  if (!chr || chr.length !== 1) return false
-  const c = chr.charCodeAt(0)
-  return c >= 128 || c >= 65 && c <= 90 || c >= 97 && c <= 122 || c === 36 || c === 95
+  return isWord(chr) && !/[0-9]/.test(chr)
 }
 
 function isIdentifier(str) {
@@ -553,21 +516,12 @@ function tokenize(code, options) {
           continue
         }
 
-        // `prop=<Element />`: an element used as an unbraced attribute value
-        if (curr === '<' && !inStringContent() && !__jsxTagExpr && isIdentifierChar(next) &&
-          (current.trim() || last[1]) === '=') {
-          append()
-          openJsx(1)
-          current = curr
-          append(T_SIGN)
-          continue
-        }
-
-        // <: open tag sign
         if (curr === '<' && !inStringContent() && !__jsxTagExpr) {
+          // `prop=<Element />` opens a nested element as an unbraced attribute value.
+          const nested = isIdentifierChar(next) && (current.trim() || last[1]) === '='
           append()
-          current = curr
-          append(T_SIGN)
+          if (nested) openJsx(1)
+          append(T_SIGN, curr)
           continue
         }
 
@@ -600,48 +554,20 @@ function tokenize(code, options) {
       }
     }
 
-    // if it's not in a jsx tag declaration or a string, close child if next is jsx close tag
-    if (supportsJsx && !__jsxTag && curr === '<' && (isIdentifierChar(next) || next === '/')) {
-      let prevNonSpace = i - 1
-      while (prevNonSpace >= 0 && isSpace(code, prevNonSpace)) prevNonSpace--
-      const prevChar = prevNonSpace >= 0 ? code[prevNonSpace] : ''
-
-      const [lastType, lastTok] = last
-      // Without a space before `<`, the LHS is often still in `current` (not flushed), so `last` is stale.
-      let typeArgFromPending = false
-      let jsxFromPending = false
-      if (current && !isSpaces(current)) {
-        const w = current
-        // Unflushed LHS before `<`: numbers/null/Upper (isCls), and booleans, behave like `foo<` (type
-        // args / `<`). Any other keyword (`return`, `void`, …) is JSX-friendly — no keyword allowlist.
-        if (isCls(w) || w === 'true' || w === 'false') {
-          typeArgFromPending = true
-        } else if (hasKeyword(w) && isIdentifier(w)) {
-          jsxFromPending = true
-        } else if (isIdentifier(w)) {
-          typeArgFromPending = true
-        }
-      }
-
-      const isTsTypeArgStart =
-        curr === '<' &&
-        /[$\w\]\)]/.test(prevChar) &&
-        (typeArgFromPending ||
-          (!jsxFromPending &&
-            (lastType === T_IDENTIFIER ||
-              lastType === T_CLS_NUMBER ||
-              (lastType === T_SIGN && (lastTok === ')' || lastTok === ']')))))
-      if (curr === '<' && (next === '/' || isAlpha(next))) {
-        if (
-          !isTsTypeArgStart &&
-          !inStringContent() &&
-          !inJsxLiterals() &&
-          !inRegexQuotes()
-        ) {
-          append()
-          if (next === '/') __jsxTag = 2
-          else openJsx(1)
-        }
+    // A pending word before `<` takes precedence over the last flushed token.
+    if (supportsJsx && !__jsxTag && curr === '<' && next && /[a-z/]/i.test(next) &&
+        !inStringContent() && !inJsxLiterals() && !inRegexQuotes()) {
+      let j = i - 1
+      while (j >= 0 && isSpace(code, j)) j--
+      const [kind, value] = last
+      const word = current && !isSpaces(current) && isIdentifier(current)
+      const followsValue = isCls(current) || current === 'true' || current === 'false' ||
+        (word ? !hasKeyword(current) : kind === T_IDENTIFIER || kind === T_CLS_NUMBER ||
+          (kind === T_SIGN && (value === ')' || value === ']')))
+      if (!followsValue || j < 0 || !/[$\w\])]/.test(code[j])) {
+        append()
+        if (next === '/') __jsxTag = 2
+        else openJsx(1)
       }
     }
 
