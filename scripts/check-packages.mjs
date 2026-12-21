@@ -70,7 +70,10 @@ if (vercel.light.keyword !== '#c41562') throw new Error('Vercel theme export')
 import { highlight, type HighlightOptions, type LanguageName } from 'sugar-high'
 import { generate, parse, render, tokenize, SugarHigh } from 'sugar-high/core'
 import { lang, languages } from 'sugar-high/lang'
+import * as python from 'sugar-high/lang/python'
+import type { ComponentProps } from 'react'
 import { Code, Editor, type Theme } from '@sugar-high/react'
+import { Code as CoreCode } from '@sugar-high/react/core'
 import { taffy, vercel } from '@sugar-high/react/themes'
 import remarkSugarHigh, { highlight as remarkHighlight } from '@sugar-high/remark'
 
@@ -84,7 +87,11 @@ SugarHigh.TokenMap.size
 lang('tsx')
 languages.length
 Editor
-Code
+const children = 'print(1)'
+const code: ComponentProps<typeof Code> = { children, lang: 'python' }
+const core: ComponentProps<typeof CoreCode> = { children, lang: python, id: 'example' }
+// @ts-expect-error Only the root Code entry accepts a language name.
+const invalid: ComponentProps<typeof CoreCode>['lang'] = 'python'
 const customTheme: Theme = { background: '#fff', foreground: '#111', keyword: '#f00' }
 customTheme
 taffy
