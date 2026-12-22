@@ -1,10 +1,55 @@
 import { describe, expect, it } from 'vitest'
 import * as core from '../lib/core.js'
 import * as javascript from '../lib/lang/javascript.js'
+import * as typescript from '../lib/lang/typescript.js'
 import { getTokensAsString } from './testing-utils'
 
 const tokenize = (code, options = {}) =>
   core.tokenize(code, { ...javascript, ...options })
+
+describe('tokenize - regex after keywords', () => {
+  it.each([['JavaScript', javascript], ['TypeScript', typescript]] as const)(
+    'keeps quotes inside the regex and resumes %s on the next line', (_, language) => {
+      const input = `function test(s) { return /['"]/.test(s) }\nconst after = 1;`
+      const { lines } = core.parse(input, language)
+      expect(lines[0].tokens).toContainEqual({ value: `/['"]/`, type: 'string' })
+      expect(lines[1].tokens[0]).toEqual({ value: 'const', type: 'keyword' })
+    }
+  )
+
+  it.each([
+    ['return', '/a\\/b/gi'],
+    ['return \t ', '/[/]/u'],
+    ['export default ', '/x/g'],
+    ['export /* note */ default ', '/x/g'],
+  ])('recognizes %s%s', (prefix, literal) => {
+    expect(getTokensAsString(tokenize(prefix + literal))).toContain(`${literal} => string`)
+  })
+
+  it.each(['obj.return', 'obj.default', 'obj.#return', 'obj. /* note */ return', 'value', 'this', 'true'])(
+    'preserves division after %s', (value) => {
+      const tokens = getTokensAsString(tokenize(`${value} / count / 2`))
+      expect(tokens.filter(token => token === '/ => sign')).toHaveLength(2)
+    }
+  )
+
+  it.each(['// note /', '/* note */'])('preserves %s after return', (comment) => {
+    expect(getTokensAsString(tokenize('return ' + comment))).toContain(`${comment} => comment`)
+  })
+
+  it('respects regex: false after return', () => {
+    expect(getTokensAsString(tokenize('return /x/', { regex: false }))).toEqual([
+      'return => keyword', '/ => sign', 'x => identifier', '/ => sign',
+    ])
+  })
+
+  it.each(['\n', '\r', '\r\n', '\u2028', '\u2029', '\\\r'])(
+    'does not scan past the line terminator %j', (end) => {
+      const tokens = getTokensAsString(tokenize(`return /a${end}b/`))
+      expect(tokens.filter(token => token === '/ => sign')).toHaveLength(2)
+    }
+  )
+})
 
 describe('tokenize - JSX boolean props', () => {
   it('classifies the reported props without changing expression tokens', () => {

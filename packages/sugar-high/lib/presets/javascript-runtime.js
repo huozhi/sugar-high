@@ -23,6 +23,7 @@ const Keywords_Ts = new Set([
 ])
 
 const Signs = new Set([..."+-*/%=!&|^~?:.,;'\"()#@\\", ...JSXBrackets])
+const LineTerminator = /[\r\n\u2028\u2029]/
 
 const DefaultOptions = {
   keywords: Keywords_Js,
@@ -372,7 +373,8 @@ function tokenize(code, options) {
       /** @type [number, string]  */
       const pair = [type, current]
       if (type !== T_SPACE && type !== T_BREAK) {
-        beforeLast = last
+        // Look through comments before keywords, but keep the immediate context for signs like `.`.
+        if (last[0] !== T_COMMENT || type === T_SIGN) beforeLast = last
         last = pair
       }
       if (inJsxTag() && type === T_SIGN) {
@@ -583,7 +585,8 @@ function tokenize(code, options) {
 
     const isQuotationChar = isSingleQuotes(curr) || isTemplateQuote(curr)
     const isStringTemplateLiterals = inStrTemplateLiterals()
-    const isRegexChar = supportsRegex && (!__jsxEnter || __jsxExprDepth > 0 || __jsxTagExpr > 0) && curr === '/' && !isCommentStart_Js(curr, next)
+    const isRegexChar = curr === '/' && supportsRegex && !isCommentStart_Js(curr, next) &&
+      (!__jsxEnter || __jsxExprDepth > 0 || __jsxTagExpr > 0)
     const isJsxLiterals = inJsxLiterals()
 
     // string quotation
@@ -602,17 +605,13 @@ function tokenize(code, options) {
     } else if (isRegexChar) {
       append()
       const [lastType, lastToken] = last
-      // Special cases that are not considered as regex:
-      // * (expr1) / expr2: `)` before `/` operator is still in expression
-      // * <non comment start>/ expr: non comment start before `/` is not regex
-      if (
-        isRegexChar &&
-        lastType !== -1 &&
-        !(
-          (lastType === T_SIGN && ')' !== lastToken) ||
-          lastType === T_COMMENT
-        )
-      ) {
+      const canStartRegex = lastType === -1 || lastType === T_COMMENT ||
+        (lastType === T_SIGN && lastToken !== ')') ||
+        (lastType === T_KEYWORD && (
+          (lastToken === 'return' && beforeLast[1] !== '.' && beforeLast[1] !== '#') ||
+          (lastToken === 'default' && beforeLast[1] === 'export')
+        ))
+      if (!canStartRegex) {
         current = curr
         append()
         continue
@@ -627,10 +626,10 @@ function tokenize(code, options) {
       let inCharClass = false
 
       // traverse to find closing regex slash
-      for (; i < code.length && code[i] !== '\n'; i++) {
+      for (; i < code.length && !LineTerminator.test(code[i]); i++) {
         const ch = code[i]
         if (ch === '\\') {
-          if (code[i + 1] === '\n') break
+          if (LineTerminator.test(code[i + 1])) break
           i++
           continue
         }
