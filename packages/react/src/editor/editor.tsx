@@ -36,7 +36,11 @@ function applyTextareaEdit(code: string, previous: string, next: string, caret: 
   let start = 0
   while (start < end && start < caret && previous[start] === next[start]) start++
   const range = sourceRange(code, start, end)
-  return code.slice(0, range.start) + next.slice(start, nextEnd) + code.slice(range.end)
+  const before = code.slice(0, range.start)
+  const after = next.slice(start, nextEnd) + code.slice(range.end)
+  // Encode a leading LF as CRLF so it stays separate from a preceding lone CR.
+  if (before.endsWith('\r') && after.startsWith('\n')) return before + '\r' + after
+  return before + after
 }
 
 export function indentCode(

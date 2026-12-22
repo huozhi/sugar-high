@@ -60,7 +60,7 @@ test('built React components preserve layout', { skip: missingBrowser && 'agent-
   FileTree = components.FileTree
   try {
     browser(['open', 'about:blank'], undefined)
-    await t.test('editor respects read-only and editable Tab navigation', t => {
+    await t.test('editor handles Tab navigation and preserves line endings', t => {
       const dir = mkdtempSync(join(tmpdir(), 'sugar-editor-'))
       t.after(() => rmSync(dir, { recursive: true }))
       const file = join(dir, 'editor.js')
@@ -96,6 +96,12 @@ test('built React components preserve layout', { skip: missingBrowser && 'agent-
         browser(['press', 'x'])
         assert.deepEqual(state(), ['abc\r\n  xdef', 'abc\n  xdef', 7, 7])
       }
+
+      const loneCR = { text: 'a\rX\r\nb', controlled: true }
+      browser(['eval', '--stdin'], `mountEditor(${JSON.stringify(loneCR)})`)
+      read(() => document.querySelector('textarea').setSelectionRange(2, 2))
+      browser(['press', 'Enter'])
+      assert.deepEqual(state(), ['a\r\r\nX\r\nb', 'a\n\nX\nb', 3, 3])
 
       const mixed = { text: 'a\r\nb\nc\r\nd', controlled: true }
       browser(['eval', '--stdin'], `mountEditor(${JSON.stringify(mixed)})`)
