@@ -24,7 +24,8 @@ function sourceRange(value: string, start: number, end: number) {
   return { start, end }
 }
 
-// Keep the original line endings outside the native edit. The caret separates
+// Keep the original line endings outside the native edit, and give inserted lines
+// the ending the source uses first. The caret separates
 // inserted text from the unchanged suffix, even when adjacent lines are empty.
 function applyTextareaEdit(code: string, previous: string, next: string, caret: number) {
   let end = previous.length
@@ -37,7 +38,8 @@ function applyTextareaEdit(code: string, previous: string, next: string, caret: 
   while (start < end && start < caret && previous[start] === next[start]) start++
   const range = sourceRange(code, start, end)
   const before = code.slice(0, range.start)
-  const after = next.slice(start, nextEnd) + code.slice(range.end)
+  const lineEnding = /\r?\n/.exec(code)?.[0] ?? '\n'
+  const after = next.slice(start, nextEnd).replace(/\n/g, lineEnding) + code.slice(range.end)
   // Encode a leading LF as CRLF so it stays separate from a preceding lone CR.
   if (before.endsWith('\r') && after.startsWith('\n')) return before + '\r' + after
   return before + after

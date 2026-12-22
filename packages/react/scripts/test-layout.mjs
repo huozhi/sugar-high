@@ -95,6 +95,8 @@ test('built React components preserve layout', { skip: missingBrowser && 'agent-
         assert.deepEqual(state(), ['abc\r\n  def', 'abc\n  def', 6, 6])
         browser(['press', 'x'])
         assert.deepEqual(state(), ['abc\r\n  xdef', 'abc\n  xdef', 7, 7])
+        browser(['press', 'Enter'])
+        assert.deepEqual(state(), ['abc\r\n  x\r\ndef', 'abc\n  x\ndef', 8, 8])
       }
 
       const loneCR = { text: 'a\rX\r\nb', controlled: true }
@@ -102,6 +104,12 @@ test('built React components preserve layout', { skip: missingBrowser && 'agent-
       read(() => document.querySelector('textarea').setSelectionRange(2, 2))
       browser(['press', 'Enter'])
       assert.deepEqual(state(), ['a\r\r\nX\r\nb', 'a\n\nX\nb', 3, 3])
+
+      const lfFirst = { text: 'a\nb\r\nc', controlled: true }
+      browser(['eval', '--stdin'], `mountEditor(${JSON.stringify(lfFirst)})`)
+      read(() => document.querySelector('textarea').setSelectionRange(3, 3))
+      browser(['press', 'Enter'])
+      assert.deepEqual(state(), ['a\nb\n\r\nc', 'a\nb\n\nc', 4, 4])
 
       const mixed = { text: 'a\r\nb\nc\r\nd', controlled: true }
       browser(['eval', '--stdin'], `mountEditor(${JSON.stringify(mixed)})`)
