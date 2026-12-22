@@ -75,6 +75,11 @@ function assemble(value, tokens) {
   return { value, lines }
 }
 
+/** @param {import('./core.js').ParsedLine} line */
+function lineClass(line) {
+  return `sh__line${line.annotations.map(annotation => ` sh__line--${annotation}`).join('')}`
+}
+
 /**
  * @param {import('./core.js').ParsedLine} parsedLine
  * @param {import('./core.js').DisplayOptions['markLine']} markLine
@@ -85,12 +90,17 @@ function createLine(parsedLine, markLine) {
     value: parsedLine.value,
     tokens: parsedLine.tokens,
     annotations: parsedLine.annotations,
-    className: `sh__line${parsedLine.annotations.map(annotation => ` sh__line--${annotation}`).join('')}`,
+    className: lineClass(parsedLine),
     style: {},
     properties: {},
   }
   markLine?.(line)
   return line
+}
+
+/** @param {string} type @param {string | undefined} extra */
+function tokenClass(type, extra) {
+  return `sh__token--${type}${extra ? ` ${extra}` : ''}`
 }
 
 /**
@@ -99,11 +109,10 @@ function createLine(parsedLine, markLine) {
  * @param {import('./core.js').DisplayOptions['mark']} mark
  */
 function createToken({ type, value }, cx, mark) {
-  const extraClassName = cx?.[type]
   const token = {
     type,
     value,
-    className: `sh__token--${type}${extraClassName ? ` ${extraClassName}` : ''}`,
+    className: tokenClass(type, cx?.[type]),
     style: { color: `var(--sh-${type})` },
     properties: {},
   }
@@ -149,27 +158,33 @@ function generate(parsed, options) {
   })
 }
 
-const tokenOpen = Object.fromEntries(TokenTypes.map(type => [
-  type, `<span class="sh__token--${type}" style="color:var(--sh-${type})">`,
-]))
+/**
+ * Opening tags indexed by token type, built once per render.
+ * @param {import('./core.js').DisplayOptions['cx']} [cx]
+ */
+const openTokens = cx => TokenTypes.map(type =>
+  `<span class="${encode(tokenClass(type, cx?.[type]))}" style="color:var(--sh-${type})">`)
+
+const tokenOpen = /* @__PURE__ */ openTokens()
+
+const lineOpen = '<span class="sh__line">'
 
 /** @param {Array<[number, string]>} tokens */
 function html(tokens) {
   if (!tokens.length) return ''
-  const line = '<span class="sh__line">'
-  let out = line
+  let out = lineOpen
   for (let i = 0; i < tokens.length; i++) {
     const [type, value] = tokens[i]
     if (type === T_BREAK) {
-      out += '</span>\n' + line
+      out += '</span>\n' + lineOpen
       continue
     }
-    const open = tokenOpen[TokenTypes[type]]
+    const open = tokenOpen[type]
     const next = tokens[i + 1]
     // A separate LF token consumes one trailing CR from this token.
     let text = encode(next?.[0] === T_BREAK && next[1] === '\n' && value.endsWith('\r') ? value.slice(0, -1) : value)
     // Multiline tokens keep a span on each line, including empty segments.
-    if (text.includes('\n')) text = text.replace(/\r?\n/g, '</span></span>\n' + line + open)
+    if (text.includes('\n')) text = text.replace(/\r?\n/g, '</span></span>\n' + lineOpen + open)
     out += open + text + '</span>'
   }
   return out + '</span>'
@@ -185,15 +200,15 @@ function render(parsed, options) {
   const mark = options?.mark
   const markLine = options?.markLine
 
-  if (!cx && !mark && !markLine) {
+  if (!mark && !markLine) {
+    const opens = cx ? openTokens(cx) : tokenOpen
     let out = ''
     for (let i = 0; i < parsed.lines.length; i++) {
       const line = parsed.lines[i]
       if (i) out += '\n'
-      const className = `sh__line${line.annotations.map(annotation => ` sh__line--${annotation}`).join('')}`
-      out += `<span class="${encode(className)}">`
+      out += line.annotations.length ? `<span class="${encode(lineClass(line))}">` : lineOpen
       for (const { type, value } of line.tokens) {
-        out += tokenOpen[type] + encode(value) + '</span>'
+        out += opens[SugarHigh.TokenMap.get(type)] + encode(value) + '</span>'
       }
       out += '</span>'
     }
