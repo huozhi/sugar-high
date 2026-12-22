@@ -49,6 +49,10 @@
 - Keep options few and orthogonal: language selection, class composition, and mutable display
   hooks should remain distinct. The root highlighter must not forward undocumented options into
   core parsing.
+- Keep internal function signatures small and give each stage one job. `html(tokens)` is only the
+  default fast path; display options such as `cx`, `mark`, and `markLine` belong in
+  `render(parsed, options)`. Do not thread individual options through as extra positional
+  parameters, such as `html(tokens, cx)`, to save a small amount of time.
 - Treat exported language metadata and configurations as shared read-only data. Do not mutate the
   registry at runtime; copy a configuration before extending it.
 - Bundle size is part of every API and architecture decision. Measure affected entry points and
