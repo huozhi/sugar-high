@@ -1,3 +1,5 @@
+'use client'
+
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import { Editor } from '../dist/index.js'

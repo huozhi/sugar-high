@@ -1,7 +1,8 @@
-import { buildSync } from 'esbuild'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
 
 const detected = spawnSync('agent-browser', ['--version'], { encoding: 'utf8', timeout: 10000 })
@@ -59,12 +60,16 @@ test('built React components preserve layout', { skip: missingBrowser && 'agent-
   FileTree = components.FileTree
   try {
     browser(['open', 'about:blank'], undefined)
-    await t.test('editor respects read-only and editable Tab navigation', () => {
-      const { outputFiles } = buildSync({
-        entryPoints: ['scripts/editor-keyboard.jsx'],
-        bundle: true, write: false, minify: true, jsx: 'automatic',
-      })
-      browser(['eval', '--stdin'], outputFiles[0].text)
+    await t.test('editor respects read-only and editable Tab navigation', t => {
+      const dir = mkdtempSync(join(tmpdir(), 'sugar-editor-'))
+      t.after(() => rmSync(dir, { recursive: true }))
+      const file = join(dir, 'editor.js')
+      execFileSync('bunchee', [
+        'editor-keyboard.jsx', '--tsconfig', '../tsconfig.json', '--no-external',
+        '--no-dts', '--minify', '--env', 'NODE_ENV', '--output', file,
+      ], { cwd: 'scripts', env: { ...process.env, NODE_ENV: 'production' } })
+      browser(['eval', '--stdin'], readFileSync(file, 'utf8'))
+
       function press(key, options) {
         const props = { ...options, select: key === 'Shift+Tab' }
         browser(['eval', '--stdin'], `mountEditor(${JSON.stringify(props)})`)

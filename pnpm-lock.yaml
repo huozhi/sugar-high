@@ -205,9 +205,6 @@ importers:
       bunchee:
         specifier: ^7.0.1
         version: 7.0.1(typescript@6.0.2)
-      esbuild:
-        specifier: 0.25.12
-        version: 0.25.12
       react:
         specifier: ^19.2.0
         version: 19.2.0
