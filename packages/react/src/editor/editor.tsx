@@ -182,6 +182,7 @@ const EditorImpl = forwardRef<HTMLDivElement, EditorInternalProps>(function Edit
     if (
       event.defaultPrevented ||
       event.key !== 'Tab' ||
+      event.currentTarget.readOnly ||
       composingRef.current ||
       event.nativeEvent.isComposing
     )
