@@ -60,7 +60,7 @@ export const tokenize = (code, options) => {
 
     if (type === T_SIGN && (value === '{' || value === '}' || value === ';')) {
       if (value !== ';') blockDepth += value === '{' ? 1 : -1
-      declarationStart = value === '{' || value === ';' && blockDepth > 0
+      declarationStart = value === '{' || blockDepth > 0
       continue
     }
     if (!declarationStart || isIgnored(type)) continue
