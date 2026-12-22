@@ -24,9 +24,26 @@ function measure(name, source) {
 
 try {
   console.table([
-    measure('file-tree', `import { FileTree } from '@sugar-high/react'; export { FileTree }`),
-    measure('editor', `import { Editor } from '@sugar-high/react'; export { Editor }`),
-    measure('editor-tree', `import { Editor, FileTree } from '@sugar-high/react'; export { Editor, FileTree }`),
+    measure('file-tree', `
+      import { createElement } from 'react'
+      import { FileTree } from '@sugar-high/react'
+      export const render = (paths, activeFile, onActiveFileChange) =>
+        createElement(FileTree, { paths, activeFile, onActiveFileChange })
+    `),
+    measure('editor', `
+      import { createElement } from 'react'
+      import { Editor } from '@sugar-high/react'
+      export const render = code => createElement(Editor, { value: code })
+    `),
+    measure('editor-tree', `
+      import { createElement, Fragment } from 'react'
+      import { Editor, FileTree } from '@sugar-high/react'
+      export const render = (paths, activeFile, onActiveFileChange, code) => createElement(
+        Fragment, null,
+        createElement(FileTree, { paths, activeFile, onActiveFileChange }),
+        createElement(Editor, { value: code })
+      )
+    `),
     measure('react', `
       import { createElement } from 'react'
       import { Code } from '@sugar-high/react'
