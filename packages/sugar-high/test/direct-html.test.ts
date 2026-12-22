@@ -77,6 +77,14 @@ describe('direct HTML rendering', () => {
     expect(highlight(source, { lang: 'diff', cx })).toBe(expected)
   })
 
+  it('preserves custom classes on every line of multiline tokens', () => {
+    const cx = { comment: '$& $1 "<&>', string: 'text' }
+    for (const source of sources) {
+      const expected = render(parse(source, configFor(undefined)), { cx, mark() {} })
+      expect(highlight(source, { cx })).toBe(expected)
+    }
+  })
+
   it('applies line and token mutations in source order with custom classes', () => {
     const calls: Array<number | string> = []
     const output = highlight('a\r\nb', {
