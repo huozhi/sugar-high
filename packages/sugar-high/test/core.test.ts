@@ -87,6 +87,22 @@ describe('composable core export', () => {
     )
   })
 
+  it.each([
+    ['let a = 1; // note\nconst after = 2', [11]],
+    ['// a\r\n/* b */ // c\r\n', [0, 6, 14]],
+  ])('passes each JavaScript comment start to onCommentEnd in %j', (code, expected) => {
+    const starts = new Set<number>()
+    tokenize(code, {
+      ...javascript,
+      onCommentEnd(prev, curr, _index, _code, start) {
+        starts.add(start)
+        return curr === '\n' ? 1 : prev + curr === '*/' ? 2 : 0
+      },
+    })
+
+    expect([...starts]).toEqual(expected)
+  })
+
   it('composes TypeScript with TSX as one preset', () => {
     const source = 'interface Props { label: string }\nconst View = (p: Props) => <div>{p.label}</div>'
     expect(render(parse(source, typescript))).toBe(

@@ -111,9 +111,7 @@ export type LiveEditorProps = {
   colorPlate?: boolean
   /** Show a language control, using local state unless `onFileExtensionChange` is provided. */
   languageSwitcher?: boolean
-  /**
-   * Passed to Codice as `extension` so sugar-high presets apply (e.g. `py` → Python `#` comments).
-   */
+  /** File extension used by the editor for syntax highlighting. */
   fileExtension?: string
   /**
    * When set, shows a language control (top-right of the editor) so users can override highlighting

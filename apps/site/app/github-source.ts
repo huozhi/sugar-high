@@ -26,15 +26,12 @@ export function githubUrlToRawUrl(input: string): string | null {
   return null
 }
 
-/**
- * File extension for Codice `extension` / sugar-high presets (`py`, `css`, `rs`, …).
- * Uses the last path segment’s final `.suffix` (e.g. `foo.module.css` → `css`).
- */
 export function fileExtensionForHighlight(repoRelativePath: string): string | undefined {
-  const base = repoRelativePath.split('/').pop() ?? ''
+  const base = repoRelativePath.split('/').pop()?.toLowerCase() ?? ''
+  if (base === 'dockerfile') return base
   const dot = base.lastIndexOf('.')
   if (dot <= 0 || dot === base.length - 1) return undefined
-  return base.slice(dot + 1).toLowerCase()
+  return base.slice(dot + 1)
 }
 
 /** Repo-relative path for extension → preset (e.g. `src/index/use-swr.ts`). */

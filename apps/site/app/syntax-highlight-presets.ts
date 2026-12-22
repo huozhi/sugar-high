@@ -2,24 +2,6 @@ import { lang, languages } from 'sugar-high/lang'
 import { fileExtensionForHighlight } from './github-source'
 import { LANGUAGE_EXAMPLES } from './language-examples'
 
-/**
- * Extensions Codice maps to sugar-high presets (`getPresetByExt` in codice).
- * Other extensions (e.g. `tsx`, `ts`) use default JS/TS tokenizing.
- */
-export const SYNTAX_PRESET_CODICE_EXTENSIONS = new Set([
-  'py',
-  'rs',
-  'c',
-  'go',
-  'java',
-  'json',
-  'css',
-  'scss',
-  'sass',
-  'less',
-  'md',
-])
-
 export const SYNTAX_PRESET_SELECT_OPTIONS: readonly {
   value: string
   label: string
@@ -28,24 +10,24 @@ export const SYNTAX_PRESET_SELECT_OPTIONS: readonly {
   label: id,
 }))
 
-/** Map loaded repo path → Codice `extension` when a preset exists; else `undefined`. */
+function languageForExtension(extension: string | undefined) {
+  const name = lang(extension || '')
+  return languages.find(({ id }) => id === name)
+}
+
 export function presetHighlightExtensionFromPath(
   repoRelativePath: string
 ): string | undefined {
-  const ext = fileExtensionForHighlight(repoRelativePath)
-  if (!ext || !SYNTAX_PRESET_CODICE_EXTENSIONS.has(ext)) return undefined
-  return ext
+  return languageForExtension(fileExtensionForHighlight(repoRelativePath))?.extension
 }
 
 /** Current `fileExtension` state → the preferred extension used by `<select>`. */
 export function syntaxPresetSelectValue(
   extension: string | undefined
 ): string {
-  const language = languages.find(({ id }) => id === lang(extension || ''))
-  return language?.extension || 'js'
+  return languageForExtension(extension)?.extension || 'js'
 }
 
-/** `<select>` value → `fileExtension` for Codice `Editor`. */
 export function fileExtensionFromSyntaxSelect(
   selectValue: string
 ): string | undefined {
@@ -53,7 +35,7 @@ export function fileExtensionFromSyntaxSelect(
 }
 
 export function exampleFromSyntaxSelect(selectValue: string) {
-  const language = languages.find(({ id }) => id === lang(selectValue))
+  const language = languageForExtension(selectValue)
   if (!language) return undefined
   return {
     code: LANGUAGE_EXAMPLES[language.id],
