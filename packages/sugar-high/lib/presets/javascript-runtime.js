@@ -671,7 +671,7 @@ function tokenize(code, options) {
       // block comment, commentType === 2
       if (startCommentType) {
         for (; i < code.length; i++) {
-          const endCommentType = onCommentEnd(code[i - 1], code[i], i, code)
+          const endCommentType = onCommentEnd(code[i - 1], code[i], i, code, start)
           if (endCommentType == startCommentType) break
         }
       }
@@ -764,7 +764,7 @@ export { tokenize }
  * @property {Set<string>} [keywords]
  * @property {Set<string>} [typeKeywords]
  * @property {(curr: string, next: string, index: number, code: string) => number | boolean} [onCommentStart]
- * @property {(prev: string, curr: string, index: number, code: string) => number | boolean} [onCommentEnd]
+ * @property {import('../core.js').ParseOptions['onCommentEnd']} [onCommentEnd]
  * @property {':' | '='} [keys] Separator after a quoted key.
  * @property {boolean} [jsx] Whether JSX tag parsing is enabled.
  * @property {boolean} [regex] Whether JavaScript-style regular expressions are enabled.
