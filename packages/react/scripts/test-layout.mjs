@@ -81,6 +81,32 @@ test('built React components preserve layout', { skip: missingBrowser && 'agent-
         }))
       }
 
+      function state() {
+        return read(() => {
+          const input = document.querySelector('textarea')
+          return [window.calls.changes.at(-1), input.value, input.selectionStart, input.selectionEnd]
+        })
+      }
+      for (const controlled of [false, true]) {
+        const props = { text: 'abc\r\ndef', controlled }
+        browser(['eval', '--stdin'], `mountEditor(${JSON.stringify(props)})`)
+        read(() => document.querySelector('textarea').setSelectionRange(4, 4))
+        browser(['press', 'Tab'])
+        assert.deepEqual(state(), ['abc\r\n  def', 'abc\n  def', 6, 6])
+        browser(['press', 'x'])
+        assert.deepEqual(state(), ['abc\r\n  xdef', 'abc\n  xdef', 7, 7])
+      }
+
+      const mixed = { text: 'a\r\nb\nc\r\nd', controlled: true }
+      browser(['eval', '--stdin'], `mountEditor(${JSON.stringify(mixed)})`)
+      read(() => document.querySelector('textarea').setSelectionRange(2, 6))
+      browser(['press', 'Tab'])
+      assert.deepEqual(state(), ['a\r\n  b\n  c\r\nd', 'a\n  b\n  c\nd', 4, 10])
+      browser(['press', 'Shift+Tab'])
+      assert.deepEqual(state(), [mixed.text, 'a\nb\nc\nd', 2, 6])
+      browser(['press', 'x'])
+      assert.deepEqual(state(), ['a\r\nxd', 'a\nxd', 3, 3])
+
       const unchanged = { tabs: 1, changes: [], inputs: 0 }
       for (const [key, text, focus, controlled] of [
         ['Tab', 'alpha', 'after', false],

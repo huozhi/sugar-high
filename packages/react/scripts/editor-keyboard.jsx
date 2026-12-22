@@ -1,19 +1,29 @@
 'use client'
 
+import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import { Editor } from '../dist/index.js'
 
 const root = createRoot(document.body)
+function ControlledEditor({ value, onChange, ...props }) {
+  const [code, setCode] = useState(value)
+  return <Editor {...props} value={code} onChange={next => {
+    setCode(next)
+    onChange(next)
+  }} />
+}
+
 let editorId = 0
 
 window.mountEditor = ({ text, controlled, readOnly, prevent, composing, select }) => {
   const calls = { tabs: 0, changes: [], inputs: 0 }
   window.calls = calls
+  const Component = controlled ? ControlledEditor : Editor
   flushSync(() => root.render(
     <>
       <button id="before">Before</button>
-      <Editor
+      <Component
         key={++editorId}
         controls={false}
         {...(controlled ? { value: text } : { defaultValue: text })}

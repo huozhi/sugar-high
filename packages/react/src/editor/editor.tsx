@@ -13,18 +13,45 @@ type TextareaProps = Omit<
   'children' | 'defaultValue' | 'value'
 >
 
+// A textarea counts each CRLF as one character.
+function sourceRange(value: string, start: number, end: number) {
+  let i = value.indexOf('\r\n')
+  while (i >= 0 && i < end) {
+    if (i < start) start++
+    end++
+    i = value.indexOf('\r\n', i + 2)
+  }
+  return { start, end }
+}
+
+// Keep the original line endings outside the native edit. The caret separates
+// inserted text from the unchanged suffix, even when adjacent lines are empty.
+function applyTextareaEdit(code: string, previous: string, next: string, caret: number) {
+  let end = previous.length
+  let nextEnd = next.length
+  while (end > 0 && nextEnd > caret && previous[end - 1] === next[nextEnd - 1]) {
+    end--
+    nextEnd--
+  }
+  let start = 0
+  while (start < end && start < caret && previous[start] === next[start]) start++
+  const range = sourceRange(code, start, end)
+  return code.slice(0, range.start) + next.slice(start, nextEnd) + code.slice(range.end)
+}
+
 export function indentCode(
   value: string,
-  selectionStart: number,
-  selectionEnd: number,
+  start: number,
+  end: number,
   indent: string,
   outdent = false
 ) {
+  const { start: selectionStart, end: selectionEnd } = sourceRange(value, start, end)
   if (!outdent && selectionStart === selectionEnd) {
     return {
       value: value.slice(0, selectionStart) + indent + value.slice(selectionEnd),
-      selectionStart: selectionStart + indent.length,
-      selectionEnd: selectionEnd + indent.length,
+      selectionStart: start + indent.length,
+      selectionEnd: end + indent.length,
     }
   }
 
@@ -54,12 +81,13 @@ export function indentCode(
     position = newline
   }
 
-  const mapOffset = (offset: number) => {
-    let mapped = offset
+  // Indentation changes both coordinate systems by the same amount.
+  const mapOffset = (offset: number, domOffset: number) => {
+    let mapped = domOffset
     for (const edit of edits) {
       if (offset < edit.position) break
       if (offset <= edit.position + edit.remove) {
-        mapped = edit.position + edit.insert.length
+        mapped += edit.position - offset + edit.insert.length
         break
       }
       mapped += edit.insert.length - edit.remove
@@ -77,8 +105,8 @@ export function indentCode(
 
   return {
     value: nextValue,
-    selectionStart: mapOffset(selectionStart),
-    selectionEnd: mapOffset(selectionEnd),
+    selectionStart: mapOffset(selectionStart, start),
+    selectionEnd: mapOffset(selectionEnd, end),
   }
 }
 
@@ -158,6 +186,7 @@ const EditorImpl = forwardRef<HTMLDivElement, EditorInternalProps>(function Edit
   const [uncontrolledCode, setUncontrolledCode] = useState(defaultValue)
   const inputRef = useRef<HTMLTextAreaElement | null>(null)
   const selectionRef = useRef<{ start: number; end: number } | null>(null)
+  const normalizedCode = useRef<string | null>(null)
   const composingRef = useRef(false)
   const code = value ?? uncontrolledCode
   const resolvedLineNumbersWidth = getLineNumbersWidth(
@@ -172,7 +201,13 @@ const EditorImpl = forwardRef<HTMLDivElement, EditorInternalProps>(function Edit
   }
 
   function onInput(event: React.ChangeEvent<HTMLTextAreaElement>) {
-    const textContent = event.target.value || ''
+    const input = event.target
+    let textContent = input.value
+    const previous = normalizedCode.current
+    if (previous !== null) {
+      textContent = applyTextareaEdit(code, previous, textContent, input.selectionEnd)
+      selectionRef.current = { start: input.selectionStart, end: input.selectionEnd }
+    }
     textareaProps?.onChange?.(event)
     updateCode(textContent)
   }
@@ -204,9 +239,12 @@ const EditorImpl = forwardRef<HTMLDivElement, EditorInternalProps>(function Edit
   }
 
   useLayoutEffect(() => {
+    if (!inputRef.current) return
+    const input = inputRef.current
+    normalizedCode.current = input.textLength === code.length ? null : input.value
     const selection = selectionRef.current
-    if (!selection || !inputRef.current) return
-    inputRef.current.setSelectionRange(selection.start, selection.end)
+    if (!selection) return
+    input.setSelectionRange(selection.start, selection.end)
     selectionRef.current = null
   }, [code])
 

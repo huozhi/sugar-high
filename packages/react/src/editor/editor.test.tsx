@@ -34,6 +34,32 @@ describe('Code', () => {
     })
   })
 
+  it.each([
+    ['abc\r\ndef', 4, 'abc\r\n  def'],
+    ['a\r\nb\r\nc', 4, 'a\r\nb\r\n  c'],
+    ['a\nb\r\n', 4, 'a\nb\r\n  '],
+    ['abc\ndef', 4, 'abc\n  def'],
+  ] as const)('indents %j at textarea offset %i', (source, caret, value) => {
+    expect(indentCode(source, caret, caret, '  ')).toEqual({
+      value,
+      selectionStart: caret + 2,
+      selectionEnd: caret + 2,
+    })
+  })
+
+  it('keeps a multiline textarea selection across mixed line endings', () => {
+    const source = 'a\r\nb\nc\r\nd'
+    const result = indentCode(source, 2, 6, '  ')
+    expect(result).toEqual({
+      value: 'a\r\n  b\n  c\r\nd',
+      selectionStart: 4,
+      selectionEnd: 10,
+    })
+    expect(
+      indentCode(result.value, result.selectionStart, result.selectionEnd, '  ', true)
+    ).toEqual({ value: source, selectionStart: 2, selectionEnd: 6 })
+  })
+
   it('passes textarea attributes without exposing value control', () => {
     const html = renderToString(
       <Editor
