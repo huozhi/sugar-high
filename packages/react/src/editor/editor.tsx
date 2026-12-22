@@ -59,7 +59,8 @@ export function indentCode(
     }
   }
 
-  const firstLineStart = value.lastIndexOf('\n', selectionStart - 1) + 1
+  const firstLineStart =
+    selectionStart === 0 ? 0 : value.lastIndexOf('\n', selectionStart - 1) + 1
   const lastSelectedPosition =
     selectionEnd > selectionStart && value[selectionEnd - 1] === '\n'
       ? selectionEnd - 1
