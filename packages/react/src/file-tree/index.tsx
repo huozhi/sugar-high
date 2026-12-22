@@ -56,12 +56,11 @@ export function FileTree({ paths, activeFile, onActiveFileChange, theme, style, 
       style={{ ...themeStyle(theme), ...style }} data-sh-file-tree>
       <ScopedStyle css={css} href="sugar-high-file-tree" />
       {visible.map((item, index) => {
-        const siblings = items.filter(other => other.parent === item.parent)
         const expanded = !collapsed.has(item.path)
         return (
-          <div key={item.path} id={`${id}-${items.indexOf(item)}`} role="treeitem"
+          <div key={item.path} id={`${id}-${item.index}`} role="treeitem"
             aria-label={item.name} aria-level={item.depth + 1}
-            aria-setsize={siblings.length} aria-posinset={siblings.indexOf(item) + 1}
+            aria-setsize={item.setSize} aria-posinset={item.posInSet}
             aria-expanded={item.directory ? expanded : undefined}
             aria-selected={!item.directory && item.path === activeFile}
             tabIndex={current === item ? 0 : -1}
