@@ -85,6 +85,19 @@ describe('language registry', () => {
     }
   })
 
+  it('resolves every normalized name to exactly one language', () => {
+    const owners = new Map<string, string>()
+
+    for (const { id, extension, aliases } of languages) {
+      for (const name of new Set([id, extension, ...aliases])) {
+        expect(name).toBe(name.trim().toLowerCase().replace(/^\./, ''))
+        expect(owners.get(name), name).toBeUndefined()
+        owners.set(name, id)
+        expect(lang(name)).toBe(id)
+      }
+    }
+  })
+
   it('returns the canonical definition for an alias', () => {
     expect(lang('jsonc')).toBe('json')
   })
