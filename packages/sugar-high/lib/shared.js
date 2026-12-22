@@ -169,10 +169,9 @@ const tokenOpen = /* @__PURE__ */ openTokens()
 
 const lineOpen = '<span class="sh__line">'
 
-/** @param {Array<[number, string]>} tokens @param {import('./core.js').DisplayOptions['cx']} [cx] */
-function html(tokens, cx) {
+/** @param {Array<[number, string]>} tokens */
+function html(tokens) {
   if (!tokens.length) return ''
-  const opens = cx ? openTokens(cx) : tokenOpen
   let out = lineOpen
   for (let i = 0; i < tokens.length; i++) {
     const [type, value] = tokens[i]
@@ -180,13 +179,12 @@ function html(tokens, cx) {
       out += '</span>\n' + lineOpen
       continue
     }
-    const open = opens[type]
+    const open = tokenOpen[type]
     const next = tokens[i + 1]
     // A separate LF token consumes one trailing CR from this token.
     let text = encode(next?.[0] === T_BREAK && next[1] === '\n' && value.endsWith('\r') ? value.slice(0, -1) : value)
     // Multiline tokens keep a span on each line, including empty segments.
-    // A replacer function keeps `$` in custom classes literal.
-    if (text.includes('\n')) text = text.replace(/\r?\n/g, () => '</span></span>\n' + lineOpen + open)
+    if (text.includes('\n')) text = text.replace(/\r?\n/g, '</span></span>\n' + lineOpen + open)
     out += open + text + '</span>'
   }
   return out + '</span>'

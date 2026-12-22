@@ -12,8 +12,8 @@ import { configFor } from './presets/configs.js'
 function highlight(code, options) {
   const { lang, cx, mark, markLine } = options || {}
   const config = configFor(lang)
-  if (!mark && !markLine && !config?.annotateLine) {
-    return html(tokenize(code, config), cx)
+  if (!cx && !mark && !markLine && !config?.annotateLine) {
+    return html(tokenize(code, config))
   }
   const parsed = parse(code, config)
   return render(parsed, { cx, mark, markLine })
