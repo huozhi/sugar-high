@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { highlight } from '../..'
 import * as core from '../../lib/core.js'
-import { languages } from '../../lib/lang.js'
+import { lang, languages } from '../../lib/lang.js'
 import { getTokensAsString } from '../testing-utils'
 
 const tokenize = (code, { lang }) =>
@@ -16,6 +16,34 @@ describe('first-wave language presets', () => {
     expect(actual).toContain('then => keyword')
     expect(actual).toContain('# found => comment')
     expect(actual).toContain('fi => keyword')
+  })
+
+  it.each(['shell', 'sh', 'bash'])('preserves parameter hashes in %s', (name) => {
+    const options = { lang: lang(name) }
+    const count = getTokensAsString(tokenize('if [ $# -eq 0 ]; then echo usage; fi', options))
+    expect(count).toContain('then => keyword')
+    expect(count).toContain('fi => keyword')
+    expect(count.filter(token => token.endsWith('=> comment'))).toEqual([])
+
+    const length = getTokensAsString(tokenize('echo ${#items[@]} # length', options))
+    expect(length.filter(token => token.endsWith('=> comment'))).toEqual(['# length => comment'])
+  })
+
+  it('distinguishes shell comments from quoted hashes and parameter expansions', () => {
+    const code = [
+      '#!/bin/sh',
+      '# standalone',
+      'echo "#" # trailing',
+      'echo ${#name}',
+      'echo $#',
+    ].join('\n')
+    const actual = getTokensAsString(tokenize(code, { lang: 'shell' }))
+    expect(actual).toContain('"#" => string')
+    expect(actual.filter(token => token.endsWith('=> comment'))).toEqual([
+      '#!/bin/sh => comment',
+      '# standalone => comment',
+      '# trailing => comment',
+    ])
   })
 
   it('highlights C++ keywords and built-in types', () => {
