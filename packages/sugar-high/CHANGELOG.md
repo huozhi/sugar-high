@@ -1,5 +1,14 @@
 # sugar-high
 
+## 2.8.1
+
+### Patch Changes
+
+- f7090e7: Preserve emoji and supplementary letters when highlighted HTML is encoded as UTF-8.
+- c3c0ca0: Keep URLs in JSX text from swallowing closing tags and disrupting highlighting in the JavaScript and TypeScript presets.
+- f7d95cc: Speed up HTML rendering with custom token classes when no display hooks are provided.
+- 8a01a5f: Keep language configurations out of bundles that only use lang() from sugar-high/lang.
+
 ## 2.8.0
 
 ### Minor Changes

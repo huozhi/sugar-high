@@ -2,7 +2,7 @@ export type HighlightOptions = {
     keywords?: Set<string> | undefined;
     typeKeywords?: Set<string> | undefined;
     onCommentStart?: ((curr: string, next: string, index: number, code: string) => number | boolean) | undefined;
-    onCommentEnd?: ((prev: string, curr: string, index: number, code: string) => number | boolean) | undefined;
+    onCommentEnd?: import("../core.js").ParseOptions["onCommentEnd"];
     /**
      * Separator after a quoted key.
      */

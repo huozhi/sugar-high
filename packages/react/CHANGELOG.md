@@ -1,5 +1,19 @@
 # @sugar-high/react
 
+## 2.5.3
+
+### Patch Changes
+
+- 5474a11: Let Tab and Shift+Tab move focus out of a read-only Editor without changing its text or firing onChange.
+- a99b835: Speed up rendering large file trees by computing row positions once per tree.
+- 5e08d65: Keep language presets out of bundles that only use FileTree from @sugar-high/react.
+- 295da4e: Fix the TypeScript types for `Code` from `@sugar-high/react/core` so `lang` accepts language presets such as `sugar-high/lang/python`.
+- Updated dependencies [f7090e7]
+- Updated dependencies [c3c0ca0]
+- Updated dependencies [f7d95cc]
+- Updated dependencies [8a01a5f]
+  - sugar-high@2.8.1
+
 ## 2.5.2
 
 ### Patch Changes

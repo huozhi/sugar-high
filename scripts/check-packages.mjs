@@ -70,6 +70,8 @@ if (vercel.light.keyword !== '#c41562') throw new Error('Vercel theme export')
 import { highlight, type HighlightOptions, type LanguageName } from 'sugar-high'
 import { generate, parse, render, tokenize, SugarHigh } from 'sugar-high/core'
 import { lang, languages } from 'sugar-high/lang'
+import * as html from 'sugar-high/lang/html'
+import * as javascript from 'sugar-high/lang/javascript'
 import * as python from 'sugar-high/lang/python'
 import type { ComponentProps } from 'react'
 import { Code, Editor, type Theme } from '@sugar-high/react'
@@ -81,6 +83,8 @@ const language: LanguageName = 'typescript'
 const options: HighlightOptions = { lang: language, cx: { keyword: 'bold' } }
 highlight('const ready = true', options)
 render(parse('value'))
+parse('const x = 1', javascript)
+parse('<p>Hello</p>', html)
 generate(parse('value'))[0].children[0].tokenType
 tokenize('value')
 SugarHigh.TokenMap.size
