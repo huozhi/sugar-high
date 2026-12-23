@@ -7,6 +7,17 @@ export const keywords = new Set([])
 // A backtick fence cannot have another backtick in its info string.
 const blockStart = /^((?: {0,3}>[ \t]?)* {0,3})(`{3,}(?=[^`]*$)|~{3,})?/
 
+/** @param {string} container @param {Array<[number, number]>} [ranges] */
+function scanQuotes(container, ranges) {
+  let quoteDepth = 0
+  for (let i = 0; i < container.length; i++) {
+    if (container[i] !== '>') continue
+    ranges?.push([i, i + 1])
+    quoteDepth++
+  }
+  return quoteDepth
+}
+
 /** @param {string} code */
 export const tokenize = (code) => {
   /** @type {Array<[number, string]>} */
@@ -29,15 +40,11 @@ export const tokenize = (code) => {
     /** @type {Array<[number, number]>} */
     const ranges = []
     const [, container, fenceMarker] = line.match(blockStart) || []
-    let quoteDepth = 0
-    for (let i = 0; i < container.length; i++) {
-      if (container[i] !== '>') continue
-      if (!fence || fenceDepth) ranges.push([i, i + 1])
-      quoteDepth++
-    }
-
+    const quoteDepth = scanQuotes(container, !fence || fenceDepth ? ranges : undefined)
     const start = container.length
 
+    // Leaving the enclosing quote ends the fence before this line is processed.
+    if (quoteDepth < fenceDepth) fence = ''
     if (fence) {
       // A quoted example cannot close its surrounding fence.
       if (
@@ -85,15 +92,17 @@ export const tokenize = (code) => {
   return tokens
 }
 
-/** @param {import('../core.js').AnnotateLine} line @param {{ fenced?: boolean }} [state] */
+/** @param {import('../core.js').AnnotateLine} line @param {{ fenceDepth?: number }} [state] */
 export const annotateLine = (line, state = {}) => {
-  if (state.fenced && !line.tokens.some(token => token.type === 'sign')) return
+  if (state.fenceDepth === 0 && !line.tokens.some(token => token.type === 'sign')) return
 
-  const marker = line.value.match(blockStart)?.[2]
+  const [, container, marker] = line.value.match(blockStart) || []
+  const quoteDepth = scanQuotes(container)
+  if (state.fenceDepth && quoteDepth < state.fenceDepth) state.fenceDepth = undefined
   // Only real delimiters are signs, sometimes joined to a preceding quote prefix.
   if (marker && line.tokens.some(token => token.type === 'sign' && token.value.endsWith(marker))) {
-    state.fenced = !state.fenced
-  } else if (state.fenced) return
+    state.fenceDepth = state.fenceDepth === undefined ? quoteDepth : undefined
+  } else if (state.fenceDepth !== undefined) return
 
   let annotation = ''
   if (/^#{1,6}\s/.test(line.value)) annotation = 'markdown-heading'

@@ -106,8 +106,8 @@ export type ParseOptions = {
   word?: RegExp
   typescript?: boolean
   tokenize?: (code: string, options: ParseOptions) => Array<[number, string]>
-  /** Apply syntax-specific semantic annotations while parsing. */
-  annotateLine?: (line: AnnotateLine) => void
+  /** Each parse shares a fresh state object across calls in source order. */
+  annotateLine?: (line: AnnotateLine, state?: Record<string, unknown>) => void
 }
 
 export function parse(code: string, options?: ParseOptions): ParsedCode

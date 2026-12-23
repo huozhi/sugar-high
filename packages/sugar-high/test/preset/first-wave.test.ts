@@ -185,6 +185,29 @@ describe('first-wave language presets', () => {
     }
   })
 
+  it.each(['```', '~~~'])('ends an unclosed %s fence with its block quote', (marker) => {
+    const input = `> ${marker}sh\n> # install\n\n# Title\n- item`
+    const parsed = core.parse(input, markdown)
+    expect(parsed.lines.slice(1).map(line => line.annotations)).toEqual([
+      [], [], ['markdown-heading'], ['markdown-list'],
+    ])
+    expect(parsed.lines[3].tokens).toContainEqual({ type: 'sign', value: '#' })
+    expect(parsed.lines[4].tokens).toContainEqual({ type: 'sign', value: '-' })
+    const html = core.render(parsed)
+    expect(html).toContain('sh__line--markdown-heading')
+    expect(html).toContain('sh__line--markdown-list')
+    expect(highlight(input, { lang: 'markdown' })).toBe(html)
+  })
+
+  it('processes the first line outside a nested quoted fence at its new depth', () => {
+    const input = '>> ~~~sh\n>> # install\n> outside\n```sh\n# code\n```\n# Title'
+    const { lines } = core.parse(input, markdown)
+    expect(lines.map(line => line.annotations)).toEqual([
+      ['markdown-quote'], [], ['markdown-quote'],
+      ['markdown-fence'], [], ['markdown-fence'], ['markdown-heading'],
+    ])
+  })
+
   it('isolates unclosed Markdown fences between parses', () => {
     for (const marker of ['~~~', '```']) {
       const open = core.parse(marker + '\n# comment\n- item\n> code', markdown)

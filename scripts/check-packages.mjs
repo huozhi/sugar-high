@@ -72,6 +72,7 @@ import { generate, parse, render, tokenize, SugarHigh } from 'sugar-high/core'
 import { lang, languages } from 'sugar-high/lang'
 import * as html from 'sugar-high/lang/html'
 import * as javascript from 'sugar-high/lang/javascript'
+import * as markdown from 'sugar-high/lang/markdown'
 import * as python from 'sugar-high/lang/python'
 import type { ComponentProps } from 'react'
 import { Code, Editor, type Theme } from '@sugar-high/react'
@@ -85,6 +86,12 @@ highlight('const ready = true', options)
 render(parse('value'))
 parse('const x = 1', javascript)
 parse('<p>Hello</p>', html)
+parse('# Title', {
+  ...markdown,
+  annotateLine(line, state) {
+    markdown.annotateLine(line, state)
+  },
+})
 generate(parse('value'))[0].children[0].tokenType
 tokenize('value')
 SugarHigh.TokenMap.size
