@@ -34,6 +34,38 @@ describe('Code', () => {
     })
   })
 
+  it('keeps earlier outdents when the selection ends inside indentation', () => {
+    expect(indentCode('  one\n  two\n  three', 0, 7, '  ', true)).toEqual({
+      value: 'one\ntwo\n  three',
+      selectionStart: 0,
+      selectionEnd: 4,
+    })
+  })
+
+  it.each([
+    [12, 'one\ntwo\n  three', 8],
+    [14, 'one\ntwo\nthree', 8],
+  ] as const)('maps outdent endpoint %i', (end, value, selectionEnd) => {
+    expect(indentCode('  one\n  two\n  three', 2, end, '  ', true)).toEqual({
+      value,
+      selectionStart: 0,
+      selectionEnd,
+    })
+  })
+
+  it('outdents tabs across an empty line and preserves unindented text', () => {
+    expect(indentCode('\tone\n\n\ttwo', 1, 7, '\t', true)).toEqual({
+      value: 'one\n\ntwo',
+      selectionStart: 0,
+      selectionEnd: 5,
+    })
+    expect(indentCode('one\ntwo', 1, 5, '  ', true)).toEqual({
+      value: 'one\ntwo',
+      selectionStart: 1,
+      selectionEnd: 5,
+    })
+  })
+
   it('passes textarea attributes without exposing value control', () => {
     const html = renderToString(
       <Editor
