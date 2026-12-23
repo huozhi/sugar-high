@@ -611,7 +611,11 @@ function tokenize(code, options) {
           (lastToken === 'return' && beforeLast[1] !== '.' && beforeLast[1] !== '#') ||
           (lastToken === 'default' && beforeLast[1] === 'export')
         ))
-      if (!canStartRegex) {
+      // A closing bracket ends a value only on this line. Comments can contain the line break.
+      let j = tokens.length - 1
+      while (j >= 0 && (tokens[j][0] === T_SPACE || tokens[j][0] === T_COMMENT) &&
+        !LineTerminator.test(tokens[j][1])) j--
+      if (!canStartRegex || (tokens[j]?.[0] === T_SIGN && tokens[j][1] === ']')) {
         current = curr
         append()
         continue
