@@ -13,13 +13,11 @@ export const keywords = new Set([
 // Hyphenated names such as `font-size`, `--color`, or `-webkit-box`, but not `-1rem`.
 export const word = /-*[\p{L}_$][\p{L}\p{N}_$]*(?:-+[\p{L}\p{N}_$]+)*/uy
 
-export const onCommentStart = (currentChar, nextChar) => {
-  return '/*' === (currentChar + nextChar) ? 1 : 0
-}
+/** @param {string} curr @param {string | undefined} next */
+export const onCommentStart = (curr, next) => curr === '/' && next === '*' ? 1 : 0
 
-export const onCommentEnd = (prevChar, currChar) => {
-  return '*/' === (prevChar + currChar) ? 1 : 0
-}
+/** @param {string} prev @param {string} curr */
+export const onCommentEnd = (prev, curr) => prev === '*' && curr === '/' ? 1 : 0
 
 export const onLiteral = (curr, index, code) => {
   if (curr !== '#') return 0

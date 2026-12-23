@@ -12,6 +12,12 @@ describe('tokenize - css preset', () => {
     expect(actual).toContain('/* note */ => comment')
   })
 
+  it('keeps URL slashes separate from multiline block comments', () => {
+    const input = 'a { background: url(https://example.com/a); /* a/b *\n c */ color: red; }'
+    const actual = getTokensAsString(tokenize(input, css))
+    expect(actual.filter(token => token.endsWith('=> comment'))).toEqual(['/* a/b *\n c */ => comment'])
+  })
+
   it('keeps CSS hex colors together regardless of their first digit', () => {
     const input = 'a { color: #fff; color: #abcd; color: #abcdef; color: #abcdef80; color: #12345678; }'
     const actual = getTokensAsString(tokenize(input, css))

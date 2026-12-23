@@ -66,12 +66,12 @@ describe('first-wave language presets', () => {
   })
 
   it('highlights SQL keywords and comments', () => {
-    const actual = getTokensAsString(tokenize('SELECT id FROM users WHERE active = true; -- enabled', {
-      lang: 'sql',
-    }))
+    const source = 'SELECT a/b - c FROM users -- enabled\nWHERE active = true /* block\ncomment */;'
+    const actual = getTokensAsString(tokenize(source, { lang: 'sql' }))
     expect(actual).toContain('SELECT => keyword')
     expect(actual).toContain('FROM => keyword')
     expect(actual).toContain('WHERE => keyword')
+    expect(actual).toContain('/* block\ncomment */ => comment')
     expect(actual).toContain('-- enabled => comment')
   })
 

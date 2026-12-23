@@ -7,13 +7,13 @@ export const keywords = new Set([
 
 /**
  * @param {string} curr
- * @param {string} next
+ * @param {string | undefined} next
  * @param {number} index
  * @param {string} code
  */
 export function onCommentStart(curr, next, index, code) {
   if (curr === '#' && index === 0 && next === '!') return 1
-  if (curr + next !== '--') return 0
+  if (curr !== '-' || next !== '-') return 0
   return /^--\[=*\[/.test(code.slice(index)) ? 2 : 1
 }
 
@@ -29,9 +29,7 @@ export function onCommentEnd(_prev, curr, index, code, start) {
   if (curr !== ']') return 0
   const opener = code.slice(start).match(/^--\[(=*)\[/)
   if (!opener) return 0
-  const closing = `]${opener[1]}]`
-  if (code.slice(index - closing.length + 1, index + 1) === closing) return 2
-  return 0
+  return code.endsWith(`]${opener[1]}]`, index + 1) ? 2 : 0
 }
 
 /** @param {string} curr @param {number} index @param {string} code */

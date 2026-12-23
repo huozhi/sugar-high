@@ -16,8 +16,10 @@ export const typeKeywords = new Set([
   'type', 'u8', 'u16', 'u32', 'u64', 'u128', 'usize', 'void',
 ])
 
-export const onCommentStart = (curr, next) => curr + next === '//' ? 1 : 0
-export const onCommentEnd = (_prev, curr) => curr === '\n' ? 1 : 0
+/** @param {string} curr @param {string | undefined} next */
+export const onCommentStart = (curr, next) => curr === '/' && next === '/' ? 1 : 0
+
+export { onCommentEnd } from '../presets/hash-comment-base.js'
 
 /** @param {string} curr @param {number} index @param {string} code */
 export function onLiteral(curr, index, code) {
