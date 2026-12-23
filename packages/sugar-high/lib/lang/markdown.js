@@ -4,12 +4,15 @@ import { onCommentEnd, onCommentStart } from '../presets/plain-base.js'
 
 export const keywords = new Set([])
 
+// A backtick fence cannot have another backtick in its info string.
+const blockStart = /^((?: {0,3}>[ \t]?)* {0,3})(`{3,}(?=[^`]*$)|~{3,})?/
+
 /** @param {string} code */
 export const tokenize = (code) => {
   /** @type {Array<[number, string]>} */
   const tokens = []
   let fence = ''
-  let fenceQuoted = false
+  let fenceDepth = 0
 
   /** @param {number} type @param {string} value */
   const append = (type, value) => {
@@ -25,35 +28,31 @@ export const tokenize = (code) => {
     const line = part.slice(0, part.length - newline.length)
     /** @type {Array<[number, number]>} */
     const ranges = []
-    const container = line.match(/^(?: {0,3}>[ \t]?)*/)?.[0] || ''
-    if (!fence || fenceQuoted) {
-      for (const match of container.matchAll(/>/g)) {
-        ranges.push([match.index, match.index + 1])
-      }
+    const [, container, fenceMarker] = line.match(blockStart) || []
+    let quoteDepth = 0
+    for (let i = 0; i < container.length; i++) {
+      if (container[i] !== '>') continue
+      if (!fence || fenceDepth) ranges.push([i, i + 1])
+      quoteDepth++
     }
 
-    let start = container.length
-    let spaces = 0
-    while (spaces < 3 && line[start] === ' ') {
-      start++
-      spaces++
-    }
-    const fenceMarker = line.slice(start).match(/^(`{3,}|~{3,})/)?.[1]
+    const start = container.length
 
     if (fence) {
+      // A quoted example cannot close its surrounding fence.
       if (
+        quoteDepth === fenceDepth &&
         fenceMarker?.[0] === fence[0] &&
         fenceMarker.length >= fence.length &&
         /^\s*$/.test(line.slice(start + fenceMarker.length))
       ) {
         ranges.push([start, start + fenceMarker.length])
         fence = ''
-        fenceQuoted = false
       }
     } else if (fenceMarker) {
       ranges.push([start, start + fenceMarker.length])
       fence = fenceMarker
-      fenceQuoted = container.includes('>')
+      fenceDepth = quoteDepth
     } else {
       const prefix = line.slice(start).match(
         /^(#{1,6}(?=\s)|(?:[-+*]|\d+[.)])(?=\s)|(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,})$)/,
@@ -80,18 +79,27 @@ export const tokenize = (code) => {
       append(T_SIGN, line.slice(rangeStart, rangeEnd))
       offset = rangeEnd
     }
-    append(T_IDENTIFIER, line.slice(offset) + newline)
+    append(T_IDENTIFIER, part.slice(offset))
   }
 
   return tokens
 }
 
-export const annotateLine = (line) => {
+/** @param {import('../core.js').AnnotateLine} line @param {{ fenced?: boolean }} [state] */
+export const annotateLine = (line, state = {}) => {
+  if (state.fenced && !line.tokens.some(token => token.type === 'sign')) return
+
+  const marker = line.value.match(blockStart)?.[2]
+  // Only real delimiters are signs, sometimes joined to a preceding quote prefix.
+  if (marker && line.tokens.some(token => token.type === 'sign' && token.value.endsWith(marker))) {
+    state.fenced = !state.fenced
+  } else if (state.fenced) return
+
   let annotation = ''
   if (/^#{1,6}\s/.test(line.value)) annotation = 'markdown-heading'
   else if (/^\s*>/.test(line.value)) annotation = 'markdown-quote'
   else if (/^\s*(?:[-*+] |\d+[.)] )/.test(line.value)) annotation = 'markdown-list'
-  else if (/^\s*```/.test(line.value)) annotation = 'markdown-fence'
+  else if (marker?.[0] === '`') annotation = 'markdown-fence'
   if (annotation) line.annotations.push(annotation)
 }
 
