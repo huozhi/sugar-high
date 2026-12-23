@@ -23,6 +23,12 @@ describe('tokenize - c preset', () => {
     ])
   })
 
+  it('distinguishes division from block comment delimiters', () => {
+    expect(getTokensAsString(tokenize('a/b /* a/b * c */', c))).toEqual([
+      'a => identifier', '/ => sign', 'b => identifier', '/* a/b * c */ => comment',
+    ])
+  })
+
   it('keeps multi-line block comments open until */', () => {
     const input = `/*
  * Copyright (c) 2009-Present, Redis Ltd.

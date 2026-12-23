@@ -12,6 +12,12 @@ describe('tokenize - css preset', () => {
     expect(actual).toContain('/* note */ => comment')
   })
 
+  it('keeps URL slashes separate from multiline block comments', () => {
+    const input = 'a { background: url(https://example.com/a); /* a/b *\n c */ color: red; }'
+    const actual = getTokensAsString(tokenize(input, css))
+    expect(actual.filter(token => token.endsWith('=> comment'))).toEqual(['/* a/b *\n c */ => comment'])
+  })
+
   it('keeps CSS hex colors together regardless of their first digit', () => {
     const input = 'a { color: #fff; color: #abcd; color: #abcdef; color: #abcdef80; color: #12345678; }'
     const actual = getTokensAsString(tokenize(input, css))
@@ -55,6 +61,40 @@ describe('tokenize - css preset', () => {
     }
     expect(actual).toContain('#000 => string')
     expect(actual).toContain('#ff79c6 => string')
+  })
+
+  it('recognizes declarations after an unmatched closing brace', () => {
+    const actual = getTokensAsString(tokenize('} a { color: red; }', css))
+    expect(actual).toContain('color => property')
+  })
+
+  it.each(['&:hover', '&amp;:hover'])('resumes declarations after %s', (selector) => {
+    const input = `.a { ${selector} { color: blue; } background: red; }`
+    const actual = getTokensAsString(tokenize(input, css))
+
+    expect(actual).toContain('color => property')
+    expect(actual).toContain('background => property')
+    expect(actual).toContain('hover => identifier')
+  })
+
+  it('keeps selectors and values distinct from declarations after nested rules', () => {
+    const input = `.card {
+  @media screen {
+    &:active {} button:focus { color: blue; }
+    /* theme */ --accent: "a:b";
+  }
+  background: url(https://example.com/icon.svg) var(--accent);
+}
+a:hover { display: block; }`
+    const actual = getTokensAsString(tokenize(input, css))
+
+    expect(actual).toContain('--accent => property')
+    expect(actual).toContain('background => property')
+    expect(actual).toContain('display => property')
+    expect(actual).toContain('"a:b" => string')
+    for (const name of ['active', 'button', 'focus', 'url', 'https', '--accent', 'a', 'hover']) {
+      expect(actual).toContain(`${name} => identifier`)
+    }
   })
 
   it('does not classify selectors and custom-property references as properties', () => {
