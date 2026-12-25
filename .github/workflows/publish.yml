@@ -31,6 +31,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # The version script refreshes docs/package-sizes.json, which requires this exact version.
+      - name: Set up Bun for bundle measurement
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.13'
+
       - name: Create or update release PR
         id: changesets
         uses: changesets/action@v2
@@ -41,10 +47,6 @@ jobs:
 
       # The release PR is opened with the workflow token, so pull_request checks never run on it.
       # Report the combined effect of every pending change against the latest npm release here.
-      - name: Set up Bun for bundle measurement
-        if: steps.changesets.outputs['pr-number']
-        uses: oven-sh/setup-bun@v2
-
       - name: Compare with the latest release
         id: release-report
         if: steps.changesets.outputs['pr-number']
