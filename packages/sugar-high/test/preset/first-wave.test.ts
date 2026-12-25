@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { highlight } from '../..'
 import * as core from '../../lib/core.js'
 import { lang, languages } from '../../lib/lang.js'
+import * as markdown from '../../lib/lang/markdown.js'
 import { getTokensAsString } from '../testing-utils'
 
 const tokenize = (code, { lang }) =>
@@ -130,6 +131,117 @@ describe('first-wave language presets', () => {
     expect(html).toContain('sh__line sh__line--markdown-heading')
     expect(html).toContain('sh__line sh__line--markdown-list')
     expect(html).toContain('sh__line sh__line--markdown-quote')
+  })
+
+  it('only styles the heading after a Markdown code fence', () => {
+    const input = '~~~sh\n# comment\n~~~\n# Title'
+    const parsed = core.parse(input, markdown)
+    expect(parsed.lines[1].annotations).toEqual([])
+    expect(parsed.lines[3].annotations).toEqual(['markdown-heading'])
+
+    const html = core.render(parsed)
+    const lines = html.split('\n')
+    expect(lines[1]).toMatch(/^<span class="sh__line">/)
+    expect(lines[3]).toContain('sh__line--markdown-heading')
+    expect(highlight(input, { lang: 'markdown' })).toBe(html)
+  })
+
+  it('keeps shell, diff and JSX lines plain across Markdown fences', () => {
+    const input = [
+      '```sh', '# install', '```',
+      '- use `code`', '```diff', '- old', '+ new', '```',
+      '~~~tsx', '>', '1. item', '~~~', '> quote',
+    ].join('\r\n')
+    const { lines } = core.parse(input, markdown)
+    const fence = ['markdown-fence']
+    expect(lines.map(line => line.annotations)).toEqual([
+      fence, [], fence,
+      ['markdown-list'], fence, [], [], fence,
+      [], [], [], [], ['markdown-quote'],
+    ])
+    expect(lines[9].tokens).toEqual([{ type: 'identifier', value: '>' }])
+  })
+
+  it.each(['```', '~~~'])('respects the length and container of %s fences', (marker) => {
+    const long = marker + marker[0]
+    const input = [
+      `>${long}`, `> ${marker}`, `> ${long} text`, '> # comment', `> ${long}`, '> outside',
+    ].join('\n')
+    const { lines } = core.parse(input, markdown)
+    expect(lines.map(line => line.annotations)).toEqual([
+      ['markdown-quote'], ['markdown-quote'], ['markdown-quote'],
+      ['markdown-quote'], ['markdown-quote'], ['markdown-quote'],
+    ])
+    // Only the matching delimiter closes the fence, so the lines before it stay code.
+    expect(lines[3].tokens).toContainEqual({ type: 'identifier', value: ' # comment' })
+  })
+
+  it.each(['```', '~~~'])('keeps quoted %s examples inside the outer fence', (marker) => {
+    for (const prefix of ['', '> ']) {
+      const example = [marker + 'md', '> ' + marker + 'sh', '> # x', '> ' + marker, marker]
+      const input = example.map(line => prefix + line).join('\n') + '\n# Title'
+      const parsed = core.parse(input, markdown)
+      const annotations = prefix ? ['markdown-quote'] : []
+      expect(parsed.lines.slice(1, 4).map(line => line.annotations))
+        .toEqual([annotations, annotations, annotations])
+      expect(parsed.lines[3].tokens).not.toContainEqual({ type: 'sign', value: marker })
+      expect(parsed.lines[5].annotations).toEqual(['markdown-heading'])
+      expect(highlight(input, { lang: 'markdown' })).toBe(core.render(parsed))
+    }
+  })
+
+  it.each(['```', '~~~'])('ends an unclosed %s fence with its block quote', (marker) => {
+    const input = `> ${marker}sh\n> # install\n\n# Title\n- item`
+    const parsed = core.parse(input, markdown)
+    expect(parsed.lines.slice(1).map(line => line.annotations)).toEqual([
+      ['markdown-quote'], [], ['markdown-heading'], ['markdown-list'],
+    ])
+    expect(parsed.lines[3].tokens).toContainEqual({ type: 'sign', value: '#' })
+    expect(parsed.lines[4].tokens).toContainEqual({ type: 'sign', value: '-' })
+    const html = core.render(parsed)
+    expect(html).toContain('sh__line--markdown-heading')
+    expect(html).toContain('sh__line--markdown-list')
+    expect(highlight(input, { lang: 'markdown' })).toBe(html)
+  })
+
+  it('processes the first line outside a nested quoted fence at its new depth', () => {
+    const input = '>> ~~~sh\n>> # install\n> outside\n```sh\n# code\n```\n# Title'
+    const { lines } = core.parse(input, markdown)
+    expect(lines.map(line => line.annotations)).toEqual([
+      ['markdown-quote'], ['markdown-quote'], ['markdown-quote'],
+      ['markdown-fence'], [], ['markdown-fence'], ['markdown-heading'],
+    ])
+  })
+
+  it('styles nested list markers but not indented code in a fence', () => {
+    const nested = core.parse('- a\n    - b\n        1. c', markdown)
+    expect(nested.lines.map(line => line.annotations)).toEqual([
+      ['markdown-list'], ['markdown-list'], ['markdown-list'],
+    ])
+    expect(nested.lines[1].tokens[1]).toEqual({ type: 'sign', value: '-' })
+    const yaml = core.parse('```yaml\nsteps:\n    - uses: x\n```', markdown)
+    expect(yaml.lines[2].annotations).toEqual([])
+  })
+
+  it('isolates unclosed Markdown fences between parses', () => {
+    for (const marker of ['~~~', '```']) {
+      const open = core.parse(marker + '\n# comment\n- item\n> code', markdown)
+      expect(open.lines.slice(1).map(line => line.annotations)).toEqual([[], [], []])
+      const prose = core.parse('# Title\nUse ```code``` here\n- item', markdown)
+      expect(prose.lines.map(line => line.annotations)).toEqual([
+        ['markdown-heading'], [], ['markdown-list'],
+      ])
+    }
+  })
+
+  it('keeps a leading inline code span from opening a Markdown fence', () => {
+    const input = '```a `` b``` is inline code.\n\n# Title\n- item\n> quote'
+    const { lines } = core.parse(input, markdown)
+    expect(lines.map(line => line.annotations)).toEqual([
+      [], [], ['markdown-heading'], ['markdown-list'], ['markdown-quote'],
+    ])
+    expect(lines[0].tokens.filter(token => token.type === 'sign').map(token => token.value))
+      .toEqual(['```', '```'])
   })
 
   it('highlights Markdown syntax without coloring prose or fenced code', () => {
