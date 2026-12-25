@@ -1,5 +1,23 @@
 # @sugar-high/react
 
+## 2.5.4
+
+### Patch Changes
+
+- b79a835: Fix Editor selections extending into the next word when outdenting multiple lines with Shift+Tab.
+- Updated dependencies [9e4a377]
+- Updated dependencies [b977173]
+- Updated dependencies [41d718b]
+- Updated dependencies [176ca32]
+- Updated dependencies [3b972aa]
+- Updated dependencies [756d454]
+- Updated dependencies [264664d]
+- Updated dependencies [fa2bb0f]
+- Updated dependencies [f9cc121]
+- Updated dependencies [8ef6730]
+- Updated dependencies [8d93299]
+  - sugar-high@2.8.2
+
 ## 2.5.3
 
 ### Patch Changes
