@@ -74,6 +74,25 @@ describe.each([['JavaScript', javascript], ['TypeScript', typescript]] as const)
       ])
     })
 
+    it.each([
+      'i++ / count / 100',
+      'i-- / count / 100',
+      'width /* px */ / count / 100',
+      'size() /* px */ / count / 100',
+      'arr[i] /* a */ /* b */ / count / 100',
+    ])('divides the value that ends in %s', (expression) => {
+      expect(tokens(expression).slice(-4)).toEqual([
+        '/ => sign', 'count => identifier', '/ => sign', '100 => class',
+      ])
+    })
+
+    it.each([
+      'a + ', "'a' + /* b */ ", 'if (a) !', 'return !', 'a\n!', 'a // b\n', '/* a */ ',
+      'return /* a */ ', 'export default /* a */ ',
+    ])('keeps a regex after %j', (prefix) => {
+      expect(tokens(`${prefix}/reg/.test(s)`)).toContain('/reg/ => string')
+    })
+
     it('preserves division assignment and the adjacent comment', () => {
       expect(tokens('arr[i] /= 2/* halve */').slice(-4)).toEqual([
         '/ => sign', '= => sign', '2 => class', '/* halve */ => comment',
@@ -87,6 +106,18 @@ describe.each([['JavaScript', javascript], ['TypeScript', typescript]] as const)
     )
   }
 )
+
+describe('tokenize - division after a non-null assertion', () => {
+  it.each(['a!', 'a.b!', 'a[0]!', 'map.get(key)!'])('divides %s in TypeScript', (value) => {
+    expect(getTokensAsString(core.tokenize(`${value} / count / 100`, typescript)).slice(-4)).toEqual([
+      '/ => sign', 'count => identifier', '/ => sign', '100 => class',
+    ])
+  })
+
+  it('keeps a regex after a negated condition in JavaScript', () => {
+    expect(getTokensAsString(core.tokenize('if(a)!/reg/.test(s)', javascript))).toContain('/reg/ => string')
+  })
+})
 
 describe('tokenize - JSX boolean props', () => {
   it('classifies the reported props without changing expression tokens', () => {
