@@ -1,5 +1,21 @@
 # sugar-high
 
+## 2.8.2
+
+### Patch Changes
+
+- 9e4a377: Highlight hyphenated YAML keys such as `runs-on` as a single property.
+- b977173: Fix TS7016 when importing the Vue and Svelte presets in strict TypeScript projects.
+- 41d718b: Keep Python triple-quoted strings intact so embedded quotes no longer affect highlighting on the next line.
+- 176ca32: Recognize regex literals after `return` and `export default` in JavaScript and TypeScript so quotes in the pattern no longer break highlighting on later lines.
+- 3b972aa: Speed up highlighting in C-like languages, JSON, PHP, HCL, SQL, CSS, Zig, PowerShell, and Lua by checking comment delimiters without concatenating characters.
+- 756d454: Keep the text of a JSX or HTML open tag that is missing its `>` before a closing tag. `<input value={x}</div>` no longer shows an extra `<`, and the code after it is highlighted as JavaScript again.
+- 264664d: Keep `$#` and `${#name}` from starting comments in shell scripts.
+- fa2bb0f: Fix JavaScript and TypeScript highlighting so `/` after an indexed expression, array literal, postfix `++` or `--`, non-null `!`, or a value followed by a comment is division when it is on the same line. Chained divisions and trailing comments keep their own tokens.
+- f9cc121: Highlight the first declaration after a nested rule in CSS and SCSS.
+- 8ef6730: Keep headings, lists, and block quotes from styling code inside Markdown fences, and highlight list markers nested four or more spaces deep.
+- 8d93299: Fix TypeScript errors when passing the JavaScript and HTML presets to `parse` and pass each comment's start offset to `onCommentEnd` in the JavaScript tokenizer.
+
 ## 2.8.1
 
 ### Patch Changes
