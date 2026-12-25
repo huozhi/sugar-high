@@ -117,6 +117,23 @@ describe('first-wave language presets', () => {
     expect(actual).not.toContain('const => keyword')
   })
 
+  it.each(['html', 'vue', 'svelte'])('keeps %s script and style colors while code streams in', (lang) => {
+    const types = (code: string) => tokenize(code, { lang })
+      .flatMap(([type, value]) => Array.from(value, () => type))
+    for (const body of ['<script>\nconst a = "x"\nlet b = 1\n', '<style>\n.a { color: red; }\n']) {
+      const tag = body.slice(1, body.indexOf('>'))
+      const complete = types(`${body}</${tag}>`).slice(0, body.length)
+      for (const partial of ['', '<', '</', `</${tag.slice(0, 3)}`, `</${tag}`]) {
+        expect(types(body + partial).slice(0, body.length)).toEqual(complete)
+      }
+    }
+  })
+
+  it('does not treat markup after a self-closing Vue block as script', () => {
+    const input = '<script src="./app.ts" />\n<template><p>const a</p></template>'
+    expect(getTokensAsString(tokenize(input, { lang: 'vue' }))).toContain('const a => jsxliterals')
+  })
+
   it('highlights YAML values and hash comments', () => {
     const actual = getTokensAsString(tokenize('enabled: true # rollout\nmissing: null', {
       lang: 'yaml',

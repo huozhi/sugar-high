@@ -13,8 +13,10 @@ const htmlOptions = {
 
 const tokenizeHtml = (code) => tokenizeJavaScript(code, htmlOptions)
 
-const embeddedOpeningTag = /^<\s*(script|style)\b/i
-const embeddedClosingTag = (tag) => new RegExp(`</\\s*${tag}\\s*>`, 'ig')
+// Vue allows self-closing blocks such as `<script src="./app.ts" />`, which have no body.
+const embeddedOpeningTag = /^<\s*(script|style)\b(?![^]*\/>$)/i
+// The final `>` may not have arrived yet while code is streaming.
+const embeddedClosingTag = (tag) => new RegExp(`</\\s*${tag}\\s*(?:>|$)`, 'ig')
 
 /** Find the end of a markup tag without treating `>` inside quotes as its end. */
 function findTagEnd(code, start) {
@@ -32,11 +34,12 @@ function findTagEnd(code, start) {
   return -1
 }
 
-/** Find real script/style blocks while ignoring comments and quoted attributes. */
+/**
+ * Find real script/style blocks while ignoring comments and quoted attributes.
+ * As in HTML, a block without a closing tag runs to the end of the code.
+ */
 function findEmbeddedBlocks(code) {
   const blocks = []
-  /** @type {Set<string>} */
-  const unclosed = new Set()
   let index = 0
   while (index < code.length) {
     if (code.startsWith('<!--', index)) {
@@ -59,20 +62,12 @@ function findEmbeddedBlocks(code) {
     }
 
     const tag = match[1].toLowerCase()
-    if (unclosed.has(tag)) {
-      index = openEnd
-      continue
-    }
     const closing = embeddedClosingTag(tag)
     closing.lastIndex = openEnd
     const closeMatch = closing.exec(code)
-    if (!closeMatch) {
-      unclosed.add(tag)
-      index = openEnd
-      continue
-    }
-    blocks.push({ start: index, openEnd, closeStart: closeMatch.index, end: closing.lastIndex, tag })
-    index = closing.lastIndex
+    const end = closeMatch ? closing.lastIndex : code.length
+    blocks.push({ start: index, openEnd, closeStart: closeMatch ? closeMatch.index : end, end, tag })
+    index = end
   }
   return blocks
 }
