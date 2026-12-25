@@ -5,10 +5,16 @@ export const keywords = new Set([
   'nonlocal', 'not', 'or', 'pass', 'raise', 'return', 'try', 'while', 'with', 'yield',
 ])
 
-export const onCommentStart = (currentChar, _nextChar) => {
-  return currentChar === '#' ? 1 : 0
-}
+export { onCommentStart, onCommentEnd } from '../presets/hash-comment-base.js'
 
-export const onCommentEnd = (_prevChar, currChar) => {
-  return currChar === '\n' ? 1 : 0
+/** @param {string} curr @param {number} index @param {string} code */
+export function onLiteral(curr, index, code) {
+  if (curr !== '"' && curr !== "'") return 0
+  if (code[index + 1] !== curr || code[index + 2] !== curr) return 0
+
+  for (let i = index + 3; i < code.length; i++) {
+    if (code[i] === '\\') i++
+    else if (code[i] === curr && code[i + 1] === curr && code[i + 2] === curr) return i + 3 - index
+  }
+  return code.length - index
 }

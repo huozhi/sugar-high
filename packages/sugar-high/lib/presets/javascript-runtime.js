@@ -385,6 +385,27 @@ function tokenize(code, options) {
     }
     current = ''
   }
+  /** @param {[number, string]} token */
+  const isValue = ([kind, value]) => kind === T_SIGN
+    ? value === ')' || value === ']'
+    : kind < T_SIGN && kind !== T_KEYWORD
+
+  /** Whether a value ends earlier on this line, so `/` divides it. Comments may come between. */
+  const followsValue = () => {
+    let i = tokens.length
+    while (i--) {
+      const [kind, value] = tokens[i]
+      if (kind !== T_SPACE && kind !== T_COMMENT) {
+        // Postfix `x++`, `x--` and the TypeScript non-null `x!` directly follow another token.
+        const before = tokens[i - 1] || last
+        const pair = before[1] + value
+        return isValue(tokens[i]) || pair === '++' || pair === '--' ||
+          isTs && value === '!' && isValue(before)
+      }
+      if (LineTerminator.test(value)) return false
+    }
+  }
+
   for (let i = 0; i < code.length; i++) {
     const curr = code[i]
     const prev = code[i - 1]
@@ -532,6 +553,13 @@ function tokenize(code, options) {
           // `prop=<Element />` opens a nested element as an unbraced attribute value.
           const nested = isIdentifierChar(next) && (current.trim() || last[1]) === '='
           append()
+          // `</` before the tag's `>` starts a closing tag, whose `>` then ends the element.
+          if (next === '/') {
+            __jsxTag = 2
+            append(T_SIGN, '</')
+            i++
+            continue
+          }
           if (nested) openJsx(1)
           append(T_SIGN, curr)
           continue
@@ -611,7 +639,7 @@ function tokenize(code, options) {
           (lastToken === 'return' && beforeLast[1] !== '.' && beforeLast[1] !== '#') ||
           (lastToken === 'default' && beforeLast[1] === 'export')
         ))
-      if (!canStartRegex) {
+      if (!canStartRegex || followsValue()) {
         current = curr
         append()
         continue
