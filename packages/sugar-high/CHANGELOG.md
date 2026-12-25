@@ -1,5 +1,11 @@
 # sugar-high
 
+## 2.8.3
+
+### Patch Changes
+
+- dad36cc: Highlight `<script>` and `<style>` contents in HTML, Vue, and Svelte before their closing tag arrives, so streamed code no longer changes color when the block closes.
+
 ## 2.8.2
 
 ### Patch Changes
