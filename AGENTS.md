@@ -36,6 +36,11 @@
 - Write pull request descriptions for a reviewer who has not seen the issue. Lead with the
   user-visible problem and resulting behavior, use a concrete before/after example when helpful,
   and keep implementation details brief. Omit validation sections; CI already reports checks.
+- When a change affects a public API, add an `### API changes` section near the top of the
+  description, right after the opening summary. This covers exports, function signatures, options,
+  callback parameters, published types, and CSS class or variable names. Show each change as a
+  before/after code example, say whether it breaks existing users, and explain why the current API
+  could not express it. First look for a solution that needs no API change.
 - When a change affects highlighting output, put a visual diff in the description when you open the
   pull request:
   1. Write a minimal snippet that shows the change to a temporary file, outside the repository.
