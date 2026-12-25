@@ -169,8 +169,11 @@ describe('first-wave language presets', () => {
     ].join('\n')
     const { lines } = core.parse(input, markdown)
     expect(lines.map(line => line.annotations)).toEqual([
-      ['markdown-quote'], [], [], [], ['markdown-quote'], ['markdown-quote'],
+      ['markdown-quote'], ['markdown-quote'], ['markdown-quote'],
+      ['markdown-quote'], ['markdown-quote'], ['markdown-quote'],
     ])
+    // Only the matching delimiter closes the fence, so the lines before it stay code.
+    expect(lines[3].tokens).toContainEqual({ type: 'identifier', value: ' # comment' })
   })
 
   it.each(['```', '~~~'])('keeps quoted %s examples inside the outer fence', (marker) => {
@@ -178,7 +181,9 @@ describe('first-wave language presets', () => {
       const example = [marker + 'md', '> ' + marker + 'sh', '> # x', '> ' + marker, marker]
       const input = example.map(line => prefix + line).join('\n') + '\n# Title'
       const parsed = core.parse(input, markdown)
-      expect(parsed.lines.slice(1, 4).map(line => line.annotations)).toEqual([[], [], []])
+      const annotations = prefix ? ['markdown-quote'] : []
+      expect(parsed.lines.slice(1, 4).map(line => line.annotations))
+        .toEqual([annotations, annotations, annotations])
       expect(parsed.lines[3].tokens).not.toContainEqual({ type: 'sign', value: marker })
       expect(parsed.lines[5].annotations).toEqual(['markdown-heading'])
       expect(highlight(input, { lang: 'markdown' })).toBe(core.render(parsed))
@@ -189,7 +194,7 @@ describe('first-wave language presets', () => {
     const input = `> ${marker}sh\n> # install\n\n# Title\n- item`
     const parsed = core.parse(input, markdown)
     expect(parsed.lines.slice(1).map(line => line.annotations)).toEqual([
-      [], [], ['markdown-heading'], ['markdown-list'],
+      ['markdown-quote'], [], ['markdown-heading'], ['markdown-list'],
     ])
     expect(parsed.lines[3].tokens).toContainEqual({ type: 'sign', value: '#' })
     expect(parsed.lines[4].tokens).toContainEqual({ type: 'sign', value: '-' })
@@ -203,9 +208,19 @@ describe('first-wave language presets', () => {
     const input = '>> ~~~sh\n>> # install\n> outside\n```sh\n# code\n```\n# Title'
     const { lines } = core.parse(input, markdown)
     expect(lines.map(line => line.annotations)).toEqual([
-      ['markdown-quote'], [], ['markdown-quote'],
+      ['markdown-quote'], ['markdown-quote'], ['markdown-quote'],
       ['markdown-fence'], [], ['markdown-fence'], ['markdown-heading'],
     ])
+  })
+
+  it('styles nested list markers but not indented code in a fence', () => {
+    const nested = core.parse('- a\n    - b\n        1. c', markdown)
+    expect(nested.lines.map(line => line.annotations)).toEqual([
+      ['markdown-list'], ['markdown-list'], ['markdown-list'],
+    ])
+    expect(nested.lines[1].tokens[1]).toEqual({ type: 'sign', value: '-' })
+    const yaml = core.parse('```yaml\nsteps:\n    - uses: x\n```', markdown)
+    expect(yaml.lines[2].annotations).toEqual([])
   })
 
   it('isolates unclosed Markdown fences between parses', () => {

@@ -59,7 +59,7 @@ export function indentCode(
     for (const edit of edits) {
       if (offset < edit.position) break
       if (offset <= edit.position + edit.remove) {
-        mapped = edit.position + edit.insert.length
+        mapped += edit.insert.length - (offset - edit.position)
         break
       }
       mapped += edit.insert.length - edit.remove

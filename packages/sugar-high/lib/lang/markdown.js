@@ -7,17 +7,6 @@ export const keywords = new Set([])
 // A backtick fence cannot have another backtick in its info string.
 const blockStart = /^((?: {0,3}>[ \t]?)* {0,3})(`{3,}(?=[^`]*$)|~{3,})?/
 
-/** @param {string} container @param {Array<[number, number]>} [ranges] */
-function scanQuotes(container, ranges) {
-  let quoteDepth = 0
-  for (let i = 0; i < container.length; i++) {
-    if (container[i] !== '>') continue
-    ranges?.push([i, i + 1])
-    quoteDepth++
-  }
-  return quoteDepth
-}
-
 /** @param {string} code */
 export const tokenize = (code) => {
   /** @type {Array<[number, string]>} */
@@ -40,8 +29,13 @@ export const tokenize = (code) => {
     /** @type {Array<[number, number]>} */
     const ranges = []
     const [, container, fenceMarker] = line.match(blockStart) || []
-    const quoteDepth = scanQuotes(container, !fence || fenceDepth ? ranges : undefined)
     const start = container.length
+    let quoteDepth = 0
+    for (let i = 0; i < start; i++) {
+      if (container[i] !== '>') continue
+      quoteDepth++
+      if (!fence || fenceDepth) ranges.push([i, i + 1])
+    }
 
     // Leaving the enclosing quote ends the fence before this line is processed.
     if (quoteDepth < fenceDepth) fence = ''
@@ -62,9 +56,12 @@ export const tokenize = (code) => {
       fenceDepth = quoteDepth
     } else {
       const prefix = line.slice(start).match(
-        /^(#{1,6}(?=\s)|(?:[-+*]|\d+[.)])(?=\s)|(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,})$)/,
+        /^(#{1,6}(?=\s)|\s*(?:[-+*]|\d+[.)])(?=\s)|(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,})$)/,
       )?.[1]
-      if (prefix) ranges.push([start, start + prefix.length])
+      if (prefix) {
+        const end = start + prefix.length
+        ranges.push([end - prefix.trimStart().length, end])
+      }
 
       for (const match of line.matchAll(/(`+)(.*?)\1|(\*{1,3}|_{1,3}|~{2})(?=\S)(.*?\S)\3/g)) {
         const marker = match[1] || match[3]
@@ -86,29 +83,21 @@ export const tokenize = (code) => {
       append(T_SIGN, line.slice(rangeStart, rangeEnd))
       offset = rangeEnd
     }
-    append(T_IDENTIFIER, part.slice(offset))
+    append(T_IDENTIFIER, line.slice(offset) + newline)
   }
 
   return tokens
 }
 
-/** @param {import('../core.js').AnnotateLine} line @param {{ fenceDepth?: number }} [state] */
-export const annotateLine = (line, state = {}) => {
-  if (state.fenceDepth === 0 && !line.tokens.some(token => token.type === 'sign')) return
-
-  const [, container, marker] = line.value.match(blockStart) || []
-  const quoteDepth = scanQuotes(container)
-  if (state.fenceDepth && quoteDepth < state.fenceDepth) state.fenceDepth = undefined
-  // Only real delimiters are signs, sometimes joined to a preceding quote prefix.
-  if (marker && line.tokens.some(token => token.type === 'sign' && token.value.endsWith(marker))) {
-    state.fenceDepth = state.fenceDepth === undefined ? quoteDepth : undefined
-  } else if (state.fenceDepth !== undefined) return
-
+/** @param {import('../core.js').AnnotateLine} line */
+export const annotateLine = (line) => {
+  // The tokenizer marks block syntax as signs, but leaves code inside fences plain.
+  if (line.tokens.find(token => token.value.trim())?.type !== 'sign') return
   let annotation = ''
   if (/^#{1,6}\s/.test(line.value)) annotation = 'markdown-heading'
   else if (/^\s*>/.test(line.value)) annotation = 'markdown-quote'
   else if (/^\s*(?:[-*+] |\d+[.)] )/.test(line.value)) annotation = 'markdown-list'
-  else if (marker?.[0] === '`') annotation = 'markdown-fence'
+  else if (/^\s*`{3,}[^`]*$/.test(line.value)) annotation = 'markdown-fence'
   if (annotation) line.annotations.push(annotation)
 }
 

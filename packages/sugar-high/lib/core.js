@@ -172,9 +172,7 @@ function tokenize(code, options) {
 function parse(code, options) {
   const parsed = assemble(code, tokenize(code, options))
   if (options?.annotateLine) {
-    /** @type {Record<string, unknown>} */
-    const state = {}
-    for (const line of parsed.lines) options.annotateLine(line, state)
+    for (const line of parsed.lines) options.annotateLine(line)
   }
   return parsed
 }
@@ -192,7 +190,7 @@ export { generate, parse, render, SugarHigh, tokenize }
  * @property {boolean} [caseInsensitive]
  * @property {RegExp} [word] Sticky (`y`) pattern for words the default lexer would split, such as CSS `font-size` or Rust `'a`.
  * @property {(code: string, options: ParseOptions) => Array<[number, string]>} [tokenize]
- * @property {(line: AnnotateLine, state?: Record<string, unknown>) => void} [annotateLine]
+ * @property {(line: AnnotateLine) => void} [annotateLine]
  */
 
 /**

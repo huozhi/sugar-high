@@ -10,9 +10,8 @@
 - Keep README benchmarks after the usage and API documentation, before License. Refresh the
   existing benchmark markers in place; do not move the section back above Install.
 - Use pnpm. Run `pnpm test`, `pnpm build`, and `git diff --check` before submitting changes.
-- The homepage size label reads `docs/package-sizes.json`. When a change moves the core or full
-  gzip size by 0.1 KiB or more, run `pnpm --filter sugar-high sizes` and commit the file; CI fails
-  otherwise.
+- The homepage size label reads `docs/package-sizes.json`. The version PR refreshes it through
+  `pnpm run version`; do not update it in other pull requests.
 - For React layout changes, build the React package and optionally run
   `pnpm --filter @sugar-high/react test:browser`. This uses an existing `agent-browser` installation
   to verify the built components without a site server. It skips successfully when the CLI is
@@ -37,6 +36,16 @@
 - Write pull request descriptions for a reviewer who has not seen the issue. Lead with the
   user-visible problem and resulting behavior, use a concrete before/after example when helpful,
   and keep implementation details brief. Omit validation sections; CI already reports checks.
+- When a change affects highlighting output, put a visual diff in the description when you open the
+  pull request:
+  1. Write a minimal snippet that shows the change to a temporary file, outside the repository.
+  2. Run `pnpm visual-diff <snippet file>` and check the generated images.
+  3. Run `pnpm --silent visual-diff <snippet file> --push` and paste the Markdown it prints directly
+     into the description. The images go to a separate ref on your `origin` (normally your fork), not
+     to your branch. Never commit them to the pull request.
+
+  Do not ask the reviewer to run it or link to another pull request instead. Images are public, so
+  never use private code.
 - Include benchmark results when required, but keep setup details and internal workflow notes out
   of the main narrative unless they affect how a reviewer should assess the change.
 

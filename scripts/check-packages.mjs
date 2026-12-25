@@ -72,8 +72,9 @@ import { generate, parse, render, tokenize, SugarHigh } from 'sugar-high/core'
 import { lang, languages } from 'sugar-high/lang'
 import * as html from 'sugar-high/lang/html'
 import * as javascript from 'sugar-high/lang/javascript'
-import * as markdown from 'sugar-high/lang/markdown'
 import * as python from 'sugar-high/lang/python'
+import * as svelte from 'sugar-high/lang/svelte'
+import * as vue from 'sugar-high/lang/vue'
 import type { ComponentProps } from 'react'
 import { Code, Editor, type Theme } from '@sugar-high/react'
 import { Code as CoreCode } from '@sugar-high/react/core'
@@ -86,12 +87,8 @@ highlight('const ready = true', options)
 render(parse('value'))
 parse('const x = 1', javascript)
 parse('<p>Hello</p>', html)
-parse('# Title', {
-  ...markdown,
-  annotateLine(line, state) {
-    markdown.annotateLine(line, state)
-  },
-})
+parse('<script>let count = 0</script>', svelte)
+parse('<template>{{ count }}</template>', vue)
 generate(parse('value'))[0].children[0].tokenType
 tokenize('value')
 SugarHigh.TokenMap.size
@@ -114,7 +111,7 @@ remarkHighlight
   runPnpm(['install', '--prefer-offline', '--ignore-scripts'], temporary)
   run('node', ['check.mjs'], temporary)
   runPnpm([
-    '--filter', 'sugar-high', 'exec', 'tsc', '--noEmit', '--strict', '--skipLibCheck',
+    '--filter', 'sugar-high', 'exec', 'tsc', '--noEmit', '--strict',
     '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--target', 'ES2022',
     join(temporary, 'check.ts'),
   ])
