@@ -1,6 +1,4 @@
-import { deflateRawSync, inflateRawSync } from 'node:zlib'
-
-// Array positions are part of image URLs in existing pull requests. Only append.
+// Palette colors below follow this order.
 export const TOKEN_TYPES = [
   'identifier', 'keyword', 'string', 'class', 'property', 'entity',
   'jsxliterals', 'sign', 'comment', 'break', 'space',
@@ -11,37 +9,6 @@ export type Run = [type: number, text: string, changed: 0 | 1]
 /** `null` marks omitted lines. */
 export type Line = Run[] | null
 export type VisualDiff = { lang: string, before: Line[], after: Line[] }
-
-/** Longest accepted `d` parameter. Keeps the URL within the limits of GitHub's image proxy. */
-export const MAX_DATA_LENGTH = 3000
-const MAX_JSON_LENGTH = 64 * 1024
-
-export function encodeDiff({ lang, before, after }: VisualDiff): string {
-  return deflateRawSync(JSON.stringify([lang, before, after]), { level: 9 }).toString('base64url')
-}
-
-function isLine(line: unknown): line is Line {
-  return line === null || (Array.isArray(line) && line.every(run =>
-    Array.isArray(run) && run.length === 3 && Object.hasOwn(TOKEN_TYPES, run[0]) &&
-    typeof run[1] === 'string' && (run[2] === 0 || run[2] === 1)))
-}
-
-/** Decode untrusted URL data. Returns `undefined` for anything `encodeDiff` would not produce. */
-export function decodeDiff(data: string): VisualDiff | undefined {
-  if (!data || data.length > MAX_DATA_LENGTH) return undefined
-  try {
-    const json = inflateRawSync(Buffer.from(data, 'base64url'), { maxOutputLength: MAX_JSON_LENGTH })
-    const value: unknown = JSON.parse(json.toString())
-    if (!Array.isArray(value) || value.length !== 3) return undefined
-    const [lang, before, after] = value
-    if (typeof lang !== 'string' || ![before, after].every(side => Array.isArray(side) && side.every(isLine))) {
-      return undefined
-    }
-    return { lang, before, after }
-  } catch {
-    return undefined
-  }
-}
 
 const FONT_SIZE = 13
 const CHAR = 7.8

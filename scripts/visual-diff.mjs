@@ -1,13 +1,13 @@
 // Compare highlighting between a base ref and the working tree, and print Markdown for a
 // pull request description. See AGENTS.md for when to use it.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { LANGUAGE_EXAMPLES } from '../apps/site/app/language-examples.ts'
-import { encodeDiff, MAX_DATA_LENGTH, TOKEN_TYPES } from '../apps/site/app/lib/visual-diff.ts'
+import { renderDiff, TOKEN_TYPES } from './visual-diff-svg.ts'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const CONTEXT = 2
@@ -19,7 +19,9 @@ Compares highlighting of the snippets and of every website language example.
 
   --lang <name>   Language of the snippets; defaults to the file extension
   --base <ref>    Base ref; defaults to the merge base with upstream/main or origin/main
-  --origin <url>  Site that draws the images; defaults to https://sugar-high.vercel.app`
+  --push          Push the images to your GitHub remote and print Markdown that shows them.
+                  Without it, images are only written to a temporary directory.
+  --remote <name> Remote for --push; defaults to origin`
 
 function readOptions() {
   const args = process.argv.slice(2).filter((arg, index) => index || arg !== '--')
@@ -29,7 +31,8 @@ function readOptions() {
     options: {
       lang: { type: 'string' },
       base: { type: 'string' },
-      origin: { type: 'string', default: 'https://sugar-high.vercel.app' },
+      push: { type: 'boolean' },
+      remote: { type: 'string', default: 'origin' },
       help: { type: 'boolean', short: 'h' },
     },
   })
@@ -37,6 +40,23 @@ function readOptions() {
 }
 
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
+
+/**
+ * Push images as a commit of their own, without touching the index, working tree, or any branch.
+ * A ref outside refs/heads keeps the commit alive without starting deployments or CI.
+ * @returns the URL prefix for the images, pinned to the commit
+ */
+function pushImages(files, remote) {
+  const url = git('remote', 'get-url', '--push', remote)
+  const repository = url.match(/github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?\/?$/)?.[1]
+  if (!repository) throw new Error(`Remote "${remote}" is not a GitHub repository.`)
+  const entries = files.map(({ file, path }) => `100644 blob ${git('hash-object', '-w', path)}\t${file}`)
+  const tree = execFileSync('git', ['mktree'], { cwd: root, encoding: 'utf8', input: entries.join('\n') + '\n' }).trim()
+  const commit = git('commit-tree', tree, '-m', 'visual diff images')
+  // One ref per commit, so rerunning never removes images that a description still shows.
+  execFileSync('git', ['push', '--quiet', remote, `${commit}:refs/visual-diffs/${commit}`], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] })
+  return `https://raw.githubusercontent.com/${repository}/${commit}`
+}
 
 /** Forks usually track this repository as `upstream`, and their own `origin/main` may be behind. */
 function defaultBase() {
@@ -154,14 +174,10 @@ function compare({ name, lang, code }, base, current) {
   }
 }
 
-function toMarkdown(diff, origin) {
-  const data = encodeDiff(diff)
+function toMarkdown(diff, image) {
   const list = diff.changes.slice(0, 20).map(change => `- ${change}`)
   if (diff.changes.length > 20) list.push(`- …and ${diff.changes.length - 20} more`)
-  const image = data.length <= MAX_DATA_LENGTH
-    ? `![Highlighting before and after: ${diff.name.replace(/[[\]\\\n]/g, ' ')}](${new URL(`/visual-diff?d=${data}`, origin)})`
-    : '_Too large to draw. Pass a shorter snippet._'
-  return `${image}\n\n<details>\n<summary>Token changes</summary>\n\n${list.join('\n')}\n\n</details>`
+  return `![Highlighting before and after: ${diff.name}](${image})\n\n<details>\n<summary>Token changes</summary>\n\n${list.join('\n')}\n\n</details>`
 }
 
 async function main() {
@@ -190,14 +206,26 @@ async function main() {
     const diffs = snippets.map(snippet => compare(snippet, base, current))
     const regressions = examples.map(example => compare(example, base, current)).filter(Boolean)
 
+    const shown = [...diffs.filter(Boolean), ...regressions.slice(0, MAX_EXAMPLES)]
+    const output = mkdtempSync(join(tmpdir(), 'sugar-high-visual-diff-images-'))
+    const files = shown.map((diff, index) => {
+      const file = `${index + 1}-${diff.lang}.svg`
+      const path = join(output, file)
+      writeFileSync(path, renderDiff(diff))
+      return { file, path }
+    })
+    const prefix = options.push && files.length ? pushImages(files, options.remote) : output
+    const section = diff => toMarkdown(diff, `${prefix}/${files[shown.indexOf(diff)].file}`)
+
     const sections = ['### Visual diff']
     diffs.forEach((diff, i) => sections.push(diff
-      ? toMarkdown(diff, options.origin)
+      ? section(diff)
       : `The ${snippets[i].name} looks the same before and after.`))
     sections.push(regressions.length
       ? `${regressions.length} of ${examples.length} website examples changed: ${regressions.map(diff => diff.lang).join(', ')}.`
       : `None of the ${examples.length} website examples changed.`)
-    for (const diff of regressions.slice(0, MAX_EXAMPLES)) sections.push(toMarkdown(diff, options.origin))
+    for (const diff of regressions.slice(0, MAX_EXAMPLES)) sections.push(section(diff))
+    if (!options.push && files.length) console.error('Images are local. Rerun with --push for Markdown that works on GitHub.')
     console.log(sections.join('\n\n'))
   } finally {
     rmSync(temporary, { recursive: true, force: true })
