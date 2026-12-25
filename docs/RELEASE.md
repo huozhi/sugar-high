@@ -25,7 +25,8 @@ All packages publish publicly to npm. npm authentication uses trusted publishing
    - package versions are the intended versions;
    - internal `workspace:^` dependencies resolve to the new compatible ranges;
    - generated changelogs accurately describe each package;
-   - the Changeset files are consumed.
+   - the Changeset files are consumed;
+   - `docs/package-sizes.json`, shown on the homepage, is refreshed if bundle sizes changed.
 6. Merge the version PR and wait for the `Test` workflow on `main` to pass.
 
 For a major release, also run the local benchmark and packed-package checks before publishing:
