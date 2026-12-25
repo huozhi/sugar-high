@@ -76,11 +76,13 @@
 
 # Releases
 
-- Pushes to `main` may create/update the Changesets version PR but must never publish packages.
+- Pushes to `main` run the `Release PR` workflow, which may create/update the Changesets version PR
+  but must never publish packages.
 - Merge the version PR to apply versions and changelogs.
-- The version job comments bundle size and performance against the latest npm release on the
+- That workflow also comments bundle size and performance against the latest npm release on the
   version PR, so the release's combined effect is visible before merging.
-- Publishing is manual: Actions → Publish → Run workflow on `main`.
+- Publishing is manual: Actions → Publish → Run workflow on `main`. Keep the `publish.yml` file name;
+  npm trusted publishing is tied to it.
 - npm publishing uses trusted publishing through OIDC. Do not add npm tokens or publish directly
   from CI.
 - The manual publish job uses Changesets to create package tags and GitHub Releases from the
