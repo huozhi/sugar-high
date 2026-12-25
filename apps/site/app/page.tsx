@@ -3,6 +3,7 @@ import LiveEditor from './live-editor'
 import InstallBanner from './components/install-banner'
 import HeroAnimation from './components/code-animation'
 import Benchmarks from './components/benchmarks'
+import StreamingDemo from './components/streaming-demo'
 import SizeLabel from './components/size-label'
 import { SyntaxThemeProvider } from './syntax-theme-context'
 
@@ -22,6 +23,7 @@ export default function Page() {
         <LiveEditor languageSwitcher className="live-editor-section--home" />
         <InstallBanner />
       </SyntaxThemeProvider>
+      <StreamingDemo />
       <Benchmarks />
     </>
   )

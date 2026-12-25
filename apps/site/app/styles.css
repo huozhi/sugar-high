@@ -3,7 +3,7 @@
   --docs-ink: #354150;
   --docs-muted: #627181;
   --docs-line: #dfe5e9;
-  --docs-surface: #f6f6f6;
+  --docs-surface: #fafafa;
   --docs-radius: 6px;
   --docs-section-gap: clamp(44px, 6vw, 56px);
   --sh-caret-color: #333;
@@ -178,37 +178,25 @@ input[type='checkbox']:checked {
   color: #354150;
   background: radial-gradient(#e1e7ed 0.6px, transparent 0.85px) center / 6px 6px;
   /* Inline the mask: the wall stays invisible until it loads. */
-  --band-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 600' preserveAspectRatio='none'%3E%3Cfilter id='soft' x='-20%25' y='-30%25' width='140%25' height='160%25'%3E%3CfeGaussianBlur stdDeviation='30'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23soft)' d='M-20 394 C205 265 355 57 607 47 S983 184 1220 206 C995 335 845 543 593 553 S217 416 -20 394Z'/%3E%3C/svg%3E");
+  --band-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 600' preserveAspectRatio='none'%3E%3Cfilter id='soft' x='-20%25' y='-30%25' width='140%25' height='160%25'%3E%3CfeGaussianBlur stdDeviation='30'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23soft)' d='M-20 290 C205 180 355 10 607 5 S983 50 1220 80 L1220 340 C995 450 845 600 593 597 S217 550 -20 530Z'/%3E%3C/svg%3E");
   mask-image: var(--band-mask);
   mask-size: var(--band-size, 100% 100%);
   mask-position: center;
   mask-repeat: no-repeat;
 }
 
-/* Invert the band under the pointer. The introduction has its own softer reveal. */
-.code-wall:hover,
-.home-banner[data-touching] .code-wall {
-  mask-image: radial-gradient(circle 105px at var(--reveal-x, -200px) var(--reveal-y, -200px),
-    black 12%, rgb(0 0 0 / 80%) 32%, transparent), var(--band-mask);
-  mask-size: 100% 100%, var(--band-size, 100% 100%);
-  mask-composite: exclude;
-}
-
-/* Keep the reveal fixed to the pointer while the veil moves underneath. */
 .code-wall__veil {
   position: absolute;
   inset: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  mask-image: radial-gradient(circle 155px at var(--reveal-x, -200px) var(--reveal-y, -200px),
-    rgb(0 0 0 / var(--veil-opacity, 67%)), black);
 }
 
 .code-wall__veil::before {
   content: '';
-  width: 660px;
-  height: 410px;
+  width: 610px;
+  height: 378px;
   background: var(--intro-surface);
   border-radius: 36% 64% 42% 58% / 55% 36% 64% 45%;
   box-shadow: 0 0 32px 18px var(--intro-surface);
@@ -234,7 +222,6 @@ input[type='checkbox']:checked {
 }
 
 .home-intro[data-dark='true'] .code-wall {
-  --veil-opacity: 83%;
   background-image: radial-gradient(#ffffff18 0.7px, transparent 0.9px);
   color: var(--sh-identifier);
 }
@@ -259,6 +246,8 @@ input[type='checkbox']:checked {
   margin-inline: -2ch;
   font: max(12px, 1vw) / 1.4 var(--docs-code-font-family);
   word-break: break-all;
+  /* Allow a break between any two characters, so scrambled text wraps like the original. */
+  line-break: anywhere;
   opacity: 0.7;
   user-select: none;
 }
@@ -309,7 +298,7 @@ input[type='checkbox']:checked {
   to { mask-size: 210% 210%; }
 }
 
-@media (min-width: 681px) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .code-wall [data-sh-code] {
     mask-image: linear-gradient(to right, black 50%, rgb(0 0 0 / 23%) 50%);
     mask-size: 200% 100%;
@@ -1345,6 +1334,14 @@ code {
   overflow: auto;
 }
 
+/* A fixed height keeps the page still when the language changes. Exports use the full height. */
+.live-editor-section--home .live-editor__capture-area:not([data-capturing])
+  .live-editor__window:not([data-resized-height]) > .codice.editor {
+  flex: none;
+  height: calc(14 * 1.5 * var(--docs-code-font-size, 15px) + 24px);
+  overflow: hidden auto;
+}
+
 .live-editor__window-header {
   flex-shrink: 0;
 }
@@ -1683,6 +1680,31 @@ code {
 
   .header .code-line {
     font-size: min(3.75vw, 14px);
+  }
+}
+
+/* Tighter spacing on phones needs a slightly smaller veil, which leaves more code visible. */
+@media (max-width: 680px) {
+  .home-banner {
+    min-height: 500px;
+    padding-block: 0;
+  }
+
+  .code-wall {
+    --band-size: 190% 108%;
+  }
+
+  .code-wall__veil::before {
+    width: calc(min(650px, 126vw) * 0.92);
+    height: calc(clamp(280px, 55vw, 340px) * 0.92);
+  }
+
+  .header h1 {
+    margin-bottom: 14px;
+  }
+
+  .header .size-label {
+    margin-top: 12px;
   }
 }
 

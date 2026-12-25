@@ -34,8 +34,9 @@
   flex-direction: row;
   height: 100%;
   padding: 0 calc((100% - var(--scroll-selector-item-width, 84px)) / 2);
-  overflow: auto;
-  overscroll-behavior: contain;
+  overflow: auto hidden;
+  /* Contain only sideways scrolling, so the page still scrolls over the list. */
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
   scroll-snap-type: x mandatory;
 }

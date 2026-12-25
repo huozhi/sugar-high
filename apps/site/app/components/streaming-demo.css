@@ -1,0 +1,76 @@
+.streaming {
+  position: relative;
+  max-width: calc(var(--docs-width) + 48px);
+  margin: 56px auto;
+  padding: 0 24px;
+  color: #354150;
+}
+.streaming h2 {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.2;
+  letter-spacing: -.045em;
+}
+.streaming__window {
+  --sh-class: #2d5e9d;
+  --sh-identifier: #354150;
+  --sh-sign: #8996a3;
+  --sh-property: #0550ae;
+  --sh-entity: #249a97;
+  --sh-jsxliterals: #6266d1;
+  --sh-string: #00a99a;
+  --sh-keyword: #f47067;
+  --sh-comment: #a19595;
+  --line-height: 1.7em;
+  /* One sample, plus the blank line above it where older code fades out. */
+  height: calc(9 * var(--line-height));
+  overflow: hidden;
+  font: 14px / var(--line-height) var(--docs-code-font-family);
+  white-space: pre;
+  mask-image: linear-gradient(transparent, black calc(1.5 * var(--line-height)));
+}
+/* The newest line rests at the bottom and older lines rise. */
+.streaming__track {
+  position: relative;
+  height: 100%;
+  transform: translateY(calc((9 - var(--line)) * var(--line-height)));
+  transition: transform 500ms cubic-bezier(.3, .7, .3, 1);
+}
+.streaming__block { position: absolute; top: calc(var(--line) * var(--line-height)); left: 0; }
+.streaming__block div { height: var(--line-height); }
+.streaming__block span { transition: color 200ms ease; }
+@media (prefers-reduced-motion: no-preference) {
+  .streaming__block span { animation: streaming-word 500ms ease-out; }
+}
+@keyframes streaming-word {
+  from { opacity: 0; }
+}
+.streaming__toggle {
+  position: absolute;
+  right: 24px;
+  bottom: 0;
+  padding: 4px 0 4px 10px;
+  border: 0;
+  background: none;
+  color: #788592;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .streaming__toggle { opacity: 0; transition: opacity 200ms ease; }
+  .streaming:hover .streaming__toggle, .streaming__toggle:focus-visible { opacity: 1; }
+}
+.streaming__toggle:focus-visible { outline: 2px solid #82b8aa; outline-offset: 2px; }
+@media (max-width: 680px) {
+  .streaming { margin: 48px auto; padding: 0 20px 24px; }
+  .streaming__window {
+    font-size: 12px;
+    /* Long lines fade at the edge instead of being cut. */
+    mask-image: linear-gradient(transparent, black calc(1.5 * var(--line-height))),
+      linear-gradient(to left, transparent, black 32px);
+    mask-composite: intersect;
+  }
+  .streaming__toggle { right: 20px; }
+}

@@ -23,7 +23,7 @@
   background-color: #383838;
   font-size: var(--docs-code-font-size, 15px);
   line-height: 1.5;
-  padding: 24px 0 0;
+  padding: 2px 0 0;
   width: 100%;
   max-width: var(--docs-width);
   margin-inline: auto;
@@ -63,18 +63,16 @@
 }
 
 .install-banner[data-install-theme='light'] .install-banner__code {
-  background-color: #f6f6f6;
+  background-color: var(--docs-surface);
   --sh-title-color: #707070;
   --sh-caret-color: #333;
 }
 
 .install-banner[data-install-theme='light'] .install-banner__code button {
-  background-color: transparent;
   color: #707070;
 }
 
 .install-banner[data-install-theme='light'] .install-banner__code button:hover {
-  background-color: transparent;
   color: #333;
 }
 
@@ -148,8 +146,17 @@
 }
 
 .install-banner__code button:hover {
-  background-color: transparent;
   color: #fff;
+}
+
+/* The copy button shares the first line, so wrap that line before it. */
+.install-banner__code .sh__line:first-child {
+  padding-right: 40px;
+}
+
+/* These examples scroll sideways instead: hide the code passing under the button. */
+.theme-guide .install-banner__code button {
+  background-color: inherit;
 }
 
 @media screen and (max-width: 640px) {

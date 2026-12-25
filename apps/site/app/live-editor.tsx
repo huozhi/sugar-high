@@ -98,6 +98,21 @@ function useDefaultLiveCode(defaultCodeText, restoreFromStorage = true) {
   }
 }
 
+/** Copy the preview off screen at full height, so code scrolled out of the editor is still exported. */
+function mountFullPreview(node: HTMLElement) {
+  const copy = node.cloneNode(true) as HTMLElement
+  copy.dataset.capturing = ''
+  // Cloning keeps the initial text of a field, not what was typed.
+  const fields = copy.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')
+  node.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')
+    .forEach((field, index) => { fields[index].value = field.value })
+  const holder = document.createElement('div')
+  holder.style.cssText = `position:fixed;top:0;left:-10000px;width:${node.offsetWidth}px`
+  holder.append(copy)
+  node.parentElement!.append(holder)
+  return { copy, unmount: () => holder.remove() }
+}
+
 export type LiveEditorProps = {
   enableTypingAnimation?: boolean
   defaultCode?: string
@@ -171,11 +186,13 @@ export default function LiveEditor({
     if (!captureRef.current || isCapturing) return
 
     setIsCapturing(true)
+    let preview: ReturnType<typeof mountFullPreview> | undefined
     try {
       const { default: domToImage } = await import('dom-to-image')
       await document.fonts.ready
-      const node = captureRef.current
-      const rect = node.getBoundingClientRect()
+      const rect = captureRef.current.getBoundingClientRect()
+      preview = mountFullPreview(captureRef.current)
+      const node = preview.copy
       const width = node.scrollWidth
       const height = node.scrollHeight
       const scale = 3
@@ -191,20 +208,21 @@ export default function LiveEditor({
         bgcolor: isDarkTheme ? '#3a3d42' : '#eef1f3',
       })
 
-      const preview = document.createElement('img')
-      preview.src = dataUrl
-      preview.alt = ''
-      preview.className = 'live-editor__screenshot-preview'
-      preview.style.left = `${rect.left}px`
-      preview.style.top = `${rect.top}px`
-      preview.style.width = `${rect.width}px`
-      preview.style.height = `${rect.height}px`
-      document.body.appendChild(preview)
-      requestAnimationFrame(() => preview.classList.add('live-editor__screenshot-preview--minimized'))
-      preview.addEventListener('animationend', () => preview.remove(), { once: true })
+      const image = document.createElement('img')
+      image.src = dataUrl
+      image.alt = ''
+      image.className = 'live-editor__screenshot-preview'
+      image.style.left = `${rect.left}px`
+      image.style.top = `${rect.top}px`
+      image.style.width = `${rect.width}px`
+      image.style.height = `${rect.width * height / width}px`
+      document.body.appendChild(image)
+      requestAnimationFrame(() => image.classList.add('live-editor__screenshot-preview--minimized'))
+      image.addEventListener('animationend', () => image.remove(), { once: true })
 
       await copyImageDataUrl(dataUrl)
     } finally {
+      preview?.unmount()
       setIsCapturing(false)
     }
   }, [isCapturing, isDarkTheme])
@@ -406,6 +424,7 @@ export default function LiveEditor({
                     setLocalFileExtension(fileExtensionFromSyntaxSelect(extension))
                     const example = exampleFromSyntaxSelect(extension)
                     if (example) {
+                      captureRef.current?.querySelector('.codice.editor')?.scrollTo({ top: 0, behavior: 'instant' })
                       handleEditorChange(example.code)
                       setCaptureFilename(example.filename)
                     }

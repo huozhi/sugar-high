@@ -6,6 +6,7 @@ import {
   LIVE_EDITOR_THEME_PRESETS,
   plateToShVarMap,
 } from './live-editor-presets'
+import { RANDOM_CHARS } from './components/code-animation'
 import { ProductNav } from './product-nav'
 import { SyntaxThemeContext } from './syntax-theme-context'
 
@@ -139,24 +140,42 @@ function Example({ index }: { index: number }) {
   )
 }
 
-function reveal(banner: HTMLElement, point: { clientX: number; clientY: number }) {
-  const rect = banner.getBoundingClientRect()
-  banner.style.setProperty('--reveal-x', `${point.clientX - rect.left}px`)
-  banner.style.setProperty('--reveal-y', `${point.clientY - rect.top}px`)
-}
+const SCRAMBLE_MS = 700
+const scrambling = new WeakSet<Element>()
 
-function clearReveal(banner: HTMLElement) {
-  banner.style.removeProperty('--reveal-x')
-  banner.style.removeProperty('--reveal-y')
-  delete banner.dataset.touching
+/** Scramble the line under the pointer, then restore it from left to right in its own colors. */
+function scrambleAt({ clientX, clientY }: { clientX: number; clientY: number }) {
+  const line = document.elementsFromPoint(clientX, clientY)
+    .map(element => element.closest('.code-wall .sh__line'))
+    .find(Boolean)
+  if (!line || scrambling.has(line) || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  scrambling.add(line)
+
+  const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT)
+  const nodes: Array<{ node: Text; text: string; start: number }> = []
+  let length = 0
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text
+    nodes.push({ node, text: node.data, start: length })
+    length += node.length
+  }
+  const began = performance.now()
+  const step = (now: number) => {
+    const progress = Math.min(1, Math.max(0, (now - began) / SCRAMBLE_MS))
+    const restored = length * progress
+    for (const { node, text, start } of nodes) {
+      node.data = text.replace(/\S/g, (character, index) =>
+        start + index < restored ? character : RANDOM_CHARS[Math.floor(Math.random() * RANDOM_CHARS.length)])
+    }
+    if (progress < 1) requestAnimationFrame(step)
+    else scrambling.delete(line)
+  }
+  requestAnimationFrame(step)
 }
 
 // Touch events keep tracking the finger after native scrolling cancels the pointer.
-function trackTouch(event: TouchEvent<HTMLDivElement>) {
-  const banner = event.currentTarget
-  if (event.touches.length !== 1) return clearReveal(banner)
-  banner.dataset.touching = ''
-  reveal(banner, event.touches[0])
+const scrambleTouch = (event: TouchEvent<HTMLDivElement>) => {
+  if (event.touches.length === 1) scrambleAt(event.touches[0])
 }
 
 export default function CodeWall({ children }: { children: ReactNode }) {
@@ -178,15 +197,10 @@ export default function CodeWall({ children }: { children: ReactNode }) {
       <div
         className="home-banner"
         onPointerMove={event => {
-          if (event.pointerType !== 'touch') reveal(event.currentTarget, event)
+          if (event.pointerType !== 'touch') scrambleAt(event)
         }}
-        onPointerLeave={event => {
-          if (event.pointerType !== 'touch') clearReveal(event.currentTarget)
-        }}
-        onTouchStart={trackTouch}
-        onTouchMove={trackTouch}
-        onTouchEnd={event => clearReveal(event.currentTarget)}
-        onTouchCancel={event => clearReveal(event.currentTarget)}
+        onTouchStart={scrambleTouch}
+        onTouchMove={scrambleTouch}
       >
         <div className="code-wall">
           <div className="code-wall__examples" aria-hidden="true">

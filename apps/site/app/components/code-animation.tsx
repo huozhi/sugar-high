@@ -12,7 +12,7 @@ interface CodeAnimationProps {
   onReady?: () => void
 }
 
-const RANDOM_CHARS =
+export const RANDOM_CHARS =
   'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789{}[]()<>+-=*/&%$#@!~?'
 
 function encodeLine(line: string): string {
