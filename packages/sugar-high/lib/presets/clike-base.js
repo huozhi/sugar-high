@@ -1,12 +1,15 @@
 // @ts-check
-export const onCommentStart = (currentChar, nextChar) => {
-  const pair = currentChar + nextChar
-  if (pair === '//') return 1
-  if (pair === '/*') return 2
-  return 0
-}
 
-export const onCommentEnd = (prevChar, currChar) => {
-  if (currChar === '\n') return 1
-  return prevChar + currChar === '*/' ? 2 : 0
-}
+/** @param {string | undefined} next */
+const slashComment = (next) => next === '/' ? 1 : next === '*' ? 2 : 0
+
+/** @param {string} curr @param {string | undefined} next */
+export const onCommentStart = (curr, next) => curr === '/' ? slashComment(next) : 0
+
+/** @param {string} curr @param {string | undefined} next */
+export const onCommentStartWithHash = (curr, next) =>
+  curr === '/' ? slashComment(next) : curr === '#' ? 1 : 0
+
+/** @param {string} prev @param {string} curr */
+export const onCommentEnd = (prev, curr) =>
+  curr === '\n' ? 1 : prev === '*' && curr === '/' ? 2 : 0

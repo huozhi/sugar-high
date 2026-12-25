@@ -1,5 +1,5 @@
 // Measure the core and full entry points shown on the website.
-// `--check` fails when the committed sizes no longer match at the precision the site displays.
+// The root `version` script runs this so the sizes update once per release.
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -32,18 +32,5 @@ try {
   rmSync(directory, { recursive: true, force: true })
 }
 
-if (process.argv.includes('--check')) {
-  const committed = JSON.parse(readFileSync(output, 'utf8'))
-  const stale = Object.keys(entries).filter(entry => kib(committed[entry]?.gzip ?? 0) !== kib(sizes[entry].gzip))
-  if (stale.length) {
-    for (const entry of stale) {
-      console.error(`${entry}: site shows ${kib(committed[entry]?.gzip ?? 0)} KiB gzip, build is ${kib(sizes[entry].gzip)} KiB`)
-    }
-    console.error('Run `pnpm --filter sugar-high sizes` and commit docs/package-sizes.json.')
-    process.exit(1)
-  }
-  console.log('Website sizes are current.')
-} else {
-  writeFileSync(output, JSON.stringify(sizes, null, 2) + '\n')
-  console.log(Object.entries(sizes).map(([entry, size]) => `${entry}: ${kib(size.gzip)} KiB gzip`).join('\n'))
-}
+writeFileSync(output, JSON.stringify(sizes, null, 2) + '\n')
+console.log(Object.entries(sizes).map(([entry, size]) => `${entry}: ${kib(size.gzip)} KiB gzip`).join('\n'))

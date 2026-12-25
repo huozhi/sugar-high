@@ -17,7 +17,7 @@ const cases: Array<[LanguageName, string, string, string]> = [
   ['graphql', 'type User { id: ID! }', 'type => keyword', 'ID => class'],
   ['hcl', 'enabled = true # rollout', 'true => keyword', '# rollout => comment'],
   ['zig', 'const answer: u32 = 42; // result', 'const => keyword', 'u32 => class'],
-  ['lua', 'local ready = true -- status', 'local => keyword', '-- status => comment'],
+  ['lua', 'local left = total - used -- status', 'local => keyword', '-- status => comment'],
   ['elixir', 'defmodule App do # main', 'defmodule => keyword', '# main => comment'],
 ]
 
@@ -26,6 +26,14 @@ describe('second-wave language presets', () => {
     const actual = getTokensAsString(tokenize(source, { lang }))
     expect(actual).toContain(first)
     expect(actual).toContain(second)
+  })
+
+  it.each(['php', 'hcl'] as const)('distinguishes division and all three comment forms in %s', (lang) => {
+    const source = 'a/b # hash\n// line\n/* block\ncomment */ x'
+    const actual = getTokensAsString(tokenize(source, { lang }))
+    expect(actual.filter(token => token.endsWith('=> comment'))).toEqual([
+      '# hash => comment', '// line => comment', '/* block\ncomment */ => comment',
+    ])
   })
 
   it('highlights TOML bare and quoted keys', () => {
@@ -59,11 +67,11 @@ describe('second-wave language presets', () => {
     expect(actual).not.toContain('v => property')
   })
 
-  it('supports PowerShell block comments', () => {
-    const actual = getTokensAsString(tokenize('<# note #>\nfunction Test {}', {
+  it('keeps PowerShell block comments open across lines until #>', () => {
+    const actual = getTokensAsString(tokenize('<# a > b\n# note #>\nfunction Test {}', {
       lang: 'powershell',
     }))
-    expect(actual).toContain('<# note #> => comment')
+    expect(actual).toContain('<# a > b\n# note #> => comment')
   })
 
   it('supports Lua long comments and strings', () => {
@@ -80,6 +88,11 @@ describe('second-wave language presets', () => {
     )
     expect(actual).toContain('name => identifier')
     expect(actual).toContain('name => property')
+  })
+
+  it('distinguishes Zig division from line comments', () => {
+    const actual = getTokensAsString(tokenize('a / b // ratio\nnext', { lang: 'zig' }))
+    expect(actual).toContain('// ratio => comment')
   })
 
   it('supports Zig multiline string lines', () => {

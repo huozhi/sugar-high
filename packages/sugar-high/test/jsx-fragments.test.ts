@@ -39,6 +39,22 @@ describe('JSX fragment recovery', () => {
   })
 })
 
+describe('JSX open tags without `>`', () => {
+  it.each([
+    ['<input value={x}</div>', ['input => entity', '</ => sign', 'div => entity']],
+    ['x = <a href="/"</a>', ['href => property', '</ => sign', 'a => entity']],
+  ])('keeps the text of %s and restores JavaScript after it', (snippet, expected) => {
+    const input = snippet + '\nconst after = 1;'
+    const tokens = tokenize(input, javascript)
+    const actual = getTokensAsString(tokens)
+    expect(tokens.map(([, value]) => value).join('')).toBe(input)
+    for (const token of expected) expect(actual).toContain(token)
+    expect(actual.slice(-5)).toEqual([
+      'const => keyword', 'after => identifier', '= => sign', '1 => class', '; => sign',
+    ])
+  })
+})
+
 describe('comments in JSX text', () => {
   it('keeps URLs in TSX text', () => {
     const opening = 'const link = <p>https://example.org'
