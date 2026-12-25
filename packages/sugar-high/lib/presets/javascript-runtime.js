@@ -532,6 +532,13 @@ function tokenize(code, options) {
           // `prop=<Element />` opens a nested element as an unbraced attribute value.
           const nested = isIdentifierChar(next) && (current.trim() || last[1]) === '='
           append()
+          // `</` before the tag's `>` starts a closing tag, whose `>` then ends the element.
+          if (next === '/') {
+            __jsxTag = 2
+            append(T_SIGN, '</')
+            i++
+            continue
+          }
           if (nested) openJsx(1)
           append(T_SIGN, curr)
           continue
