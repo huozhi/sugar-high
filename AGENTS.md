@@ -37,6 +37,12 @@
 - Write pull request descriptions for a reviewer who has not seen the issue. Lead with the
   user-visible problem and resulting behavior, use a concrete before/after example when helpful,
   and keep implementation details brief. Omit validation sections; CI already reports checks.
+- When a change affects highlighting output, include the visual diff in the description when you
+  open the pull request. Write a minimal snippet that shows the change, run
+  `pnpm visual-diff <snippet file>` (or pipe it: `pnpm --silent visual-diff - --lang css`), and paste
+  the Markdown it prints directly into the description. Do not ask the reviewer to run it, and do
+  not point to another pull request or issue instead. The base is detected automatically. Snippets
+  become part of a public image URL, so never use private code.
 - Include benchmark results when required, but keep setup details and internal workflow notes out
   of the main narrative unless they affect how a reviewer should assess the change.
 
