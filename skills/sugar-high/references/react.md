@@ -7,11 +7,11 @@ npm install @sugar-high/react react
 ```
 
 The default entry point is client-oriented and includes Sugar High's complete language registry.
-It exports `Code`, `Editor`, `FileTree`, and the `Theme`, `ThemePalette`, and `FileTreeProps`
-types.
+It exports `Code`, `Diff`, `Editor`, `FileTree`, their props types, and the `Theme` and
+`ThemePalette` types.
 
 ```tsx
-import { Code, Editor, FileTree } from '@sugar-high/react'
+import { Code, Diff, Editor, FileTree } from '@sugar-high/react'
 ```
 
 ## `Code`
@@ -41,13 +41,29 @@ Its props are:
 - `lang?: LanguageName`, `extension?: string`, `title?: string`, and `controls?: boolean`.
 - `lineNumbers?: boolean` (default `false`), `startingLineNumber?: number` (default `1`), and
   `lineNumbersWidth?: string`. `highlightLines?: Array<number | [number, number]>` uses one-based
-  line numbers and inclusive ranges.
+  line numbers and inclusive ranges. `focusLines` takes the same format and dims every other line
+  until the block is hovered.
 - `wrapLongLines?: boolean` (default `true`), `padding?: string`, and `fontSize?: string | number`.
 - `preformatted?: boolean` (default `true`) to choose `<pre><code>` rather than a `<div>` content
   container; `asMarkup?: boolean` to render `children` as trusted HTML.
 - `cx`, `mark`, and `markLine`, with the same semantics as the root highlighter. `markLine` uses a
   zero-based line index.
 - Ordinary `div` attributes such as `className`, `style`, and an element `ref`.
+
+## `Diff`
+
+`Diff` shows added and removed lines and highlights both sides in the code's own language. Pass
+either `before` and `after`, or a unified `patch` such as the output of `git diff`:
+
+```tsx
+<Diff lang="typescript" title="cart.ts" before={oldSource} after={newSource} />
+<Diff lang="typescript" patch={patch} />
+```
+
+With `before` and `after`, all unchanged lines are shown. With `patch`, line numbers come from the
+patch and skipped lines show as `⋯`. `lineNumbers?: boolean` defaults to `true`. `Diff` also takes
+`title`, `controls`, `wrapLongLines`, `fontSize`, `padding`, `theme`, `cx`, and `mark`, with the same
+meaning as in `Code`. Use `<Code lang="diff">` to show patch text exactly as written.
 
 ## `Editor`
 
@@ -106,8 +122,8 @@ root with `data-sh-file-tree` and `--sh-*` variables.
 ## `@sugar-high/react/core`
 
 Use the core entry for server-compatible output or selective language imports. It has no client
-directive and no built-in language registry. It exports `Code`, `Highlight`, `CodeProps`,
-`HighlightProps`, `Theme`, and `ThemePalette`.
+directive and no built-in language registry. It exports `Code`, `Diff`, `Highlight`,
+their props types, `Theme`, and `ThemePalette`.
 
 ```tsx
 import { Code, Highlight } from '@sugar-high/react/core'
@@ -116,8 +132,8 @@ import * as typescript from 'sugar-high/lang/typescript'
 <Code lang={typescript}>{source}</Code>
 ```
 
-Core `Code` accepts every `Code` prop above except that `lang` is a language configuration imported
-from `sugar-high/lang/<language>`, rather than a string. It does not resolve `title` or `extension`
+Core `Code` and `Diff` accept the same props as above except that `lang` is a language configuration imported
+from `sugar-high/lang/<language>`, rather than a string. They do not resolve `title` or `extension`
 to a language.
 
 `Highlight` is headless and server-compatible. It takes `code: string`, optional configuration
@@ -136,7 +152,7 @@ the caller needs.
 
 ## Themes
 
-Pass `theme?: Theme` to `Code`, `Editor`, or `FileTree`. A `ThemePalette` requires `background`
+Pass `theme?: Theme` to `Code`, `Diff`, `Editor`, or `FileTree`. A `ThemePalette` requires `background`
 and `foreground`; it may also specify token colors and `caret`, `title`, `control`, `lineNumber`,
 and `lineHighlight`. Tokens not specified inherit `foreground`.
 

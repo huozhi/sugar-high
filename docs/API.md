@@ -123,6 +123,8 @@ input map to that canonical name. Canonical names themselves are always accepted
 | `zig` | `.zig` | — |
 | `lua` | `.lua` | — |
 | `elixir` | `.ex` | `exs` |
+| `vue` | `.vue` | — |
+| `svelte` | `.svelte` | — |
 
 Related dialects intentionally share one canonical language. JavaScript includes JSX, TypeScript
 includes TSX, JSON includes JSONC comments, Shell includes sh/Bash/Zsh, and HCL includes Terraform.
@@ -281,8 +283,9 @@ from the syntax-tree `type: 'element'` field.
 From `sugar-high/ansi`. Converts parsed code to text with ANSI colors. Every line resets its own
 color, so lines can be cut, padded, or redrawn separately.
 
-`colors` sets the foreground color of each token type, as a hex color or an SGR value. An empty string
-or any other CSS color leaves a type uncolored:
+`colors` sets the foreground color of each token type, as a hex color or a foreground SGR code: `30`–`37`,
+`39`, `90`–`97`, `38;5;n`, or `38;2;r;g;b`. Any other value, such as a bold or background code or a named
+CSS color, leaves a type uncolored:
 
 ```js
 ansi(parsed, { colors: { keyword: '#8fa8c9', comment: 32, sign: '' } })
