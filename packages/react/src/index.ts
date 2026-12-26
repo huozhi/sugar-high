@@ -2,4 +2,5 @@
 export { FileTree, type FileTreeProps } from './file-tree'
 export { Editor, type EditorProps } from './editor'
 export { Code, type CodeProps } from './code'
+export { Diff, type DiffProps } from './diff/default'
 export type { Theme, ThemePalette } from './theme'
