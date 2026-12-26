@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { parse, type DisplayOptions, type ParseOptions } from 'sugar-high/core'
+import { parse, type DisplayOptions } from 'sugar-high/core'
 import { CodeHeader, renderToken, type CodeProps } from '../code/code'
 import { css as codeCss } from '../code/css'
 import { mapLines } from '../lines'
@@ -70,12 +70,17 @@ export function Diff({
     String(start === undefined ? '' : start + index).padStart(digits) + ' '
 
   const rows = hunks.flatMap(({ path, changes, before, after, beforeStart, afterStart }, hunkIndex) => {
-    const removed = renderSide(before, { cx, mark })
+    // Context rows come from the new side. Only render deletions from the old side.
+    const oldRows = changes.filter(change => change !== '+')
+    const removed = renderSide({
+      ...before, lines: before.lines.filter((_, i) => oldRows[i] === '-'),
+    }, { cx, mark })
+    let deletion = 0
     const added = renderSide(after, { cx, mark })
     let a = 0
     let b = 0
     const lines = changes.map((change, index) => {
-      const line = change === '-' ? removed[a] : added[b]
+      const line = change === '-' ? removed[deletion++] : added[b]
       const gutter =
         (lineNumbers
           ? (change === '+' ? number(undefined, 0) : number(beforeStart, a)) +
