@@ -25,9 +25,22 @@ export function getLineNumbersWidth(code: string, width?: string, startingLineNu
   return digits > 3 ? `calc(${digits}ch + 14px)` : undefined
 }
 
+type LineRange = [number, number] | number
+
+/** Expand one-based lines and inclusive ranges, clamped to the lines that exist. */
+function lineSet(ranges: LineRange[] | undefined, lineCount: number) {
+  const lines = new Set<number>()
+  for (const range of ranges ?? []) {
+    const [start, end] = Array.isArray(range) ? range : [range, range]
+    for (let i = Math.max(1, start); i <= Math.min(lineCount, end); i++) lines.add(i)
+  }
+  return lines
+}
+
 function generateHighlightedLines(
   parsed: ReturnType<typeof parse>,
-  highlightLines: ([number, number] | number)[],
+  highlightLines: LineRange[] | undefined,
+  focusLines: LineRange[] | undefined,
   lineNumbers: boolean,
   cx: DisplayOptions['cx'],
   mark: DisplayOptions['mark'],
@@ -35,23 +48,9 @@ function generateHighlightedLines(
   startingLineNumber: number
 ) {
   // each line will contain class name 'sh__line',
-  // if it's highlighted, it will contain [data-highlight]
-  const highlightedLines = highlightLines?.length ? new Set<number>() : undefined
-  if (highlightLines) {
-    for (const line of highlightLines) {
-      if (Array.isArray(line)) {
-        // Add range of lines
-        const start = Math.max(1, line[0])
-        const end = Math.min(parsed.lines.length, line[1])
-        for (let i = start; i <= end; i++) {
-          highlightedLines?.add(i)
-        }
-      } else {
-        // Add single line
-        highlightedLines?.add(line)
-      }
-    }
-  }
+  // if it's highlighted or focused, it will contain [data-highlight] or [data-focus]
+  const highlighted = lineSet(highlightLines, parsed.lines.length)
+  const focused = lineSet(focusLines, parsed.lines.length)
 
   return mapLines(
     parsed,
@@ -62,12 +61,11 @@ function generateHighlightedLines(
       </span>
     ),
     (lineProperties, tokens, index) => {
-      const isHighlighted = highlightedLines?.has(index + 1)
       return (
         <span
           {...lineProperties}
-          // Add data-highlight attribute if line is highlighted
-          {...(isHighlighted ? {'data-highlight': true} : {})}
+          {...(highlighted.has(index + 1) ? { 'data-highlight': true } : {})}
+          {...(focused.has(index + 1) ? { 'data-focus': true } : {})}
           data-codice-code-line
           data-sh-code-line
           key={index}
@@ -162,7 +160,9 @@ export type CodeProps = {
   /** Whether to use a preformatted block <pre><code> */
   preformatted?: boolean
   fontSize?: string | number
-  highlightLines?: ([number, number] | number)[]
+  highlightLines?: LineRange[]
+  /** Dim every other line until the block is hovered. Uses the same lines and ranges as `highlightLines`. */
+  focusLines?: LineRange[]
   title?: string
   controls?: boolean
   lineNumbers?: boolean
@@ -188,6 +188,7 @@ export function CodeView({
   controls,
   fontSize,
   highlightLines,
+  focusLines,
   preformatted = true,
   lineNumbers = false,
   lineNumbersWidth,
@@ -212,6 +213,7 @@ export function CodeView({
     : generateHighlightedLines(
         parsed!,
         highlightLines,
+        focusLines,
         lineNumbers,
         cx,
         mark,
@@ -237,6 +239,7 @@ export function CodeView({
       data-codice-line-numbers={lineNumbers}
       data-sh-line-numbers={lineNumbers}
       data-sh-wrap-long-lines={wrapLongLines ? undefined : false}
+      data-sh-focus-lines={focusLines?.length ? true : undefined}
     >
       <ScopedStyle css={css} href="sugar-high-react-code" />
       <CodeHeader title={title} controls={controls} />

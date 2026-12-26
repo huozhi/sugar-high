@@ -276,6 +276,12 @@ describe('Code', () => {
       [data-sh-code] .sh__line[data-highlight] {
         background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
       }
+      [data-sh-code][data-sh-focus-lines] .sh__line {
+        transition: opacity 0.2s;
+      }
+      [data-sh-code][data-sh-focus-lines]:not(:hover) .sh__line:not([data-focus]) {
+        opacity: var(--sh-line-dim-opacity, 0.35);
+      }
 
       [data-sh-line-numbers="true"] code {
         counter-reset: codice-code-line-number;
@@ -463,6 +469,12 @@ describe('Code', () => {
       [data-sh-code] .sh__line[data-highlight] {
         background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
       }
+      [data-sh-code][data-sh-focus-lines] .sh__line {
+        transition: opacity 0.2s;
+      }
+      [data-sh-code][data-sh-focus-lines]:not(:hover) .sh__line:not([data-focus]) {
+        opacity: var(--sh-line-dim-opacity, 0.35);
+      }
 
       [data-sh-line-numbers="true"] code {
         counter-reset: codice-code-line-number;
@@ -609,6 +621,12 @@ describe('Code', () => {
       }
       [data-sh-code] .sh__line[data-highlight] {
         background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
+      }
+      [data-sh-code][data-sh-focus-lines] .sh__line {
+        transition: opacity 0.2s;
+      }
+      [data-sh-code][data-sh-focus-lines]:not(:hover) .sh__line:not([data-focus]) {
+        opacity: var(--sh-line-dim-opacity, 0.35);
       }
 
       [data-sh-line-numbers="true"] code {
