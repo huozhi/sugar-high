@@ -1,0 +1,17 @@
+diff --git a/src/cart.ts b/src/cart.ts
+--- a/src/cart.ts
++++ b/src/cart.ts
+@@ -3,4 +3,5 @@ type Item = { name: string; price: number }
+ export function total(items: Item[]): number {
+   const prices = items.map(item => item.price)
+-  return prices.join(' + ')
++  // Start at 0, so an empty cart works
++  return prices.reduce((sum, price) => sum + price, 0)
+ }
+diff --git a/check.py b/check.py
+--- a/check.py
++++ b/check.py
+@@ -1,2 +1,2 @@
+ def check(cart):
+-    return cart.total == "3 + 4"
++    return cart.total == 7
