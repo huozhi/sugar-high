@@ -23,6 +23,7 @@ const Keywords_Ts = new Set([
 ])
 
 const Signs = new Set([..."+-*/%=!&|^~?:.,;'\"()#@\\", ...JSXBrackets])
+const FieldModifiers = new Set(['readonly', 'static', 'public', 'private', 'protected', 'declare', 'override', 'abstract'])
 const LineTerminator = /[\r\n\u2028\u2029]/
 
 const DefaultOptions = {
@@ -298,6 +299,9 @@ function tokenize(code, options) {
   let __strQuote = null
   let __strTokenStart = 0
   let __regexQuoteStart = false
+  // Open brackets, so `{ key: 1 }` is told apart from `(param: string)`.
+  /** @type {string[]} */
+  const brackets = []
   // One entry per open template, outermost first: -1 means literal text;
   // otherwise it counts unmatched `{` inside `${...}`, excluding its opening brace.
   const templateStack = []
@@ -377,9 +381,13 @@ function tokenize(code, options) {
         if (last[0] !== T_COMMENT || type === T_SIGN) beforeLast = last
         last = pair
       }
-      if (inJsxTag() && type === T_SIGN) {
-        if (current === '{' || current === '${') __jsxTagExpr++
-        if (current === '}') __jsxTagExpr--
+      if (type === T_SIGN) {
+        if (inJsxTag()) {
+          if (current === '{' || current === '${') __jsxTagExpr++
+          if (current === '}') __jsxTagExpr--
+        }
+        if (current === '{' || current === '(' || current === '[' || current === '${') brackets.push(current)
+        else if (current === '}' || current === ')' || current === ']') brackets.pop()
       }
       tokens.push(pair)
     }
@@ -404,6 +412,21 @@ function tokenize(code, options) {
       }
       if (LineTerminator.test(value)) return false
     }
+  }
+
+  /** Whether the pending word before a `:` names an object, interface, or class member. */
+  const isMemberKey = (colon) => {
+    if (brackets[brackets.length - 1] !== '{' || !isIdentifier(current)) return false
+    const [kind, value] = last[0] === T_COMMENT ? beforeLast : last
+    // `default:` also belongs to a switch, and `name: for` labels a loop.
+    if (current === 'default' && value !== ',' && (value !== '{' || beforeLast[1] === ')') ||
+        /^\s*(?:for|while|do)\b/.test(code.slice(colon + 1, colon + 20))) return false
+    if (kind === T_SIGN && '{,;'.includes(value) || FieldModifiers.has(value)) return true
+    // Without separators, a member starts a line after a complete one.
+    if (kind === T_SIGN && !'})]>'.includes(value) || value === 'case') return false
+    let i = tokens.length
+    while (i-- && tokens[i][0] === T_SPACE);
+    return tokens[i]?.[0] === T_BREAK
   }
 
   for (let i = 0; i < code.length; i++) {
@@ -729,6 +752,8 @@ function tokenize(code, options) {
         append()
       }
     } else {
+      if (!isJsxLiterals && (curr === ':' || (curr === '?' || curr === '!') && next === ':') &&
+          isMemberKey(curr === ':' ? i : i + 1)) append(T_PROPERTY)
       if (__jsxExprDepth && curr === '}') {
         append()
         current = curr
