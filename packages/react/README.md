@@ -256,6 +256,8 @@ Enable automatic light and dark selection at the application root. Force a schem
 }
 ```
 
+The same themes are available without React from `sugar-high/themes`.
+
 Available themes are `taffy`, `vercel`, `vscode`, `oneDarkPro`, `monokai`, `minimal`, `gruvbox`,
 `tokyoNight`, `nordLight`, and `softMinimal`. The last two are light-only palettes; the others
 provide light and dark colors. `vercel` is adapted from the official

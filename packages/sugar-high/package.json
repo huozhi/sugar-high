@@ -23,6 +23,10 @@
       "types": "./lib/ansi.d.ts",
       "default": "./lib/ansi.js"
     },
+    "./themes": {
+      "types": "./lib/themes.d.ts",
+      "default": "./lib/themes.js"
+    },
     "./lang": {
       "types": "./lib/lang.d.ts",
       "default": "./lib/lang.js"

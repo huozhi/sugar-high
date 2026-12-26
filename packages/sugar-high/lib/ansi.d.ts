@@ -2,8 +2,8 @@ import type { ParsedCode, TokenType } from './core.js'
 
 export type AnsiOptions = {
   /**
-   * SGR foreground color for each token type, such as `35` or `'38;2;143;168;201'`.
-   * An empty string leaves a token uncolored.
+   * Foreground color for each token type: a hex color such as `'#8fa8c9'` or an SGR value such as `35`.
+   * An empty string or any other CSS color leaves a token uncolored. Accepts a theme palette.
    */
   colors?: Partial<Record<TokenType, string | number>>
 }

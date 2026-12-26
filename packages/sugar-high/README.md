@@ -131,8 +131,19 @@ import * as typescript from 'sugar-high/lang/typescript'
 console.log(ansi(parse('const ready = true', typescript)))
 ```
 
-Colors come from the terminal's own palette. Pass `colors` to change them. Control characters in the
-source are shown as symbols, so untrusted code cannot clear the screen or move the cursor.
+Colors come from the terminal's own palette, so they fit dark and light terminals. Control characters
+in the source are shown as symbols, so untrusted code cannot clear the screen or move the cursor.
+
+To use a theme instead, pass one of its palettes as `colors`:
+
+```js
+import { taffy } from 'sugar-high/themes'
+
+ansi(parsed, { colors: taffy.dark })
+```
+
+A terminal does not report whether its background is dark or light, so let people choose the palette.
+Themes need 24-bit color; keep the default colors when `process.stdout.getColorDepth()` is below 24.
 
 ## Customize tokens
 

@@ -1,26 +1,10 @@
 import type { CSSProperties } from 'react'
 import type { TokenType } from 'sugar-high/core'
+import type { Theme, ThemePalette } from 'sugar-high/themes'
+
+export type { Theme, ThemePalette }
 
 type ThemeToken = Exclude<TokenType, 'break' | 'space'>
-
-export type ThemePalette = Readonly<
-  {
-    background: string
-    foreground: string
-    caret?: string
-    title?: string
-    control?: string
-    lineNumber?: string
-    lineHighlight?: string
-  } & Partial<Record<ThemeToken, string>>
->
-
-export type Theme =
-  | ThemePalette
-  | Readonly<{
-      light: ThemePalette
-      dark: ThemePalette
-    }>
 
 const tokenKeys: readonly ThemeToken[] = [
   'identifier',
