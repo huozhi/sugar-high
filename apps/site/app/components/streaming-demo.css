@@ -24,7 +24,12 @@
   --sh-comment: #a19595;
   --line-height: 1.7em;
   /* One sample, plus the blank line above it where older code fades out. */
-  height: calc(9 * var(--line-height));
+  height: calc(10.5 * var(--line-height));
+  /* The diff signs hang in the margin, so the code does not move when they appear. */
+  --inset: 10px;
+  --hang: calc(2ch + var(--inset));
+  margin: 0 calc(-1 * var(--inset)) 0 calc(-1 * var(--hang));
+  padding: 0 var(--inset) 0 var(--hang);
   overflow: hidden;
   font: 14px / var(--line-height) var(--docs-code-font-family);
   white-space: pre;
@@ -34,43 +39,33 @@
 .streaming__track {
   position: relative;
   height: 100%;
-  transform: translateY(calc((9 - var(--line)) * var(--line-height)));
+  transform: translateY(calc((10.5 - var(--line)) * var(--line-height)));
   transition: transform 500ms cubic-bezier(.3, .7, .3, 1);
 }
-.streaming__block { position: absolute; top: calc(var(--line) * var(--line-height)); left: 0; }
-.streaming__block div { height: var(--line-height); }
-.streaming__block span { transition: color 200ms ease; }
+.streaming__block { position: absolute; top: calc(var(--line) * var(--line-height)); left: 0; width: 100%; }
+.streaming__line { height: var(--line-height); }
+.streaming__prompt { position: absolute; top: calc(8.5 * var(--line-height)); color: #788592; }
+.streaming [data-sh-diff] { margin: 0 calc(-1 * var(--inset)) 0 calc(-1 * var(--hang)); line-height: var(--line-height); }
+.streaming [data-sh-diff] :is(pre, code) { margin: 0; padding: 0; font: inherit; letter-spacing: inherit; }
+.streaming [data-sh-diff] .sh__line { height: var(--line-height); padding: 0 var(--inset) 0 var(--hang); }
+.streaming__line span { transition: color 200ms ease; }
 @media (prefers-reduced-motion: no-preference) {
-  .streaming__block span { animation: streaming-word 500ms ease-out; }
+  .streaming__line span, .streaming__prompt { animation: streaming-word 500ms ease-out; }
+  .streaming :is(.sh__line--diff-add, .sh__line--diff-remove) { animation: streaming-word 400ms ease-out; }
 }
 @keyframes streaming-word {
   from { opacity: 0; }
 }
-.streaming__toggle {
-  position: absolute;
-  right: 24px;
-  bottom: 0;
-  padding: 4px 0 4px 10px;
-  border: 0;
-  background: none;
-  color: #788592;
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-@media (hover: hover) {
-  .streaming__toggle { opacity: 0; transition: opacity 200ms ease; }
-  .streaming:hover .streaming__toggle, .streaming__toggle:focus-visible { opacity: 1; }
-}
-.streaming__toggle:focus-visible { outline: 2px solid #82b8aa; outline-offset: 2px; }
 @media (max-width: 680px) {
-  .streaming { margin: 48px auto; padding: 0 20px 24px; }
+  .streaming { margin: 48px auto; padding: 0 20px; }
   .streaming__window {
     font-size: 12px;
+    /* The page margin is too narrow for the signs, so the bands start at the screen edge. */
+    --inset: 12px;
+    margin: 0 -20px;
     /* Long lines fade at the edge instead of being cut. */
     mask-image: linear-gradient(transparent, black calc(1.5 * var(--line-height))),
       linear-gradient(to left, transparent, black 32px);
     mask-composite: intersect;
   }
-  .streaming__toggle { right: 20px; }
 }

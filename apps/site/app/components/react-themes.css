@@ -74,10 +74,10 @@
 }
 
 .theme-select select {
-  max-width: 110px;
+  max-width: 130px;
+  padding: 0 26px 0 8px;
   min-height: 34px;
   border: none;
-  background: transparent;
   color: var(--docs-muted);
   font-size: 13px;
   cursor: pointer;

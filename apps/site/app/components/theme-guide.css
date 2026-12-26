@@ -79,4 +79,7 @@
     width: 100%;
     justify-content: space-between;
   }
+
+  /* Line the theme name up with the text around it. */
+  .theme-guide .theme-select select { margin-left: -8px; }
 }
