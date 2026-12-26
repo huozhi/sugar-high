@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Diff } from '@sugar-high/react'
 import { ThemedCode, useReactTheme } from '../components/react-themes'
+import { Switch } from './switch'
 
 const before = `import { price } from './price'
 
@@ -34,43 +35,29 @@ const patch = `--- a/checkout.tsx
    )
  }`
 
-const usage = {
-  versions: `import { Diff } from '@sugar-high/react'
+type DiffSource = 'versions' | 'patch'
 
-<Diff lang="typescript" before={oldSource} after={newSource} />`,
-  patch: `import { Diff } from '@sugar-high/react'
-
-<Diff lang="typescript" patch={gitDiffOutput} />`,
+const usage: Record<DiffSource, string> = {
+  versions: '<Diff lang="typescript" before={oldSource} after={newSource} />',
+  patch: '<Diff lang="typescript" patch={gitDiffOutput} />',
 }
 
 export function DiffDemo() {
   const { palette } = useReactTheme()
-  const [fromPatch, setFromPatch] = useState(false)
-  const [lineNumbers, setLineNumbers] = useState(true)
+  const [source, setSource] = useState<DiffSource>('versions')
 
   return (
-    <div className="react-diff-demo">
-      <div className="product-card">
-        <div className="product-card__bar">
-          <span className="product-card__title">{fromPatch ? 'checkout.tsx' : 'total.ts'}</span>
-        </div>
-        <Diff
-          {...(fromPatch ? { patch } : { before, after })}
-          lang="typescript"
-          lineNumbers={lineNumbers}
-          padding="8px"
-          theme={palette}
-        />
-        <div className="react-demo__status">
-          <div className="react-demo__settings">
-            <label><input type="checkbox" checked={fromPatch} onChange={event => setFromPatch(event.target.checked)} />from a patch</label>
-            <label><input type="checkbox" checked={lineNumbers} onChange={event => setLineNumbers(event.target.checked)} />line numbers</label>
-          </div>
-        </div>
+    <div className="product-card">
+      <div className="product-card__bar">
+        <Switch<DiffSource> label="Diff source" options={['versions', 'patch']} value={source} onChange={setSource} />
       </div>
-      <ThemedCode className="react-style-example" lang="typescript">
-        {fromPatch ? usage.patch : usage.versions}
-      </ThemedCode>
+      <Diff
+        {...(source === 'patch' ? { patch } : { before, after })}
+        lang="typescript"
+        padding="8px"
+        theme={palette}
+      />
+      <ThemedCode className="react-diff-usage" lang="typescript">{usage[source]}</ThemedCode>
     </div>
   )
 }

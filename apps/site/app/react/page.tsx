@@ -1,5 +1,4 @@
 import { ReactThemeProvider, ReactThemePicker, ThemeUsage, ThemeNames } from '../components/react-themes'
-import { ReactDemo } from './react-demo'
 import { FileTreeDemo } from './file-tree-demo'
 import { CodeDemo } from './code-demo'
 import { DiffDemo } from './diff-demo'
@@ -25,17 +24,6 @@ const styleVariables = [
   ['--sh-line-remove-color', 'Diff, Code', 'translucent red', 'Removed-line background.'],
 ] as const
 
-function Window({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="product-card">
-      <div className="product-card__bar">
-        <span className="product-card__title">{title}</span>
-      </div>
-      {children}
-    </div>
-  )
-}
-
 export default function ReactPage() {
   return (
     <ReactThemeProvider>
@@ -43,62 +31,42 @@ export default function ReactPage() {
         <ProductNav active="react" />
         <div className="product-shell">
           <header className="product-hero">
-            <h1>Editor &amp; Code</h1>
+            <h1>React Components</h1>
             <CommandBlock command="npm install @sugar-high/react react" />
           </header>
+          <ReactThemePicker label="Theme for all examples" />
 
           <section className="product-section">
             <div className="product-section__head">
               <h2><code>{'<Code />'}</code></h2>
-              <p>Present code with optional line numbers, and highlight or focus the lines that matter.</p>
+              <p>Present code, and highlight or focus the lines that matter.</p>
             </div>
-            <ReactThemePicker label="Code theme" />
             <CodeDemo />
           </section>
 
           <section className="product-section">
             <div className="product-section__head">
-              <div className="react-section-title">
-                <h2><code>{'<Diff />'}</code></h2>
-                <ReactThemePicker compact label="Diff theme" />
-              </div>
+              <h2><code>{'<Diff />'}</code></h2>
               <p>Compare two versions, or show a patch, without losing syntax highlighting.</p>
             </div>
             <DiffDemo />
           </section>
 
+          <section className="product-section">
+            <div className="product-section__head">
+              <h2><code>{'<Editor />'}</code>{' & '}<code>{'<FileTree />'}</code></h2>
+              <p>Edit highlighted code on its own, or add a file tree to switch between files.</p>
+            </div>
+            <FileTreeDemo />
+          </section>
+
           <section className="product-section react-api">
             <div className="product-section__head">
-              <div className="react-section-title">
-                <h2>Themes</h2>
-                <ReactThemePicker compact label="Theme example" />
-              </div>
+              <h2>Themes</h2>
               <p>Import a JavaScript theme or pass your own token colors.</p>
             </div>
             <ThemeUsage />
             <ThemeNames />
-          </section>
-
-          <section className="product-section">
-            <div className="product-section__head">
-              <div className="react-section-title">
-                <h2><code>{'<Editor />'}</code></h2>
-                <ReactThemePicker compact label="Editor theme" />
-              </div>
-              <p>A controlled, highlighted editor with optional line numbers.</p>
-            </div>
-            <Window title="editor-example.tsx"><ReactDemo /></Window>
-          </section>
-
-          <section className="product-section">
-            <div className="product-section__head">
-              <div className="react-section-title">
-                <h2><code>{'<FileTree />'}</code></h2>
-                <ReactThemePicker compact label="FileTree theme" />
-              </div>
-              <p>Compose with Editor to edit files, or Code for read-only viewing.</p>
-            </div>
-            <FileTreeDemo />
           </section>
 
           <details className="product-section react-api docs-details">
@@ -194,7 +162,7 @@ export default function ReactPage() {
               <p>The tree manages folder expansion and keyboard focus. Your component owns the files and selected path.</p>
             </div>
             <div className="react-api__component">
-              <h3>CSS variables</h3>
+              <h3 className="react-api__plain">CSS variables</h3>
               <div className="react-api__table-wrap react-style-variables">
                 <table>
                   <thead><tr><th>Variable</th><th>Scope / default</th><th>Purpose</th></tr></thead>

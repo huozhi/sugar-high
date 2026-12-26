@@ -40,10 +40,9 @@ export function ReactThemeProvider({ children }: { children: ReactNode }) {
   )
 }
 
-export function ReactThemePicker({ label = 'Preview theme', compact = false }: { label?: string; compact?: boolean }) {
+export function ReactThemePicker({ label }: { label?: string }) {
   const { id, dark, setId, setDark } = useReactTheme()
-  const Picker = compact ? ThemeSelect : ThemePicker
-  return <Picker id={id} dark={dark} setId={setId} setDark={setDark} label={label} />
+  return <ThemePicker id={id} dark={dark} setId={setId} setDark={setDark} label={label} />
 }
 
 type ThemePickerProps = {
@@ -94,7 +93,9 @@ export function ThemePicker({ guideHref, id, dark, setId, setDark, label = 'Prev
   const setIdRef = useRef(setId)
   setIdRef.current = setId
   const center = useCallback((target: string) => {
-    const element = swatches.current!
+    // A resize can still be reported after the strip is removed, when leaving the page.
+    const element = swatches.current
+    if (!element) return
     element.scrollLeft = (options.length * 2 + options.findIndex(option => option.id === target)) * 30
     setScrollPosition(element.scrollLeft / 30)
   }, [])

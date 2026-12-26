@@ -3,9 +3,9 @@
 import { useState } from 'react'
 import type { LanguageName } from 'sugar-high'
 import { LanguageScroller } from '../components/language-scroller'
-import { languages } from 'sugar-high/lang'
 import { LANGUAGE_EXAMPLES } from '../language-examples'
 import { ThemedCode } from '../components/react-themes'
+import { Switch } from './switch'
 
 // The example shows the props that render it.
 function codeBlockExample(typed: boolean, focus: boolean) {
@@ -33,18 +33,17 @@ export function Preview({ source }${typed ? ': { source: string }' : ''}) {
 export function CodeDemo() {
   const [language, setLanguage] = useState<LanguageName>('typescript')
   const [focus, setFocus] = useState(false)
-  const selected = languages.find(item => item.id === language)!
   const isJavaScript = language === 'javascript' || language === 'typescript'
   const source = isJavaScript ? codeBlockExample(language === 'typescript', focus) : LANGUAGE_EXAMPLES[language]
   const lines: [number, number][] = isJavaScript ? [[7, 16]] : focus ? [[1, 3]] : language === 'diff' ? [] : [[1, 1]]
-  const filename = language === 'dockerfile' ? 'Dockerfile' : `example.${selected.extension}`
 
   return (
     <div className="react-code-demo">
       <LanguageScroller initialLanguage="typescript" onChange={setLanguage} />
       <div className="product-card">
         <div className="product-card__bar">
-          <span className="product-card__title">{filename}</span>
+          <Switch label="Marked lines" options={['highlight', 'focus']} value={focus ? 'focus' : 'highlight'}
+            onChange={value => setFocus(value === 'focus')} />
         </div>
         <div className="react-code-scroll" key={language} tabIndex={0} role="region" aria-label={`${language} code example`}>
           <ThemedCode
@@ -57,9 +56,6 @@ export function CodeDemo() {
           >
             {source}
           </ThemedCode>
-        </div>
-        <div className="react-demo__status">
-          <label><input type="checkbox" checked={focus} onChange={event => setFocus(event.target.checked)} />focus lines</label>
         </div>
       </div>
     </div>

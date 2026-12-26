@@ -32,6 +32,11 @@
 .react-api__component h3 {
   margin: 0 0 12px;
   font-size: 1rem;
+  font-family: var(--docs-code-font-family);
+}
+
+.react-api__component .react-api__plain {
+  font-family: inherit;
 }
 
 .react-api__table-wrap {
@@ -49,26 +54,38 @@
 
 .react-api th,
 .react-api td {
-  padding: 10px 8px;
-  border-bottom: 1px solid #e5e9ec;
+  padding: 9px 12px;
   vertical-align: top;
 }
 
+.react-api tbody tr + tr > td {
+  border-top: 1px solid #edf0f2;
+}
+
 .react-api th {
-  color: var(--docs-muted);
-  font-size: 11px;
-  font-weight: 550;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  padding-block: 7px;
+  background: #eef1f3;
+  color: var(--docs-ink);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.react-api th:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.react-api th:last-child {
+  border-radius: 0 6px 6px 0;
 }
 
 .react-api td:first-child {
-  width: 24%;
+  width: 22%;
   color: #354150;
 }
 
 .react-api td:nth-child(2) {
-  width: 32%;
+  width: 39%;
   color: #596571;
 }
 
@@ -155,33 +172,6 @@
   transform: rotate(-45deg);
 }
 
-.react-demo__status select {
-  color: inherit;
-  background: transparent;
-  border: 0;
-  font: inherit;
-  cursor: pointer;
-}
-
-.react-demo__status select:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 2px;
-}
-
-.react-demo__editor {
-  --sh-caret-color: #354150;
-  --sh-line-number-color: #a4a4a4;
-  min-height: 330px;
-  background: #f6f6f6;
-  color: #354150;
-}
-
-.react-demo__editor textarea,
-.react-demo__editor pre,
-.react-demo__editor code {
-  min-height: 260px;
-}
-
 .react-code-preview[data-codice-code] {
   --sh-line-number-color: #a4a4a4;
   --sh-line-highlight-color: #dff1ff;
@@ -200,16 +190,6 @@
 }
 
 @media (max-width: 680px) {
-  .react-demo__editor {
-    min-height: 280px;
-  }
-
-  .react-demo__editor textarea,
-  .react-demo__editor pre,
-  .react-demo__editor code {
-    min-height: 220px;
-  }
-
   .react-demo__status span:last-child {
     display: none;
   }
@@ -226,25 +206,12 @@
   background: var(--demo-highlight);
 }
 
-.react-section-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  column-gap: 8px;
-}
-
-.react-section-title h2 {
-  margin-bottom: 0;
-}
-
 .react-product .product-card {
   border-radius: 12px;
   box-shadow: 0 8px 26px rgb(53 65 80 / 9%);
 }
 
-.react-code-demo,
-.react-diff-demo {
+.react-code-demo {
   width: min(var(--docs-width), 100%);
   margin-inline: auto;
   display: grid;
@@ -253,22 +220,10 @@
   gap: 12px;
 }
 
-.react-code-demo > .product-card {
-  display: flex;
-  flex-direction: column;
-  max-height: 520px;
-}
-
-.react-code-demo .product-card__bar,
-.react-code-demo .react-demo__status {
-  flex-shrink: 0;
-}
-
 .react-code-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
+  /* Scroll sideways only: vertical scrolling must always move the page. */
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
   scrollbar-width: thin;
 }
 
@@ -285,10 +240,10 @@
 .react-demo__files { display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); }
 .react-demo__files [data-sh-file-tree] { border-right: 1px solid color-mix(in srgb, #888 20%, transparent); }
 .react-demo__document { min-width: 0; }
-.filetree-demo__source { min-height: 180px; }
+.filetree-demo__source { min-height: 560px; }
 @media (max-width: 600px) {
   .react-demo__files { grid-template-columns: minmax(0, 1fr); }
-  .react-demo__files [data-sh-file-tree] { max-height: 144px; overflow-y: auto; border-right: 0; border-bottom: 1px solid color-mix(in srgb, #888 20%, transparent); }
+  .react-demo__files [data-sh-file-tree] { border-right: 0; border-bottom: 1px solid color-mix(in srgb, #888 20%, transparent); }
 }
 
 .react-product [data-sh] pre,
@@ -309,3 +264,50 @@
 .react-product [data-sh="diff"],
 .react-product [data-sh="editor"] { font: var(--docs-code-font-size)/22px var(--docs-code-font-family); }
 .react-product [data-sh-header] [data-sh-title] { font: 13px/20px var(--docs-code-font-family); }
+
+.react-product .react-theme-picker { margin-block: 36px 0; }
+
+/* The mono tags crowd a proportional ampersand. */
+.react-product h2 code + code { margin-left: .15em; }
+.react-product h2 code:not(:last-child) { margin-right: .15em; }
+
+.react-switch { display: flex; gap: 4px; }
+.react-switch button {
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  opacity: .65;
+  cursor: pointer;
+}
+.react-switch button:hover { opacity: 1; }
+.react-switch button[aria-pressed='true'] { background: rgb(120 133 146 / 18%); opacity: 1; }
+.react-switch button:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+
+/* The code that renders the diff above it. */
+.react-product .react-diff-usage { border-top: 1px solid color-mix(in srgb, #888 20%, transparent); }
+
+/* Three columns do not fit on phones: put the purpose under the name and type. */
+@media (max-width: 600px) {
+  .react-api thead { display: none; }
+  .react-api table,
+  .react-api tbody { display: block; }
+  .react-api tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    padding-block: 10px;
+  }
+  .react-api tbody tr + tr { border-top: 1px solid #edf0f2; }
+  .react-api tbody tr > td:nth-child(n) {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .react-api tbody tr > td:last-child { width: 100%; }
+  .react-style-variables td br { display: none; }
+  .react-style-variables td:nth-child(2) code { margin-left: 6px; }
+}
