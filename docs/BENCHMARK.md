@@ -84,10 +84,11 @@ actual source bytes, iterations, sample spread, and library versions for inspect
 
 ## Comparison bundle sizes
 
-The large-file suite also measures TypeScript-only browser ESM bundles with Bun (available on
+The large-file suite also measures browser ESM bundles with Bun (available on
 `PATH`, or set `BUN_BIN`). All three bundles export a working highlight-to-HTML function. They are
 minified with the same bundler settings and gzip-compressed with Node at level 9. Sizes exclude
-theme CSS, source maps, and application code. Required grammar dependencies are included:
+theme CSS, source maps, and application code. Required grammar dependencies are included. For
+TypeScript only:
 
 - Sugar High: `sugar-high/core` plus `sugar-high/lang/typescript`.
 - PrismJS: core plus C-like, JavaScript, and TypeScript grammars.
@@ -96,6 +97,17 @@ theme CSS, source maps, and application code. Required grammar dependencies are 
 Sugar High's TypeScript includes JSX, but the other two selections do not highlight it. The
 "Gzip with JSX" row adds what each library needs: the markup, JSX, and TSX grammars for PrismJS, and
 the XML grammar for highlight.js.
+
+Two more rows include several languages, with JSX. The languages are the same for every library:
+
+- 14 languages: HTML, CSS, JavaScript, TypeScript, JSON, Shell, YAML, Markdown, Diff, Python, Go, Rust,
+  Java, and SQL.
+- 28 languages: every language the three libraries share, adding C, C++, C#, GLSL, Ruby, Kotlin, Swift,
+  PHP, TOML, PowerShell, Dockerfile, GraphQL, Lua, and Elixir.
+
+The homepage shows the JSX, 14-language, and 28-language sizes. The README also has the
+TypeScript-only sizes. PrismJS and highlight.js split some languages into more token types, which
+adds to their size.
 
 These sizes describe selective imports, not each package's default entry or its full language
 catalog. Timing uses the existing public highlighting calls (Sugar High's root API, Prism's

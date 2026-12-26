@@ -295,16 +295,20 @@ Measured 2026-12-26 with Node v26.13.1, darwin arm64, Apple M4.
 
 | TypeScript | Sugar High 2.9.0 | PrismJS 1.30.0 | highlight.js 11.12.0 |
 | --- | ---: | ---: | ---: |
-| Minified (KiB) | 12.92 | 14.58 | 29.49 |
-| Gzip (KiB) | 5.61 | 5.50 | 11.18 |
-| Gzip with JSX (KiB) | 5.61 | 7.09 | 11.69 |
-| 11 KiB | 0.57 | 1.11 | 1.92 |
-| 100 KiB | 5.40 | 13.80 | 22.06 |
-| 500 KiB | 32.86 | 87.22 | 113.88 |
+| Minified (KiB) | 12.99 | 14.58 | 29.49 |
+| Gzip (KiB) | 5.63 | 5.50 | 11.18 |
+| Gzip with JSX (KiB) | 5.63 | 7.09 | 11.69 |
+| Gzip with 14 languages (KiB) | 9.00 | 17.01 | 24.10 |
+| Gzip with 28 languages (KiB) | 12.04 | 28.05 | 41.38 |
+| 11 KiB | 0.55 | 1.17 | 2.03 |
+| 100 KiB | 5.24 | 13.95 | 21.99 |
+| 500 KiB | 32.96 | 85.32 | 113.51 |
 
 Median milliseconds per file; lower is better. 5 timed samples after warmup.
-Sizes are TypeScript-only browser bundles, minified with Bun; gzip uses level 9. Theme CSS is excluded.
-Sugar High always includes JSX; the JSX row adds the grammars the other libraries need for it.
+Sizes are browser bundles, minified with Bun; gzip uses level 9. Theme CSS is excluded. The first two
+rows are TypeScript only. Sugar High always includes JSX; the JSX row adds the grammars the other
+libraries need for it. The last two size rows cover the 14 most common languages, including JSX, and
+all 28 languages that the three libraries share.
 Loading and initialization are excluded. Each library highlights the same generated TypeScript
 into HTML using an explicit language. Grammars and HTML output differ; this is not a measure
 of highlighting quality or browser rendering speed. Results vary by machine and workload.

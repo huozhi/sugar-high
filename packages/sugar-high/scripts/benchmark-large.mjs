@@ -17,6 +17,39 @@ const phases = [
   { id: 'sugar-high-render', label: 'render parsed result' },
 ]
 
+// Languages that all three libraries support, by their name in each: Sugar High, PrismJS, highlight.js.
+// PrismJS names include required grammars, in load order. The first 14 are the most common ones.
+const sharedLanguages = [
+  ['html', ['markup'], 'xml'],
+  ['css', ['css'], 'css'],
+  ['javascript', ['clike', 'javascript'], 'javascript'],
+  ['typescript', ['typescript', 'jsx', 'tsx'], 'typescript'],
+  ['json', ['json'], 'json'],
+  ['shell', ['bash'], 'bash'],
+  ['yaml', ['yaml'], 'yaml'],
+  ['markdown', ['markdown'], 'markdown'],
+  ['diff', ['diff'], 'diff'],
+  ['python', ['python'], 'python'],
+  ['go', ['go'], 'go'],
+  ['rust', ['rust'], 'rust'],
+  ['java', ['java'], 'java'],
+  ['sql', ['sql'], 'sql'],
+  ['c', ['c'], 'c'],
+  ['cpp', ['cpp'], 'cpp'],
+  ['csharp', ['csharp'], 'csharp'],
+  ['glsl', ['glsl'], 'glsl'],
+  ['ruby', ['ruby'], 'ruby'],
+  ['kotlin', ['kotlin'], 'kotlin'],
+  ['swift', ['swift'], 'swift'],
+  ['php', ['markup-templating', 'php'], 'php'],
+  ['toml', ['toml'], 'ini'],
+  ['powershell', ['powershell'], 'powershell'],
+  ['dockerfile', ['docker'], 'dockerfile'],
+  ['graphql', ['graphql'], 'graphql'],
+  ['lua', ['lua'], 'lua'],
+  ['elixir', ['elixir'], 'elixir'],
+]
+
 function positiveNumber(value, fallback) {
   const number = Number(value)
   return Number.isFinite(number) && number > 0 ? number : fallback
@@ -257,8 +290,26 @@ async function measureBundles(directory) {
       export const highlight = source => hljs.highlight(source, { language: 'typescript', ignoreIllegals: true }).value
     `,
   }
+  const languageEntries = languages => ({
+    'sugar-high': `
+      import { parse, render } from ${JSON.stringify(join(sugar, 'core.js'))}
+      ${languages.map(([name]) => `import * as ${name} from ${JSON.stringify(join(sugar, `lang/${name}.js`))}`).join('\n')}
+      const languages = { ${languages.map(([name]) => name).join(', ')} }
+      export const highlight = (source, [name]) => render(parse(source, languages[name]))
+    `,
+    'prismjs': `
+      import Prism from 'prismjs/components/prism-core.js'
+      ${languages.flatMap(([, names]) => names).map(name => `import 'prismjs/components/prism-${name}.js'`).join('\n')}
+      export const highlight = (source, [, names]) => Prism.highlight(source, Prism.languages[names.at(-1)], names.at(-1))
+    `,
+    'highlight.js': `
+      import hljs from 'highlight.js/lib/core'
+      ${languages.map(([, , name]) => `import ${name} from 'highlight.js/lib/languages/${name}'\nhljs.registerLanguage('${name}', ${name})`).join('\n')}
+      export const highlight = (source, [, , name]) => hljs.highlight(source, { language: name }).value
+    `,
+  })
   const bun = process.env.BUN_BIN || 'bun'
-  const measure = async (name, entries, source, expected) => {
+  const measure = async (name, entries, isHighlighted) => {
     const bundles = []
     for (const engine of engines) {
       const entry = join(directory, `${engine.id}-${name}-entry.js`)
@@ -267,17 +318,28 @@ async function measureBundles(directory) {
       execFileSync(bun, ['build', entry, '--bundle', '--minify', '--target=browser', `--outfile=${output}`], { stdio: 'pipe' })
       const bundled = readFileSync(output)
       const { highlight } = await import(pathToFileURL(output).href)
-      if (!expected.test(highlight(source))) throw new Error(`${engine.id} bundle did not highlight ${name}`)
+      if (!isHighlighted(highlight)) throw new Error(`${engine.id} bundle did not highlight ${name}`)
       bundles.push({ engine: engine.id, minified: bundled.byteLength, gzip: gzipSync(bundled, { level: 9 }).byteLength })
     }
     return bundles
   }
+  // A missing grammar throws, so highlighting once in every language proves the bundle is complete.
+  const measureLanguages = async languages => ({
+    languages: languages.map(([name]) => name),
+    results: await measure(`${languages.length}-languages`, languageEntries(languages), highlight =>
+      languages.every(language => highlight('a = "b"', language))),
+  })
   return {
     bundler: `Bun ${execFileSync(bun, ['--version'], { encoding: 'utf8' }).trim()}`,
     language: 'typescript',
-    results: await measure('typescript', typescript, sourceBlock(0), /<span/),
+    results: await measure('typescript', typescript, highlight => highlight(sourceBlock(0)).includes('<span')),
     // The tag name must be highlighted on its own, which plain TypeScript grammars do not do.
-    tsx: await measure('tsx', tsx, 'const card = <article title="Hi">Text</article>', />article<\/span>/),
+    tsx: await measure('tsx', tsx, highlight =>
+      highlight('const card = <article title="Hi">Text</article>').includes('>article</span>')),
+    languageSets: [
+      await measureLanguages(sharedLanguages.slice(0, 14)),
+      await measureLanguages(sharedLanguages),
+    ],
   }
 }
 
@@ -392,6 +454,7 @@ async function runBenchmarks(comparisonDirectory) {
       ['Minified', bundles.results, 'minified'],
       ['Gzip', bundles.results, 'gzip'],
       ['Gzip with JSX', bundles.tsx, 'gzip'],
+      ...bundles.languageSets.map(({ languages, results }) => [`Gzip with ${languages.length} languages`, results, 'gzip']),
     ].map(([label, sizes, metric]) =>
       `| ${label} (KiB) | ${engines.map(engine => (sizes.find(result => result.engine === engine.id)[metric] / 1024).toFixed(2)).join(' | ')} |`
     )
@@ -405,8 +468,10 @@ async function runBenchmarks(comparisonDirectory) {
       ...rows,
       '',
       `Median milliseconds per file; lower is better. ${runs} timed samples after warmup.`,
-      'Sizes are TypeScript-only browser bundles, minified with Bun; gzip uses level 9. Theme CSS is excluded.',
-      'Sugar High always includes JSX; the JSX row adds the grammars the other libraries need for it.',
+      'Sizes are browser bundles, minified with Bun; gzip uses level 9. Theme CSS is excluded. The first two',
+      'rows are TypeScript only. Sugar High always includes JSX; the JSX row adds the grammars the other',
+      'libraries need for it. The last two size rows cover the 14 most common languages, including JSX, and',
+      'all 28 languages that the three libraries share.',
       'Loading and initialization are excluded. Each library highlights the same generated TypeScript',
       'into HTML using an explicit language. Grammars and HTML output differ; this is not a measure',
       'of highlighting quality or browser rendering speed. Results vary by machine and workload.',
@@ -426,12 +491,16 @@ async function runBenchmarks(comparisonDirectory) {
   console.log(`${process.version} · ${process.platform} ${process.arch} · ${cpus()[0]?.model || 'unknown CPU'}`)
   console.log(`${runs} timed runs per row; median reported; about ${targetMiB} MiB processed per run\n`)
   console.table(report)
-  console.log(`\nTypeScript-only browser bundles (${bundles.bundler})\n`)
+  console.log(`\nBrowser bundles, TypeScript only unless noted (${bundles.bundler})\n`)
   console.table(bundles.results.map(result => ({
     library: result.engine,
     minified: `${(result.minified / 1024).toFixed(2)} KiB`,
     gzip: `${(result.gzip / 1024).toFixed(2)} KiB`,
     'gzip with JSX': `${(bundles.tsx.find(bundle => bundle.engine === result.engine).gzip / 1024).toFixed(2)} KiB`,
+    ...Object.fromEntries(bundles.languageSets.map(({ languages, results }) => [
+      `gzip, ${languages.length} languages`,
+      `${(results.find(bundle => bundle.engine === result.engine).gzip / 1024).toFixed(2)} KiB`,
+    ])),
   })))
   console.log('\nSugar High phases\n')
   console.table(phaseReport)
