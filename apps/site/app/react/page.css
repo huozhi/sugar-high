@@ -243,7 +243,8 @@
   box-shadow: 0 8px 26px rgb(53 65 80 / 9%);
 }
 
-.react-code-demo {
+.react-code-demo,
+.react-diff-demo {
   width: min(var(--docs-width), 100%);
   margin-inline: auto;
   display: grid;
@@ -258,7 +259,8 @@
   max-height: 520px;
 }
 
-.react-code-demo .product-card__bar {
+.react-code-demo .product-card__bar,
+.react-code-demo .react-demo__status {
   flex-shrink: 0;
 }
 
@@ -273,14 +275,6 @@
 .react-code-scroll:focus-visible {
   outline: 2px solid var(--demo-muted);
   outline-offset: -2px;
-}
-
-.react-code-preview .sh__line--diff-add {
-  background-color: color-mix(in srgb, #2da44e 18%, transparent);
-}
-
-.react-code-preview .sh__line--diff-remove {
-  background-color: color-mix(in srgb, #cf222e 18%, transparent);
 }
 
 .react-code-preview .sh__line--diff-meta,
@@ -312,5 +306,6 @@
 .filetree-demo [data-sh-file-tree] [role="treeitem"] { min-height: 22px; line-height: 22px; }
 
 .react-product [data-sh="code"],
+.react-product [data-sh="diff"],
 .react-product [data-sh="editor"] { font: var(--docs-code-font-size)/22px var(--docs-code-font-family); }
 .react-product [data-sh-header] [data-sh-title] { font: 13px/20px var(--docs-code-font-family); }

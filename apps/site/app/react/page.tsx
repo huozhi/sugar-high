@@ -2,32 +2,11 @@ import { ReactThemeProvider, ReactThemePicker, ThemeUsage, ThemeNames } from '..
 import { ReactDemo } from './react-demo'
 import { FileTreeDemo } from './file-tree-demo'
 import { CodeDemo } from './code-demo'
+import { DiffDemo } from './diff-demo'
 import { ProductNav } from '../product-nav'
 import { CommandBlock } from '../components/command-block'
 import '../product-page.css'
 import './page.css'
-
-function codeBlockExample(typed: boolean) {
-  return `import { Code } from '@sugar-high/react'
-import { taffy } from '@sugar-high/react/themes'
-
-export function Preview({ source }${typed ? ': { source: string }' : ''}) {
-  return (
-    <section>
-      <Code
-        title="example.js"
-        lang="javascript"
-        theme={taffy}
-        controls
-        lineNumbers
-        highlightLines={[1, [5, 6]]}
-      >
-        {source}
-      </Code>
-    </section>
-  )
-}`
-}
 
 const styleVariables = [
   ['--sh-editor-text-color', 'Editor', 'transparent', 'Textarea text; transparent over highlighted code.'],
@@ -40,7 +19,10 @@ const styleVariables = [
   ['--sh-control-color', 'Both', 'unset', 'Header control-dot color.'],
   ['--sh-title-color', 'Both', 'unset', 'Header filename color.'],
   ['--sh-line-number-color', 'Both', 'unset', 'Line-number color.'],
-  ['--sh-line-highlight-color', 'Both', 'unset', 'Highlighted-line background.'],
+  ['--sh-line-highlight-color', 'Code', 'translucent text color', 'Highlighted-line background.'],
+  ['--sh-line-dim-opacity', 'Code', '0.35', 'Opacity of lines outside focusLines.'],
+  ['--sh-line-add-color', 'Diff, Code', 'translucent green', 'Added-line background.'],
+  ['--sh-line-remove-color', 'Diff, Code', 'translucent red', 'Removed-line background.'],
 ] as const
 
 function Window({ title, children }: { title: string; children: React.ReactNode }) {
@@ -68,10 +50,21 @@ export default function ReactPage() {
           <section className="product-section">
             <div className="product-section__head">
               <h2><code>{'<Code />'}</code></h2>
-              <p>Present code with optional line numbers and marked lines.</p>
+              <p>Present code with optional line numbers, and highlight or focus the lines that matter.</p>
             </div>
             <ReactThemePicker label="Code theme" />
-            <CodeDemo examples={{ typescript: codeBlockExample(true), javascript: codeBlockExample(false) }} />
+            <CodeDemo />
+          </section>
+
+          <section className="product-section">
+            <div className="product-section__head">
+              <div className="react-section-title">
+                <h2><code>{'<Diff />'}</code></h2>
+                <ReactThemePicker compact label="Diff theme" />
+              </div>
+              <p>Compare two versions, or show a patch, without losing syntax highlighting.</p>
+            </div>
+            <DiffDemo />
           </section>
 
           <section className="product-section react-api">
@@ -111,7 +104,7 @@ export default function ReactPage() {
           <details className="product-section react-api docs-details">
             <summary>API details</summary>
             <div className="product-section__head">
-              <p>Props at a glance. All three components also accept standard div attributes.</p>
+              <p>Props at a glance. All components also accept standard div attributes.</p>
             </div>
             <div className="react-api__component">
               <h3>{'<Code />'}</h3>
@@ -127,6 +120,7 @@ export default function ReactPage() {
                     <tr><td><code>controls</code></td><td><code>boolean · false</code></td><td>Shows header controls.</td></tr>
                     <tr><td><code>lineNumbers</code></td><td><code>boolean · false</code></td><td>Shows one-based line numbers.</td></tr>
                     <tr><td><code>highlightLines</code></td><td><code>(number | [number, number])[]</code></td><td>Highlights lines and inclusive ranges.</td></tr>
+                    <tr><td><code>focusLines</code></td><td><code>(number | [number, number])[]</code></td><td>Dims every other line until the block is hovered.</td></tr>
                     <tr><td><code>cx</code></td><td><code>HighlightOptions['cx']</code></td><td>Maps token types to classes.</td></tr>
                     <tr><td><code>mark</code></td><td><code>HighlightOptions['mark']</code></td><td>Mutates generated token properties.</td></tr>
                     <tr><td><code>markLine</code></td><td><code>HighlightOptions['markLine']</code></td><td>Mutates generated line properties.</td></tr>
@@ -138,6 +132,23 @@ export default function ReactPage() {
                   </tbody>
                 </table>
               </div>
+            </div>
+            <div className="react-api__component">
+              <h3>{'<Diff />'}</h3>
+              <div className="react-api__table-wrap">
+                <table>
+                  <thead><tr><th>Prop</th><th>Type / default</th><th>Purpose</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>before</code>, <code>after</code></td><td><code>string</code></td><td>The two versions to compare, line by line.</td></tr>
+                    <tr><td><code>patch</code></td><td><code>string</code></td><td>A unified patch, such as the output of git diff. Use it instead of before and after.</td></tr>
+                    <tr><td><code>lang</code></td><td><code>LanguageName</code></td><td>Language of the code, not diff; overrides the title.</td></tr>
+                    <tr><td><code>title</code></td><td><code>string</code></td><td>Filename shown in the header and used as a language hint.</td></tr>
+                    <tr><td><code>lineNumbers</code></td><td><code>boolean · true</code></td><td>Shows the old and new line numbers.</td></tr>
+                    <tr><td><code>wrapLongLines</code></td><td><code>boolean · true</code></td><td>Wraps long lines; otherwise they scroll.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Diff also takes <code>theme</code>, <code>controls</code>, <code>padding</code>, <code>fontSize</code>, <code>cx</code>, and <code>mark</code>, as in Code. A patch shows <code>⋯</code> between separate changes.</p>
             </div>
             <div className="react-api__component">
               <h3>{'<Editor />'}</h3>

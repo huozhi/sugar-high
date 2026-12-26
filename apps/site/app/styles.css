@@ -1789,8 +1789,8 @@ div[data-codice-editor-header="true"] {
   margin: 0;
 }
 /* Override */
-[data-codice-code] pre,
-[data-codice-code] code {
+[data-sh-code] pre,
+[data-sh-code] code {
   width: 100%;
 }
 .code[data-codice-code="true"] pre {
