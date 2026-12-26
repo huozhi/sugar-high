@@ -156,6 +156,12 @@ describe('Diff', () => {
     expect(text(html)).toEqual([['remove', '- a'], ['add', '+ b']])
   })
 
+  it('gives a zero padding a unit, so the gutter keeps its width', () => {
+    const padding = (value?: string) =>
+      renderToString(<Diff before="a" after="b" padding={value} />).match(/--sh-padding:([^;"]*)/)?.[1]
+    expect([padding(), padding('0'), padding('8px')]).toEqual(['1rem', '0px', '8px'])
+  })
+
   it('renders new, deleted, blank, and unchanged content', () => {
     const rows = (a: string, b: string) => text(renderToString(<Diff lineNumbers={false} before={a} after={b} />))
     expect(rows('', 'a\n\nb\n')).toEqual([['add', '+ a'], ['add', '+ '], ['add', '+ b']])

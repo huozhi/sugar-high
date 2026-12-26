@@ -105,7 +105,8 @@ export function Diff({
       style={{
         '--sh-font-size': fontSizeCss(fontSize),
         '--sh-diff-gutter-width': `${(lineNumbers ? 2 * (digits + 1) : 0) + 2}ch`,
-        '--sh-padding': padding ?? '1rem',
+        // CSS cannot add a unitless 0 to the gutter width.
+        '--sh-padding': padding === '0' ? '0px' : padding ?? '1rem',
         ...themeStyle(theme),
         ...style,
       } as React.CSSProperties}
