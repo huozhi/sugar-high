@@ -194,6 +194,32 @@ Style the class with CSS. The React package also provides the one-based
 `highlightLines={[1, [4, 7]]}` prop, while the Remark plugin reads ranges from fence metadata such
 as `{2,5-7}`.
 
+## Built-in themes
+
+Import a palette from `sugar-high/themes` to style highlighted HTML without React.
+For example, apply Taffy's dark colors to a single code block:
+
+```js
+import { highlight } from 'sugar-high'
+import { taffy } from 'sugar-high/themes'
+
+const pre = document.querySelector('pre')
+const { background, foreground, ...tokens } = taffy.dark
+
+pre.style.backgroundColor = background
+pre.style.color = foreground
+for (const [type, color] of Object.entries(tokens)) {
+  pre.style.setProperty(`--sh-${type}`, color)
+}
+pre.querySelector('code').innerHTML = highlight('const answer = 42')
+```
+
+- Choose `.light` or `.dark` on `taffy`, `vercel`, `vscode`, `oneDarkPro`, `monokai`, `minimal`,
+  `gruvbox`, or `tokyoNight`.
+- Use `nordLight` and `softMinimal` directly. Each exports a single palette.
+
+You can pass the same palette to [`ansi()`](#terminal-output) for terminal output.
+
 ## Styling
 
 Each line uses `.sh__line`. Token colors use CSS custom properties, so a theme can be embedded in
