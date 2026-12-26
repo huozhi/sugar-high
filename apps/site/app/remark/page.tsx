@@ -7,6 +7,11 @@ import { code as rustCode } from './languages/rust'
 import './page.css'
 import '../product-page.css'
 
+export const metadata = {
+  title: 'Remark plugin — Sugar High',
+  description: 'Highlight fenced code blocks in Markdown with Sugar High and remark.',
+}
+
 const usageCode = `import { remark } from 'remark'
 import { highlight } from '@sugar-high/remark'
 import html from 'remark-html'

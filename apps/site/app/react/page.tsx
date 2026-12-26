@@ -8,6 +8,11 @@ import { CommandBlock } from '../components/command-block'
 import '../product-page.css'
 import './page.css'
 
+export const metadata = {
+  title: 'React components — Sugar High',
+  description: 'Highlighted code blocks, diffs, a code editor, and a file tree for React.',
+}
+
 export default function ReactPage() {
   return (
     <ReactThemeProvider>
