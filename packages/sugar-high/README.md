@@ -201,12 +201,12 @@ your own stylesheet or scoped to any ancestor:
 
 ```css
 .code {
-  --sh-class: #2d5e9d;
+  --sh-class: #8d85ff;
   --sh-identifier: #354150;
   --sh-sign: #8996a3;
-  --sh-property: #0550ae;
-  --sh-entity: #249a97;
-  --sh-jsxliterals: #6266d1;
+  --sh-property: #4e8fdf;
+  --sh-entity: #665ac7;
+  --sh-jsxliterals: #bf7db6;
   --sh-string: #00a99a;
   --sh-keyword: #f47067;
   --sh-comment: #a19595;

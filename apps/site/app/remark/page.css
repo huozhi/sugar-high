@@ -1,15 +1,3 @@
-.remark-product {
-  --sh-class: #2d5e9d;
-  --sh-identifier: #354150;
-  --sh-sign: #8996a3;
-  --sh-property: #0550ae;
-  --sh-entity: #249a97;
-  --sh-jsxliterals: #6266d1;
-  --sh-string: #73747c;
-  --sh-keyword: #2876db;
-  --sh-comment: #a19595;
-}
-
 .remark-product .product-section > .product-card,
 .remark-examples {
   max-width: var(--docs-width);
