@@ -4,6 +4,14 @@ import { indentCode } from './editor'
 import { renderToString } from 'react-dom/server'
 
 describe('Code', () => {
+  it('keeps the empty line after a final newline, like the textarea', () => {
+    const lines = (value: string) =>
+      renderToString(<Editor value={value} />).match(/data-sh-code-line="true"/g)
+    expect(lines('a')).toHaveLength(1)
+    expect(lines('a\n')).toHaveLength(2)
+    expect(lines('a\r\n')).toHaveLength(2)
+  })
+
   it('indents at the caret and preserves it', () => {
     expect(indentCode('const value = 1', 6, 6, '  ')).toEqual({
       value: 'const   value = 1',
@@ -164,6 +172,7 @@ describe('Code', () => {
       [data-sh-editor] textarea {
         resize: none;
         display: block;
+        box-sizing: border-box;
         color: var(--sh-editor-text-color);
         background-color: var(--sh-editor-background-color);
         position: absolute;
@@ -245,7 +254,6 @@ describe('Code', () => {
         border: none;
         box-sizing: border-box;
         width: 100%;
-        padding-right: calc(var(--sh-padding) * 0.5);
         font-family: var(--sh-font-family, inherit);
         font-size: inherit;
         line-height: inherit;
@@ -254,11 +262,19 @@ describe('Code', () => {
       }
       [data-sh-code] .sh__line {
         display: block;
+        box-sizing: border-box;
         width: 100%;
+        padding-right: calc(var(--sh-padding) * 0.5);
         min-height: 1lh;
       }
+      :where([data-sh-code] .sh__line--diff-add) {
+        background-color: var(--sh-line-add-color, rgb(26 156 75 / 15%));
+      }
+      :where([data-sh-code] .sh__line--diff-remove) {
+        background-color: var(--sh-line-remove-color, rgb(217 54 62 / 14%));
+      }
       [data-sh-code] .sh__line[data-highlight] {
-        background-color: var(--sh-line-highlight-color);
+        background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
       }
 
       [data-sh-line-numbers="true"] code {
@@ -343,6 +359,7 @@ describe('Code', () => {
       [data-sh-editor] textarea {
         resize: none;
         display: block;
+        box-sizing: border-box;
         color: var(--sh-editor-text-color);
         background-color: var(--sh-editor-background-color);
         position: absolute;
@@ -424,7 +441,6 @@ describe('Code', () => {
         border: none;
         box-sizing: border-box;
         width: 100%;
-        padding-right: calc(var(--sh-padding) * 0.5);
         font-family: var(--sh-font-family, inherit);
         font-size: inherit;
         line-height: inherit;
@@ -433,11 +449,19 @@ describe('Code', () => {
       }
       [data-sh-code] .sh__line {
         display: block;
+        box-sizing: border-box;
         width: 100%;
+        padding-right: calc(var(--sh-padding) * 0.5);
         min-height: 1lh;
       }
+      :where([data-sh-code] .sh__line--diff-add) {
+        background-color: var(--sh-line-add-color, rgb(26 156 75 / 15%));
+      }
+      :where([data-sh-code] .sh__line--diff-remove) {
+        background-color: var(--sh-line-remove-color, rgb(217 54 62 / 14%));
+      }
       [data-sh-code] .sh__line[data-highlight] {
-        background-color: var(--sh-line-highlight-color);
+        background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
       }
 
       [data-sh-line-numbers="true"] code {
@@ -522,6 +546,7 @@ describe('Code', () => {
       [data-sh-editor] textarea {
         resize: none;
         display: block;
+        box-sizing: border-box;
         color: var(--sh-editor-text-color);
         background-color: var(--sh-editor-background-color);
         position: absolute;
@@ -563,7 +588,6 @@ describe('Code', () => {
         border: none;
         box-sizing: border-box;
         width: 100%;
-        padding-right: calc(var(--sh-padding) * 0.5);
         font-family: var(--sh-font-family, inherit);
         font-size: inherit;
         line-height: inherit;
@@ -572,11 +596,19 @@ describe('Code', () => {
       }
       [data-sh-code] .sh__line {
         display: block;
+        box-sizing: border-box;
         width: 100%;
+        padding-right: calc(var(--sh-padding) * 0.5);
         min-height: 1lh;
       }
+      :where([data-sh-code] .sh__line--diff-add) {
+        background-color: var(--sh-line-add-color, rgb(26 156 75 / 15%));
+      }
+      :where([data-sh-code] .sh__line--diff-remove) {
+        background-color: var(--sh-line-remove-color, rgb(217 54 62 / 14%));
+      }
       [data-sh-code] .sh__line[data-highlight] {
-        background-color: var(--sh-line-highlight-color);
+        background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
       }
 
       [data-sh-line-numbers="true"] code {

@@ -302,9 +302,15 @@ test('built React components preserve layout', { skip: missingBrowser && 'agent-
           }
         }
 
-        for (const width of [240, 390, 600]) {
+        // Pages with and without the common box-sizing reset.
+        for (const [width, css] of [240, 390, 600].flatMap(width => [[width, '* { box-sizing: border-box }'], [width, '']])) {
           render({ width, fontFamily: 'monospace', fontSize: 13, lineHeight: 1.5 },
-            { lineNumbers }, { lineNumbers }, '* { box-sizing: border-box }')
+            { lineNumbers }, { lineNumbers }, css)
+          const edges = read(() => [...document.querySelectorAll('[data-sh=code]')].map(block =>
+            [...block.querySelectorAll('.sh__line')].map(line =>
+              line.getBoundingClientRect().right - block.getBoundingClientRect().right)))
+          assert(edges.flat().every(edge => Math.abs(edge) < 0.5),
+            `Line backgrounds must end at the block edge (width=${width}, reset=${!!css}): ${JSON.stringify(edges)}`)
           const positions = read(() => [...document.querySelectorAll('code > .sh__line:first-child')].map(line => {
             const origin = line.getBoundingClientRect()
             const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT)
@@ -323,7 +329,7 @@ test('built React components preserve layout', { skip: missingBrowser && 'agent-
             return positions
           }))
           assert.equal(positions.length, 2)
-          assert.deepEqual(positions[0], positions[1], `Wrapping must match at width=${width}, lineNumbers=${lineNumbers}`)
+          assert.deepEqual(positions[0], positions[1], `Wrapping must match at width=${width}, lineNumbers=${lineNumbers}, reset=${!!css}`)
 
           const overlayPositions = read(() => {
             // Site styles can load after component styles in a deployed page.
@@ -368,7 +374,7 @@ test('built React components preserve layout', { skip: missingBrowser && 'agent-
           for (let index = 0; index < overlayPositions[0].length; index++) {
             for (const axis of [0, 1]) {
               assert(Math.abs(overlayPositions[0][index][axis] - overlayPositions[1][index][axis]) < 0.5,
-                `Textarea and highlight differ at character ${index}, axis=${axis}, width=${width}, lineNumbers=${lineNumbers}`)
+                `Textarea and highlight differ at character ${index}, axis=${axis}, width=${width}, lineNumbers=${lineNumbers}, reset=${!!css}`)
             }
           }
         }

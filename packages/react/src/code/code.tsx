@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { mapLines } from '../lines'
 import {
   parse,
@@ -246,14 +247,25 @@ export function CodeView({
   )
 }
 
-export function Code({ children, lang, asMarkup = false, ...props }: CodeProps) {
+/** Shows every line of the source, including an empty one after a final newline. */
+export function ExactCode({ children, lang, asMarkup = false, ...props }: CodeProps) {
+  const parsed = useMemo(
+    () => (asMarkup ? null : parse(children, lang)),
+    [asMarkup, children, lang]
+  )
+
   return (
-    <CodeView
-      {...props}
-      asMarkup={asMarkup}
-      parsed={asMarkup ? null : parse(children, lang)}
-    >
+    <CodeView {...props} asMarkup={asMarkup} parsed={parsed}>
       {children}
     </CodeView>
+  )
+}
+
+export function Code({ children, ...props }: CodeProps) {
+  // A final newline ends the last line; it does not start another one.
+  return (
+    <ExactCode {...props}>
+      {props.asMarkup ? children : children.replace(/\r?\n$/, '')}
+    </ExactCode>
   )
 }

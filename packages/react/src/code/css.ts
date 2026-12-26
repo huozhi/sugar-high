@@ -3,6 +3,7 @@ const H = `[data-sh-header]`
 const L = `[data-sh-line-numbers="true"]`
 const FL = `[data-sh-line-numbers="false"]`
 
+// Diff colors use :where() so any existing rule for the public diff classes still wins.
 const BASE_CSS = `\
 ${C} {
   padding: calc(var(--sh-padding) / 2) 0;
@@ -29,7 +30,6 @@ ${C} code {
   border: none;
   box-sizing: border-box;
   width: 100%;
-  padding-right: calc(var(--sh-padding) * 0.5);
   font-family: var(--sh-font-family, inherit);
   font-size: inherit;
   line-height: inherit;
@@ -38,11 +38,19 @@ ${C} code {
 }
 ${C} .sh__line {
   display: block;
+  box-sizing: border-box;
   width: 100%;
+  padding-right: calc(var(--sh-padding) * 0.5);
   min-height: 1lh;
 }
+:where(${C} .sh__line--diff-add) {
+  background-color: var(--sh-line-add-color, rgb(26 156 75 / 15%));
+}
+:where(${C} .sh__line--diff-remove) {
+  background-color: var(--sh-line-remove-color, rgb(217 54 62 / 14%));
+}
 ${C} .sh__line[data-highlight] {
-  background-color: var(--sh-line-highlight-color);
+  background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
 }
 `
 
