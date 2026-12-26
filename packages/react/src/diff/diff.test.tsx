@@ -121,6 +121,14 @@ describe('Diff', () => {
     expect(html).toContain('class="sh__token--entity" style="color:var(--sh-entity)">img</span>')
   })
 
+  it('marks each displayed token once, including context between edits', () => {
+    const seen: string[] = []
+    renderToString(
+      <Diff before={'a\nb\nc\nd'} after={'x\nb\ny\nd'} mark={token => { seen.push(token.value) }} />
+    )
+    expect(seen.sort()).toEqual(['a', 'b', 'c', 'd', 'x', 'y'])
+  })
+
   it('highlights each side on its own', () => {
     // An unclosed comment on the removed side must not swallow the added side.
     const html = renderToString(<Diff lang="css" before={'/* open'} after={'a { color: red }'} />)
