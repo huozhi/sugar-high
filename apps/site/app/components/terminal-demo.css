@@ -14,6 +14,30 @@
   overflow-x: auto;
   font: 14px / 1.7 var(--docs-code-font-family);
 }
+.terminal p code {
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--docs-surface);
+  color: var(--sh-string);
+  font: 13px var(--docs-code-font-family);
+}
+.terminal__usage {
+  position: relative;
+  margin-top: 24px;
+  border-radius: var(--docs-radius);
+  background: var(--docs-surface);
+}
+.terminal__usage pre {
+  margin: 0;
+  padding: 14px 48px 14px 16px;
+  overflow-x: auto;
+  font: 13px / 1.7 var(--docs-code-font-family);
+}
+.terminal__usage code { font: inherit; }
+.terminal__usage .sh__line { display: inline; }
+.terminal__usage .copy-button { position: absolute; top: 8px; right: 8px; }
 @media (max-width: 680px) {
   .terminal__screen { font-size: 12px; }
+  .terminal__usage pre { padding-right: 16px; font-size: 12px; }
+  .terminal__usage .copy-button { top: auto; bottom: 8px; }
 }

@@ -1,7 +1,15 @@
+import { highlight } from 'sugar-high'
 import { ansi } from 'sugar-high/ansi'
 import { parse } from 'sugar-high/core'
 import * as typescript from 'sugar-high/lang/typescript'
+import { CopyButton } from './copy-button'
 import './terminal-demo.css'
+
+const usage = `import { ansi } from 'sugar-high/ansi'
+import { parse } from 'sugar-high/core'
+import * as typescript from 'sugar-high/lang/typescript'
+
+console.log(ansi(parse('const ready = true', typescript)))`
 
 const code = parse(`function total(items: Item[]): number {
   const prices = items.map(i => i.price)
@@ -34,8 +42,12 @@ export default function TerminalDemo() {
   return (
     <section className="terminal" aria-labelledby="terminal-title">
       <h2 id="terminal-title">Terminal Highlights</h2>
-      <p>Color code in your CLI with about 5 KiB and no dependencies. It follows the terminal&rsquo;s own colors, or any Sugar High theme.</p>
+      <p>Color code in your CLI with <code>sugar-high/ansi</code></p>
       <pre className="terminal__screen">{screen}</pre>
+      <div className="terminal__usage">
+        <pre><code dangerouslySetInnerHTML={{ __html: highlight(usage, { lang: 'typescript' }) }} /></pre>
+        <CopyButton codeSnippet={usage} aria-label="Copy terminal example" />
+      </div>
     </section>
   )
 }
