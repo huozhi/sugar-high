@@ -3,8 +3,10 @@ import { mapLines } from '../lines'
 import {
   parse,
   type DisplayOptions,
+  type GeneratedProperties,
   type ParsedCode,
   type ParseOptions,
+  type TokenType,
 } from 'sugar-high/core'
 import { css, HEADER_CSS } from './css'
 import { fontSizeCss, ScopedStyle } from '../style'
@@ -37,6 +39,14 @@ function lineSet(ranges: LineRange[] | undefined, lineCount: number) {
   return lines
 }
 
+export function renderToken(type: TokenType, value: string, properties: GeneratedProperties, index: number) {
+  return (
+    <span data-sh-token-type={type} key={index} {...properties}>
+      {value}
+    </span>
+  )
+}
+
 function generateHighlightedLines(
   parsed: ReturnType<typeof parse>,
   highlightLines: LineRange[] | undefined,
@@ -55,11 +65,7 @@ function generateHighlightedLines(
   return mapLines(
     parsed,
     { cx, mark, markLine },
-    (type, value, properties, index) => (
-      <span data-sh-token-type={type} key={index} {...properties}>
-        {value}
-      </span>
-    ),
+    renderToken,
     (lineProperties, tokens, index) => {
       return (
         <span

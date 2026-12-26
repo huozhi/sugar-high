@@ -126,6 +126,30 @@ One final newline in the source does not add an empty line.
 `lang` takes a canonical Sugar High language name. When omitted, `title` or the legacy
 `extension` prop is resolved through Sugar High's language aliases.
 
+### Show changes with Diff
+
+`Diff` compares two versions of the code and keeps normal syntax highlighting on every line:
+
+```tsx
+import { Diff } from '@sugar-high/react'
+
+<Diff lang="typescript" title="cart.ts" before={oldSource} after={newSource} />
+```
+
+Or pass a unified patch, such as the output of `git diff`. Line numbers come from the patch, `⋯`
+marks skipped lines, and file paths appear only when the patch covers several files:
+
+```tsx
+<Diff lang="typescript" patch={patch} />
+```
+
+With `before` and `after`, all unchanged lines are shown. Changes are found line by line. Hide the
+old and new line numbers with `lineNumbers={false}`. `Diff` also takes `title`, `controls`,
+`wrapLongLines`, `fontSize`, `padding`, `theme`, `cx`, and `mark`, with the same meaning as in `Code`.
+It is also available from `@sugar-high/react/core`, where `lang` is an imported language.
+
+Use `<Code lang="diff">` instead to show patch text exactly as written.
+
 ### Select languages and render on the server
 
 Use `@sugar-high/react/core` when you only need a few languages or want a server-compatible static
@@ -296,8 +320,8 @@ The `--sh-*` variables control both the component frame and syntax tokens; see t
 | `--sh-line-number-color` | Both | unset | Line-number color. |
 | `--sh-line-highlight-color` | Both | translucent text color | Background for lines selected by `highlightLines`. |
 | `--sh-line-dim-opacity` | Code | `0.35` | Opacity of the lines outside `focusLines`. |
-| `--sh-line-add-color` | Both | translucent green | Background for added lines in `lang="diff"`. |
-| `--sh-line-remove-color` | Both | translucent red | Background for removed lines in `lang="diff"`. |
+| `--sh-line-add-color` | Both | translucent green | Background for added lines in `Diff` and `lang="diff"`. |
+| `--sh-line-remove-color` | Both | translucent red | Background for removed lines in `Diff` and `lang="diff"`. |
 
 The editor is a textarea layered over highlighted code. Keep `--sh-editor-text-color` and
 `--sh-editor-background-color` transparent unless deliberately changing that overlay; set the root's
