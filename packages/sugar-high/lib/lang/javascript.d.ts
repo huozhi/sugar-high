@@ -1,2 +1,2 @@
-export const tokenize: typeof tokenizeJavaScript;
-import { tokenize as tokenizeJavaScript } from '../presets/javascript-runtime.js';
+import type { HighlightOptions } from '../presets/javascript-runtime.js';
+export function tokenize(code: string, options: HighlightOptions | undefined): Array<[number, string]>;

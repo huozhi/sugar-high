@@ -32,6 +32,7 @@ export type HighlightOptions = {
 /**
  * @param {string} code
  * @param {HighlightOptions | undefined} options
+ * @param {(code: string) => boolean} [detectTypeScript] Decides when `options.typescript` is unset.
  * @return {Array<[number, string]>}
  */
-export function tokenize(code: string, options: HighlightOptions | undefined): Array<[number, string]>;
+export function tokenize(code: string, options: HighlightOptions | undefined, detectTypeScript?: (code: string) => boolean): Array<[number, string]>;
