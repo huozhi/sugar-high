@@ -1,0 +1,19 @@
+/* The section, title, and code colors are shared with the streaming demo. */
+.terminal p {
+  max-width: 440px;
+  margin: 0 auto 20px;
+  color: var(--docs-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: balance;
+}
+.terminal__screen {
+  display: block;
+  margin: 0;
+  overflow-x: auto;
+  font: 14px / 1.7 var(--docs-code-font-family);
+}
+@media (max-width: 680px) {
+  .terminal__screen { font-size: 12px; }
+}

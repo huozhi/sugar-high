@@ -8,11 +8,25 @@ import { CopyButton } from './copy-button'
 import { ThemeSelect } from './react-themes'
 import './theme-guide.css'
 
-const tabs = ['React', 'CSS', 'Tailwind CSS'] as const
+const tabs = ['React', 'CSS', 'Tailwind CSS', 'Terminal'] as const
 type Mode = 'light' | 'dark'
 
+function paletteName(preset: ThemePreset, mode: Mode) {
+  return preset.colorsDark ? `${preset.id}.${mode}` : preset.id
+}
+
+function terminalExample(preset: ThemePreset, mode: Mode) {
+  return `import { ansi } from 'sugar-high/ansi'
+import { parse } from 'sugar-high/core'
+import * as typescript from 'sugar-high/lang/typescript'
+import { ${preset.id} } from 'sugar-high/themes'
+
+const code = parse(source, typescript)
+console.log(ansi(code, { colors: ${paletteName(preset, mode)} }))`
+}
+
 function reactExample(preset: ThemePreset, mode: Mode) {
-  const theme = preset.colorsDark ? `${preset.id}.${mode}` : preset.id
+  const theme = paletteName(preset, mode)
   return `import { Code } from '@sugar-high/react'
 import { ${preset.id} } from '@sugar-high/react/themes'
 
@@ -30,8 +44,9 @@ export function ThemeGuide({ preset, mode, onThemeChange, onModeChange }: {
   const [tab, setTab] = useState<(typeof tabs)[number]>('React')
   const dark = mode === 'dark'
   const palette = dark && preset.colorsDark ? preset.colorsDark : preset.colors
-  const snippet = tab === 'React'
-    ? reactExample(preset, mode)
+  const script = tab === 'React' || tab === 'Terminal'
+  const snippet = script
+    ? (tab === 'React' ? reactExample : terminalExample)(preset, mode)
     : themeCss(preset, dark, tab === 'Tailwind CSS')
 
   return (
@@ -77,11 +92,13 @@ export function ThemeGuide({ preset, mode, onThemeChange, onModeChange }: {
       </div>
       <div id="theme-example" role="tabpanel" aria-labelledby={`theme-tab-${tabs.indexOf(tab)}`} tabIndex={0}>
         <div className="install-banner__code" style={plateToShVarMap(palette) as CSSProperties}>
-          <Code lang={tab === 'React' ? 'typescript' : 'css'} wrapLongLines={false}>{snippet}</Code>
+          <Code lang={script ? 'typescript' : 'css'} wrapLongLines={false}>{snippet}</Code>
           <CopyButton codeSnippet={snippet} aria-label={`Copy ${preset.label} ${tab} example`} />
         </div>
         {tab === 'React' ? (
           <p>Pass the theme to <code>Code</code> or <code>Editor</code>.{preset.colorsDark && <> Use <code>{preset.id}</code> to follow the CSS color scheme.</>}</p>
+        ) : tab === 'Terminal' ? (
+          <p>Leave out <code>colors</code> to use the terminal&rsquo;s own colors.</p>
         ) : (
           <p>Apply <code>{preset.className}</code> to your code wrapper.
             {tab === 'Tailwind CSS' && <> <a href="/themes/sugar-high.tailwind.css" download>Download the Tailwind variable recipe</a>.</>}

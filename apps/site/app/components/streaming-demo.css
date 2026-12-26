@@ -1,18 +1,4 @@
-.streaming {
-  position: relative;
-  max-width: calc(var(--docs-width) + 48px);
-  margin: 56px auto;
-  padding: 0 24px;
-  color: #354150;
-}
-.streaming h2 {
-  margin: 0 0 12px;
-  text-align: center;
-  font-size: clamp(26px, 4vw, 36px);
-  line-height: 1.2;
-  letter-spacing: -.045em;
-}
-.streaming__window {
+.streaming, .terminal {
   --sh-class: #2d5e9d;
   --sh-identifier: #354150;
   --sh-sign: #8996a3;
@@ -22,6 +8,20 @@
   --sh-string: #00a99a;
   --sh-keyword: #f47067;
   --sh-comment: #a19595;
+  position: relative;
+  max-width: calc(var(--docs-width) + 48px);
+  margin: 56px auto;
+  padding: 0 24px;
+  color: #354150;
+}
+:is(.streaming, .terminal) h2 {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.2;
+  letter-spacing: -.045em;
+}
+.streaming__window {
   --line-height: 1.7em;
   /* One sample, plus the blank line above it where older code fades out. */
   height: calc(10.5 * var(--line-height));
@@ -57,7 +57,7 @@
   from { opacity: 0; }
 }
 @media (max-width: 680px) {
-  .streaming { margin: 48px auto; padding: 0 20px; }
+  .streaming, .terminal { margin: 48px auto; padding: 0 20px; }
   .streaming__window {
     font-size: 12px;
     /* The page margin is too narrow for the signs, so the bands start at the screen edge. */

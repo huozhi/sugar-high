@@ -118,7 +118,7 @@ export default function StreamingDemo() {
 
   return (
     <section className="streaming" ref={sectionRef} aria-labelledby="streaming-title">
-      <h2 id="streaming-title">Made for streaming</h2>
+      <h2 id="streaming-title">Streaming Friendly</h2>
       <div className="streaming__window" role="img" aria-label="Code highlighted while it streams in, then a diff of a requested edit">
         <div className="streaming__track" style={{ '--line': lines } as React.CSSProperties}>
           {shown.map(id => {
