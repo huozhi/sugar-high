@@ -34,6 +34,19 @@ describe('ansi', () => {
     )
   })
 
+  it('accepts foreground codes with byte-sized palette indexes and RGB channels', () => {
+    for (const keyword of [30, 37, 39, 90, 97, '38;5;255', '38;2;0;128;255']) {
+      expect(typed('const', { colors: { keyword } })).toBe(`\x1b[${keyword}mconst\x1b[39m`)
+    }
+    expect(typed('const', { colors: { keyword: '38:2::1:2:3' } })).toBe('\x1b[38;2;1;2;3mconst\x1b[39m')
+  })
+
+  it('rejects styles that a foreground reset cannot undo and malformed colors', () => {
+    for (const keyword of [0, 1, 41, '1;35', '35;4', '38;5;256', '38;2;1;2', '38;2;1;2;300', '38;2;1;2;3;1']) {
+      expect(typed('const x', { colors: { keyword } })).toBe('const x')
+    }
+  })
+
   it('accepts hex colors and theme palettes', () => {
     expect(typed('const a', { colors: { keyword: '#8D85ff', identifier: '#f0a' } })).toBe(
       '\x1b[38;2;141;133;255mconst \x1b[38;2;255;0;170ma\x1b[39m',
