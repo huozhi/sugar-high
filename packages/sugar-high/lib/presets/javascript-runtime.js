@@ -110,8 +110,10 @@ function isTypeAssertion(code, start, end) {
     !/^[^'"`]*<\//.test(tail)
 }
 
-/** Detect `<T, U = ...>(...) => ...` without entering JSX mode. */
-function isTypeParameterListStart(code, end) {
+/** Detect `<T extends U>`, `<T, U>`, and `<T>(...) => ...` without entering JSX mode. */
+function isTypeParameterListStart(code, start, end) {
+  // TypeScript also reads these as type parameters in TSX, unlike `<T extends />` and `<T extends={x}>`.
+  if (/^<(?:const\s+)?[\w$]+\s*(?:,|\sextends\s+[^\s=/>])/.test(code.slice(start, end))) return true
   let i = end
   while (isSpace(code, i)) i++
   if (code[i] !== '(') return false
@@ -391,6 +393,15 @@ function tokenize(code, options) {
     ? value === ')' || value === ']'
     : kind < T_SIGN && kind !== T_KEYWORD
 
+  /** Whether `<` follows a value or type name, so it compares or opens type arguments. */
+  const isAfterName = () => {
+    const word = current.trim()
+    // After a dot, a keyword such as `infer` in `z.infer<T>` is only a name.
+    return word
+      ? isCls(word) || isIdentifier(word) && (last[1] === '.' || !hasKeyword(word))
+      : last[1] && last[0] !== T_STRING && isValue(last)
+  }
+
   /** Whether a value ends earlier on this line, so `/` divides it. Comments may come between. */
   const followsValue = () => {
     let i = tokens.length
@@ -483,11 +494,9 @@ function tokenize(code, options) {
 
     // Parse type arguments in JavaScript mode even when surrounded by JSX.
     if (supportsJsx && curr === '<' && !inStringContent() && !inJsxLiterals()) {
-      const lhs = current.trim() || last[1]
-      const followsValue = (isIdentifier(lhs) && !hasKeyword(lhs)) ||
-        isCls(lhs) || lhs === ')' || lhs === ']'
       const end = typeArgumentEnd(code, i, unmatchedTypeArguments)
-      if (end > i && (followsValue || isTypeParameterListStart(code, end) ||
+      if (end > i && (isAfterName() || (current.trim() || last[1]) === 'function' ||
+        isTypeParameterListStart(code, i, end) ||
         isTs && isTypeAssertion(code, i, end))) {
         append()
         for (const [kind, value] of tokenize(code.slice(i, end), {
@@ -615,11 +624,7 @@ function tokenize(code, options) {
         !inStringContent() && !inJsxLiterals() && !inRegexQuotes()) {
       let j = i - 1
       while (j >= 0 && isSpace(code, j)) j--
-      const [kind, value] = last
-      const word = current && !isSpaces(current) && isIdentifier(current)
-      const followsValue = isCls(current) || current === 'true' || current === 'false' ||
-        (word ? !hasKeyword(current) : kind === T_IDENTIFIER || kind === T_CLS_NUMBER ||
-          (kind === T_SIGN && (value === ')' || value === ']')))
+      const followsValue = isAfterName() || current === 'true' || current === 'false'
       if (!followsValue || j < 0 || !/[$\w\])]/.test(code[j])) {
         append()
         if (next === '/') __jsxTag = 2
