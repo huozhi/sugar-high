@@ -47,6 +47,20 @@ import * as typescript from 'sugar-high/lang/typescript'
 console.log(ansi(parse('const ready = true', typescript)))
 ```
 
+### `sugar-high/themes`
+
+Theme data without CSS or React, for `ansi()` and `@sugar-high/react`. Unused themes are not bundled.
+
+```js
+import { taffy } from 'sugar-high/themes'
+
+taffy.dark.keyword // '#ffada8'
+```
+
+Exports `taffy`, `vercel`, `vscode`, `oneDarkPro`, `monokai`, `minimal`, `gruvbox`,
+`tokyoNight`, `nordLight`, and `softMinimal`, plus the `Theme` and `ThemePalette` types. `nordLight` and
+`softMinimal` are single light palettes; the others have `light` and `dark` palettes.
+
 ### Advanced: `sugar-high/lang`
 
 `lang(input)` normalizes a canonical name, filename extension, or common fence alias to the
@@ -267,12 +281,16 @@ from the syntax-tree `type: 'element'` field.
 From `sugar-high/ansi`. Converts parsed code to text with ANSI colors. Every line resets its own
 color, so lines can be cut, padded, or redrawn separately.
 
-`colors` sets the foreground color of each token type as an SGR value. An empty string leaves a type
-uncolored:
+`colors` sets the foreground color of each token type, as a hex color or an SGR value. An empty string
+or any other CSS color leaves a type uncolored:
 
 ```js
-ansi(parsed, { colors: { keyword: '38;2;143;168;201', comment: 32, sign: '' } })
+ansi(parsed, { colors: { keyword: '#8fa8c9', comment: 32, sign: '' } })
 ```
+
+A theme palette works too, such as `{ colors: taffy.dark }` with
+[`sugar-high/themes`](#sugar-highthemes). Only its token colors apply, not its `background`. Hex
+colors need a terminal with 24-bit color.
 
 By default keywords, strings, classes, properties, entities, and comments use the terminal's palette.
 Control characters other than tabs are replaced with visible symbols. The function always adds

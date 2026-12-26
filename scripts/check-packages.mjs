@@ -52,6 +52,7 @@ overrides:
 import { highlight } from 'sugar-high'
 import { generate, parse, render, tokenize, SugarHigh } from 'sugar-high/core'
 import { ansi } from 'sugar-high/ansi'
+import { taffy as coreTaffy } from 'sugar-high/themes'
 import { lang, languages } from 'sugar-high/lang'
 import { Code, Editor } from '@sugar-high/react'
 import { taffy, vercel } from '@sugar-high/react/themes'
@@ -64,6 +65,7 @@ if (generate(parse('value'))[0].children[0].tokenType !== 'identifier') throw ne
 if (!tokenize('value').length || !SugarHigh.TokenMap.size) throw new Error('low-level core')
 if (lang('py') !== 'python' || !languages.length) throw new Error('language exports')
 if (!Editor || !Code || remarkSugarHigh !== remarkHighlight) throw new Error('integration exports')
+if (taffy !== coreTaffy) throw new Error('shared themes')
 if (taffy.dark.background !== '#25272d') throw new Error('React theme exports')
 if (vercel.light.keyword !== '#c41562') throw new Error('Vercel theme export')
 `)
@@ -72,6 +74,7 @@ if (vercel.light.keyword !== '#c41562') throw new Error('Vercel theme export')
 import { highlight, type HighlightOptions, type LanguageName } from 'sugar-high'
 import { generate, parse, render, tokenize, SugarHigh } from 'sugar-high/core'
 import { ansi } from 'sugar-high/ansi'
+import { gruvbox, nordLight, type Theme as CoreTheme, type ThemePalette } from 'sugar-high/themes'
 import { lang, languages } from 'sugar-high/lang'
 import * as html from 'sugar-high/lang/html'
 import * as javascript from 'sugar-high/lang/javascript'
@@ -89,6 +92,10 @@ const options: HighlightOptions = { lang: language, cx: { keyword: 'bold' } }
 highlight('const ready = true', options)
 render(parse('value'))
 ansi(parse('value'), { colors: { keyword: 35, string: '38;5;2' } })
+ansi(parse('value'), { colors: gruvbox.dark })
+ansi(parse('value'), { colors: nordLight })
+// @ts-expect-error Choose the light or dark palette.
+ansi(parse('value'), { colors: gruvbox })
 parse('const x = 1', javascript)
 parse('<p>Hello</p>', html)
 parse('<script>let count = 0</script>', svelte)
@@ -105,9 +112,10 @@ const core: ComponentProps<typeof CoreCode> = { children, lang: python, id: 'exa
 // @ts-expect-error Only the root Code entry accepts a language name.
 const invalid: ComponentProps<typeof CoreCode>['lang'] = 'python'
 const customTheme: Theme = { background: '#fff', foreground: '#111', keyword: '#f00' }
-customTheme
-taffy
-vercel
+const coreTheme: CoreTheme = customTheme
+const palette: ThemePalette = taffy.dark
+const keyword: string = palette.keyword ?? taffy.dark.keyword
+const caret: string = vercel.light.caret
 remarkSugarHigh
 remarkHighlight
 `)
