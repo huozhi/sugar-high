@@ -16,8 +16,7 @@ export type Hunk = {
 const MAX_EDITS = 2000
 
 export const splitLines = (code: string) => {
-  const text = code.replace(/\r?\n$/, '')
-  return text ? text.split(/\r?\n/) : []
+  return code ? code.replace(/\r?\n$/, '').split(/\r?\n/) : []
 }
 
 /** Shortest line edit (Myers), listing removed lines before added lines in each change. */
