@@ -186,18 +186,17 @@ function tokenize(code, options, detectTypeScript) {
     if (inJsxText()) return T_JSX_LITERALS
     if (quote || inTemplate()) return T_STRING
 
-    if (!isWord(token)) {
-      return Signs.includes(token) ? T_SIGN
-        : isSpaces(token) ? T_SPACE : T_STRING
-    }
-
     const word = caseInsensitive ? token.toLowerCase() : token
     const afterDot = last[1] === '.'
-    return typeKeywords?.has(word) ? afterDot ? T_IDENTIFIER : T_CLS_NUMBER
-      : hasKeyword(word) ? afterDot ? T_IDENTIFIER : T_KEYWORD
-      : isCls(token) ? jsxTag && !jsxTagExpr ? T_IDENTIFIER : T_CLS_NUMBER
-      : afterDot && isIdentifier(beforeLast[1]) ? T_PROPERTY
-      : isSpaces(token) ? T_SPACE : T_IDENTIFIER // Such as a no-break space.
+    if (typeKeywords?.has(word)) return afterDot ? T_IDENTIFIER : T_CLS_NUMBER
+    // Only custom keywords can hold punctuation.
+    if ((keywords || isWord(word)) && hasKeyword(word)) return afterDot ? T_IDENTIFIER : T_KEYWORD
+    // Past ASCII, a pending word may hold spaces, such as a no-break space.
+    if (token < '\x80' ? !isWord(token) : isSpaces(token) || !isIdentifier(token)) {
+      return Signs.includes(token) ? T_SIGN : isSpaces(token) ? T_SPACE : T_STRING
+    }
+    return isCls(token) ? jsxTag && !jsxTagExpr ? T_IDENTIFIER : T_CLS_NUMBER
+      : afterDot && isIdentifier(beforeLast[1]) ? T_PROPERTY : T_IDENTIFIER
   }
 
   /**
@@ -416,7 +415,7 @@ function tokenize(code, options, detectTypeScript) {
         continue
       }
       // `=` in property=<value>
-      if (next === '=' && isWord(curr)) {
+      if (next === '=' && !isSpaces(curr)) {
         if (isSpaces(current)) append()
         if (isIdentifier(current + curr)) {
           append(T_PROPERTY, current + curr)

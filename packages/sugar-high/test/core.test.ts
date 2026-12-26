@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { highlight } from 'sugar-high'
 import { generate, parse, render, tokenize, type DisplayOptions } from 'sugar-high/core'
 import * as css from '../lib/lang/css.js'
+import * as html from '../lib/lang/html.js'
 import * as javascript from '../lib/lang/javascript.js'
 import * as markdown from '../lib/lang/markdown.js'
 import * as python from '../lib/lang/python.js'
@@ -101,6 +102,21 @@ describe('composable core export', () => {
     })
 
     expect([...starts]).toEqual(expected)
+  })
+
+  it('matches custom JavaScript keywords that hold punctuation', () => {
+    expect(tokenize('@a', { ...javascript, keywords: new Set(['@']) })).toEqual([[1, '@'], [0, 'a']])
+    expect(tokenize('@a', { ...javascript, typeKeywords: new Set(['@']) })).toEqual([[3, '@'], [0, 'a']])
+  })
+
+  it('treats no-break spaces after a dot as spaces', () => {
+    expect(tokenize('a. \u00a0 b()', javascript)).toEqual([
+      [0, 'a'], [7, '.'], [10, ' '], [10, '\u00a0 '], [4, 'b'], [7, '('], [7, ')'],
+    ])
+  })
+
+  it('keeps every slash before a self-closing tag ends', () => {
+    expect(render(parse('<a.b//>', html)).replace(/<[^>]+>/g, '')).toBe('&lt;a.b//&gt;')
   })
 
   it('composes TypeScript with TSX as one preset', () => {
