@@ -2,11 +2,15 @@ import results from '../../../../docs/benchmark-results.json'
 import './benchmarks.css'
 
 const metrics = [
-  ...(['gzip', 'minified'] as const).map(metric => ({
-    id: metric,
-    label: metric === 'gzip' ? 'Gzip · KiB' : 'Minified · KiB',
+  ...([
+    { id: 'gzip', label: 'Gzip · KiB', bundles: results.bundles.results, metric: 'gzip' },
+    { id: 'gzip-jsx', label: 'Gzip with JSX · KiB', bundles: results.bundles.tsx, metric: 'gzip' },
+    { id: 'minified', label: 'Minified · KiB', bundles: results.bundles.results, metric: 'minified' },
+  ] as const).map(({ id, label, bundles, metric }) => ({
+    id,
+    label,
     values: results.engines.map(engine => {
-      const value = results.bundles.results.find(bundle => bundle.engine === engine.id)?.[metric]
+      const value = bundles.find(bundle => bundle.engine === engine.id)?.[metric]
       return value === undefined ? undefined : value / 1024
     }),
   })),

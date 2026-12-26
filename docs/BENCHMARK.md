@@ -93,6 +93,10 @@ theme CSS, source maps, and application code. Required grammar dependencies are 
 - PrismJS: core plus C-like, JavaScript, and TypeScript grammars.
 - highlight.js: core plus the TypeScript grammar.
 
+Sugar High's TypeScript includes JSX, but the other two selections do not highlight it. The
+"Gzip with JSX" row adds what each library needs: the markup, JSX, and TSX grammars for PrismJS, and
+the XML grammar for highlight.js.
+
 These sizes describe selective imports, not each package's default entry or its full language
 catalog. Timing uses the existing public highlighting calls (Sugar High's root API, Prism's
 `highlight`, and highlight.js with an explicit language). The bundle exports are smoke-checked

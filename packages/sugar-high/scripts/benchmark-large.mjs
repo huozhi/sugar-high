@@ -215,7 +215,7 @@ function installComparisons() {
 
 async function measureBundles(directory) {
   const sugar = fileURLToPath(new URL('../lib/', import.meta.url))
-  const entries = {
+  const typescript = {
     'sugar-high': `
       import { parse, render } from ${JSON.stringify(join(sugar, 'core.js'))}
       import * as typescript from ${JSON.stringify(join(sugar, 'lang/typescript.js'))}
@@ -235,19 +235,50 @@ async function measureBundles(directory) {
       export const highlight = source => hljs.highlight(source, { language: 'typescript', ignoreIllegals: true }).value
     `,
   }
-  const bun = process.env.BUN_BIN || 'bun'
-  const bundles = []
-  for (const engine of engines) {
-    const entry = join(directory, `${engine.id}-entry.js`)
-    const output = join(directory, `${engine.id}-bundle.mjs`)
-    writeFileSync(entry, entries[engine.id])
-    execFileSync(bun, ['build', entry, '--bundle', '--minify', '--target=browser', `--outfile=${output}`], { stdio: 'pipe' })
-    const bundled = readFileSync(output)
-    const { highlight } = await import(pathToFileURL(output).href)
-    if (!highlight(sourceBlock(0)).includes('<span')) throw new Error(`${engine.id} bundle did not highlight TypeScript`)
-    bundles.push({ engine: engine.id, minified: bundled.byteLength, gzip: gzipSync(bundled, { level: 9 }).byteLength })
+  // Sugar High's TypeScript includes JSX. The other libraries need more grammars for it.
+  const tsx = {
+    'sugar-high': typescript['sugar-high'],
+    'prismjs': `
+      import Prism from 'prismjs/components/prism-core.js'
+      import 'prismjs/components/prism-markup.js'
+      import 'prismjs/components/prism-clike.js'
+      import 'prismjs/components/prism-javascript.js'
+      import 'prismjs/components/prism-typescript.js'
+      import 'prismjs/components/prism-jsx.js'
+      import 'prismjs/components/prism-tsx.js'
+      export const highlight = source => Prism.highlight(source, Prism.languages.tsx, 'tsx')
+    `,
+    'highlight.js': `
+      import hljs from 'highlight.js/lib/core'
+      import typescript from 'highlight.js/lib/languages/typescript'
+      import xml from 'highlight.js/lib/languages/xml'
+      hljs.registerLanguage('typescript', typescript)
+      hljs.registerLanguage('xml', xml)
+      export const highlight = source => hljs.highlight(source, { language: 'typescript', ignoreIllegals: true }).value
+    `,
   }
-  return { bundler: `Bun ${execFileSync(bun, ['--version'], { encoding: 'utf8' }).trim()}`, language: 'typescript', results: bundles }
+  const bun = process.env.BUN_BIN || 'bun'
+  const measure = async (name, entries, source, expected) => {
+    const bundles = []
+    for (const engine of engines) {
+      const entry = join(directory, `${engine.id}-${name}-entry.js`)
+      const output = join(directory, `${engine.id}-${name}-bundle.mjs`)
+      writeFileSync(entry, entries[engine.id])
+      execFileSync(bun, ['build', entry, '--bundle', '--minify', '--target=browser', `--outfile=${output}`], { stdio: 'pipe' })
+      const bundled = readFileSync(output)
+      const { highlight } = await import(pathToFileURL(output).href)
+      if (!expected.test(highlight(source))) throw new Error(`${engine.id} bundle did not highlight ${name}`)
+      bundles.push({ engine: engine.id, minified: bundled.byteLength, gzip: gzipSync(bundled, { level: 9 }).byteLength })
+    }
+    return bundles
+  }
+  return {
+    bundler: `Bun ${execFileSync(bun, ['--version'], { encoding: 'utf8' }).trim()}`,
+    language: 'typescript',
+    results: await measure('typescript', typescript, sourceBlock(0), /<span/),
+    // The tag name must be highlighted on its own, which plain TypeScript grammars do not do.
+    tsx: await measure('tsx', tsx, 'const card = <article title="Hi">Text</article>', />article<\/span>/),
+  }
 }
 
 async function runBenchmarks(comparisonDirectory) {
@@ -357,8 +388,12 @@ async function runBenchmarks(comparisonDirectory) {
       const matching = results.filter(result => result.targetKiB === size)
       return `| ${formatSize(matching[0].sourceBytes)} | ${engines.map(engine => matching.find(result => result.engine === engine.id).milliseconds.toFixed(2)).join(' | ')} |`
     })
-    const bundleRows = ['minified', 'gzip'].map(metric =>
-      `| ${metric === 'gzip' ? 'Gzip' : 'Minified'} (KiB) | ${engines.map(engine => (bundles.results.find(result => result.engine === engine.id)[metric] / 1024).toFixed(2)).join(' | ')} |`
+    const bundleRows = [
+      ['Minified', bundles.results, 'minified'],
+      ['Gzip', bundles.results, 'gzip'],
+      ['Gzip with JSX', bundles.tsx, 'gzip'],
+    ].map(([label, sizes, metric]) =>
+      `| ${label} (KiB) | ${engines.map(engine => (sizes.find(result => result.engine === engine.id)[metric] / 1024).toFixed(2)).join(' | ')} |`
     )
     const markdown = [
       '<!-- benchmark:start -->',
@@ -371,6 +406,7 @@ async function runBenchmarks(comparisonDirectory) {
       '',
       `Median milliseconds per file; lower is better. ${runs} timed samples after warmup.`,
       'Sizes are TypeScript-only browser bundles, minified with Bun; gzip uses level 9. Theme CSS is excluded.',
+      'Sugar High always includes JSX; the JSX row adds the grammars the other libraries need for it.',
       'Loading and initialization are excluded. Each library highlights the same generated TypeScript',
       'into HTML using an explicit language. Grammars and HTML output differ; this is not a measure',
       'of highlighting quality or browser rendering speed. Results vary by machine and workload.',
@@ -395,6 +431,7 @@ async function runBenchmarks(comparisonDirectory) {
     library: result.engine,
     minified: `${(result.minified / 1024).toFixed(2)} KiB`,
     gzip: `${(result.gzip / 1024).toFixed(2)} KiB`,
+    'gzip with JSX': `${(bundles.tsx.find(bundle => bundle.engine === result.engine).gzip / 1024).toFixed(2)} KiB`,
   })))
   console.log('\nSugar High phases\n')
   console.table(phaseReport)

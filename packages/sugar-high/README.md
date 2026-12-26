@@ -291,18 +291,20 @@ options, and lower-level functions. Upgrading from v1? Read the
 Sugar High, PrismJS, and highlight.js highlighting the same generated TypeScript files:
 
 <!-- benchmark:start -->
-Measured 2026-10-24 with Node v26.5.0, darwin arm64, Apple M4.
+Measured 2026-12-26 with Node v26.13.1, darwin arm64, Apple M4.
 
-| TypeScript | Sugar High 2.6.3 | PrismJS 1.30.0 | highlight.js 11.12.0 |
+| TypeScript | Sugar High 2.9.0 | PrismJS 1.30.0 | highlight.js 11.12.0 |
 | --- | ---: | ---: | ---: |
-| Minified (KiB) | 12.11 | 14.58 | 29.49 |
-| Gzip (KiB) | 5.16 | 5.50 | 11.18 |
-| 11 KiB | 0.53 | 1.19 | 2.13 |
-| 100 KiB | 5.68 | 14.63 | 23.06 |
-| 500 KiB | 36.19 | 91.81 | 120.82 |
+| Minified (KiB) | 12.92 | 14.58 | 29.49 |
+| Gzip (KiB) | 5.61 | 5.50 | 11.18 |
+| Gzip with JSX (KiB) | 5.61 | 7.09 | 11.69 |
+| 11 KiB | 0.57 | 1.11 | 1.92 |
+| 100 KiB | 5.40 | 13.80 | 22.06 |
+| 500 KiB | 32.86 | 87.22 | 113.88 |
 
 Median milliseconds per file; lower is better. 5 timed samples after warmup.
 Sizes are TypeScript-only browser bundles, minified with Bun; gzip uses level 9. Theme CSS is excluded.
+Sugar High always includes JSX; the JSX row adds the grammars the other libraries need for it.
 Loading and initialization are excluded. Each library highlights the same generated TypeScript
 into HTML using an explicit language. Grammars and HTML output differ; this is not a measure
 of highlighting quality or browser rendering speed. Results vary by machine and workload.
