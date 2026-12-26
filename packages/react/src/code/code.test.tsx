@@ -25,6 +25,17 @@ describe('Code', () => {
     expect(html.match(/data-highlight="true"/g)).toHaveLength(1)
   })
 
+  it('marks focused lines and leaves other blocks unchanged', () => {
+    const source = 'one\ntwo\nthree\nfour'
+    const html = renderToString(<Code focusLines={[1, [3, 99]]}>{source}</Code>)
+    expect(html).toContain('data-sh-focus-lines="true"')
+    expect(html.match(/data-focus="true"/g)).toHaveLength(3)
+
+    const plain = renderToString(<Code>{source}</Code>)
+    expect(renderToString(<Code focusLines={[]}>{source}</Code>)).toBe(plain)
+    expect(plain).not.toContain('data-sh-focus-lines="true"')
+  })
+
   it('can disable long-line wrapping', () => {
     const html = renderToString(<Code wrapLongLines={false}>long line</Code>)
 
@@ -112,6 +123,12 @@ describe('Code', () => {
       [data-sh-code] .sh__line[data-highlight] {
         background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
       }
+      [data-sh-code][data-sh-focus-lines] .sh__line {
+        transition: opacity 0.2s;
+      }
+      [data-sh-code][data-sh-focus-lines]:not(:hover) .sh__line:not([data-focus]) {
+        opacity: var(--sh-line-dim-opacity, 0.35);
+      }
 
       [data-sh-line-numbers="true"] code {
         counter-reset: codice-code-line-number;
@@ -185,6 +202,12 @@ describe('Code', () => {
       }
       [data-sh-code] .sh__line[data-highlight] {
         background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
+      }
+      [data-sh-code][data-sh-focus-lines] .sh__line {
+        transition: opacity 0.2s;
+      }
+      [data-sh-code][data-sh-focus-lines]:not(:hover) .sh__line:not([data-focus]) {
+        opacity: var(--sh-line-dim-opacity, 0.35);
       }
 
       [data-sh-line-numbers="true"] code {
@@ -300,6 +323,12 @@ describe('Code', () => {
       [data-sh-code] .sh__line[data-highlight] {
         background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
       }
+      [data-sh-code][data-sh-focus-lines] .sh__line {
+        transition: opacity 0.2s;
+      }
+      [data-sh-code][data-sh-focus-lines]:not(:hover) .sh__line:not([data-focus]) {
+        opacity: var(--sh-line-dim-opacity, 0.35);
+      }
 
       [data-sh-line-numbers="true"] code {
         counter-reset: codice-code-line-number;
@@ -414,6 +443,12 @@ describe('Code', () => {
       [data-sh-code] .sh__line[data-highlight] {
         background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
       }
+      [data-sh-code][data-sh-focus-lines] .sh__line {
+        transition: opacity 0.2s;
+      }
+      [data-sh-code][data-sh-focus-lines]:not(:hover) .sh__line:not([data-focus]) {
+        opacity: var(--sh-line-dim-opacity, 0.35);
+      }
 
       [data-sh-line-numbers="true"] code {
         counter-reset: codice-code-line-number;
@@ -485,6 +520,12 @@ describe('Code', () => {
       }
       [data-sh-code] .sh__line[data-highlight] {
         background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
+      }
+      [data-sh-code][data-sh-focus-lines] .sh__line {
+        transition: opacity 0.2s;
+      }
+      [data-sh-code][data-sh-focus-lines]:not(:hover) .sh__line:not([data-focus]) {
+        opacity: var(--sh-line-dim-opacity, 0.35);
       }
 
       [data-sh-line-numbers="true"] code {

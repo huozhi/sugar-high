@@ -52,6 +52,12 @@ ${C} .sh__line {
 ${C} .sh__line[data-highlight] {
   background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
 }
+${C}[data-sh-focus-lines] .sh__line {
+  transition: opacity 0.2s;
+}
+${C}[data-sh-focus-lines]:not(:hover) .sh__line:not([data-focus]) {
+  opacity: var(--sh-line-dim-opacity, 0.35);
+}
 `
 
 export const HEADER_CSS = `\
