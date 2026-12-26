@@ -1,5 +1,26 @@
 # @sugar-high/react
 
+## 2.6.0
+
+### Minor Changes
+
+- 95308a0: Add `focusLines` to `Code`. It dims every other line until the block is hovered.
+- 1a89243: Add a `Diff` component that shows the changes between `before` and `after`, or a unified `patch`, with syntax highlighting for the code's own language.
+
+### Patch Changes
+
+- 488fca3: Show the added or removed blank line when `Diff` compares an empty file with a file containing just a newline.
+- 108e5a6: Re-export themes from `sugar-high/themes`. `@sugar-high/react/themes` keeps the same names, colors, and types.
+- 4774442: Render unchanged lines in `Diff` only once so `mark` runs once per displayed token per render.
+- f79a5aa: Give `highlightLines` and the added and removed lines of `lang="diff"` visible default colors, keep line backgrounds inside the block and reaching its right edge, stop `Code` from showing an extra empty line for a final newline, and skip parsing again when the code has not changed.
+- Updated dependencies [dad36cc]
+- Updated dependencies [6acd27b]
+- Updated dependencies [2a01e6d]
+- Updated dependencies [108e5a6]
+- Updated dependencies [58352de]
+- Updated dependencies [eeacedd]
+  - sugar-high@2.9.0
+
 ## 2.5.4
 
 ### Patch Changes
