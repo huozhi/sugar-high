@@ -196,6 +196,12 @@ importers:
         specifier: ^3.2.4
         version: 3.2.4(@types/debug@4.1.12)(@types/node@22.12.0)(terser@5.46.1)
 
+  examples/terminal:
+    dependencies:
+      sugar-high:
+        specifier: workspace:*
+        version: link:../../packages/sugar-high
+
   packages/react:
     dependencies:
       sugar-high:

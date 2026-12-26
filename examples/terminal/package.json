@@ -1,0 +1,12 @@
+{
+  "name": "terminal-examples",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "demo": "node demo.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "sugar-high": "workspace:*"
+  }
+}
