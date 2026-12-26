@@ -36,7 +36,19 @@
       "default": "./lib/lang/*.js"
     }
   },
-  "description": "Lightweight, zero-dependency syntax highlighting for popular programming languages",
+  "description": "Lightweight, zero-dependency syntax highlighting for the web and the terminal",
+  "keywords": [
+    "syntax-highlighting",
+    "syntax-highlighter",
+    "highlight",
+    "highlighter",
+    "code",
+    "terminal",
+    "ansi",
+    "cli",
+    "typescript",
+    "jsx"
+  ],
   "files": [
     "lib"
   ],

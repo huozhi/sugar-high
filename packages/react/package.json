@@ -1,7 +1,17 @@
 {
   "name": "@sugar-high/react",
   "version": "2.5.4",
-  "description": "Lightweight React code blocks and editors powered by Sugar High",
+  "description": "Lightweight React code blocks, diffs, and editors powered by Sugar High",
+  "keywords": [
+    "react",
+    "react-component",
+    "syntax-highlighting",
+    "syntax-highlighter",
+    "code-block",
+    "code-editor",
+    "diff",
+    "file-tree"
+  ],
   "author": "huozhi",
   "repository": {
     "type": "git",

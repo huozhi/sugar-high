@@ -20,7 +20,7 @@ All packages publish publicly to npm. npm authentication uses trusted publishing
    ```
 
 3. Open and merge the Changeset PR.
-4. Wait for the `Publish` workflow triggered by the push to `main`. It creates or updates the `Release packages` PR; it does not publish.
+4. Wait for the `Release PR` workflow triggered by the push to `main`. It creates or updates the `ci: release packages` PR; it does not publish.
 5. Review the version PR:
    - package versions are the intended versions;
    - internal `workspace:^` dependencies resolve to the new compatible ranges;
@@ -28,6 +28,12 @@ All packages publish publicly to npm. npm authentication uses trusted publishing
    - the Changeset files are consumed;
    - `docs/package-sizes.json`, shown on the homepage, is refreshed if bundle sizes changed.
 6. Merge the version PR and wait for the `Test` workflow on `main` to pass.
+
+The npm pages show the README from the published version. To include current benchmark results, refresh them after the version PR is merged and merge that change before publishing:
+
+```sh
+pnpm --filter sugar-high benchmark:large --write
+```
 
 For a major release, also run the local benchmark and packed-package checks before publishing:
 
@@ -40,11 +46,11 @@ pnpm check:packages
 
 1. Open **Actions → Publish → Run workflow**.
 2. Select the `main` branch.
-3. Enter `publish` in the confirmation field and run the workflow.
+3. Run the workflow. It starts publishing right away, without a confirmation step.
 4. Confirm that the publish job used npm provenance and completed for every intended package.
 5. Confirm that Changesets pushed a package tag and created a GitHub Release for every package published by the run.
 
-The workflow is guarded so pushes to `main` can only prepare the version PR. Publishing runs only for a manual dispatch whose confirmation is exactly `publish`.
+Publishing is a separate workflow that only runs when started manually. Pushes to `main` can only prepare the version PR.
 
 ## Verify
 
@@ -62,7 +68,9 @@ Then install the published packages in a temporary project and verify the docume
 import { highlight } from 'sugar-high'
 import { parse, generate, render } from 'sugar-high/core'
 import { lang } from 'sugar-high/lang'
-import { Code, Editor } from '@sugar-high/react'
+import { ansi } from 'sugar-high/ansi'
+import { taffy } from 'sugar-high/themes'
+import { Code, Diff, Editor, FileTree } from '@sugar-high/react'
 import remarkSugarHigh from '@sugar-high/remark'
 ```
 

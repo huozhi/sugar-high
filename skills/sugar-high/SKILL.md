@@ -31,13 +31,14 @@ const language = lang('tsx') // 'typescript'
 Do not call `lang()` when the caller already has a canonical name. The highlighter accepts:
 `javascript`, `typescript`, `css`, `python`, `c`, `go`, `java`, `rust`, `json`, `diff`, `shell`,
 `cpp`, `csharp`, `sql`, `html`, `yaml`, `markdown`, `plaintext`, `ruby`, `kotlin`, `swift`,
-`php`, `toml`, `powershell`, `dockerfile`, `graphql`, and `hcl`.
+`php`, `toml`, `powershell`, `dockerfile`, `graphql`, `hcl`, `glsl`, `vue`, `svelte`, `zig`, `lua`,
+and `elixir`.
 
 ## Choose the entry point
 
 - Use `sugar-high` for the standard, one-step highlighter with all built-in languages.
-- Use `@sugar-high/react` for React `<Code>` blocks, the textarea-overlay `<Editor>`, or a
-  navigable `<FileTree>`.
+- Use `@sugar-high/react` for React `<Code>` blocks, a `<Diff>` of two versions or a patch, the
+  textarea-overlay `<Editor>`, or a navigable `<FileTree>`.
 - Use `@sugar-high/remark` to highlight fenced Markdown code blocks.
 - Use `sugar-high/core` only when the caller needs to compose parsing and rendering or selectively
   imports language configurations for bundle size.
