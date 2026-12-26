@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, forwardRef } from 'react'
 import { CodeHeader, getExtension, getLineNumbersWidth } from '../code/code'
-import { Code } from '../code/default'
+import { ExactCode } from '../code/default'
 import { fontSizeCss, ScopedStyle } from '../style'
 import { themeStyle, type Theme } from '../theme'
 import { css } from './css'
@@ -107,7 +107,7 @@ export type EditorProps = {
 } & Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'>
 
 type EditorCodeProps = Pick<
-  React.ComponentProps<typeof Code>,
+  React.ComponentProps<typeof ExactCode>,
   | 'children'
   | 'title'
   | 'extension'
@@ -149,7 +149,7 @@ const EditorImpl = forwardRef<HTMLDivElement, EditorInternalProps>(function Edit
     textareaProps,
     indent = '  ',
     theme,
-    codeComponent: CodeComponent = Code,
+    codeComponent: CodeComponent = ExactCode,
     style,
     ...props
   }: EditorInternalProps,

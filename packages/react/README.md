@@ -112,6 +112,8 @@ skips if the CLI is absent.
 </Code>
 ```
 
+One final newline in the source does not add an empty line.
+
 `lang` takes a canonical Sugar High language name. When omitted, `title` or the legacy
 `extension` prop is resolved through Sugar High's language aliases.
 
@@ -283,7 +285,9 @@ The `--sh-*` variables control both the component frame and syntax tokens; see t
 | `--sh-control-color` | Both | unset | Header control-dot color. |
 | `--sh-title-color` | Both | unset | Header filename color. |
 | `--sh-line-number-color` | Both | unset | Line-number color. |
-| `--sh-line-highlight-color` | Both | unset | Background for lines selected by `highlightLines`. |
+| `--sh-line-highlight-color` | Both | translucent text color | Background for lines selected by `highlightLines`. |
+| `--sh-line-add-color` | Both | translucent green | Background for added lines in `lang="diff"`. |
+| `--sh-line-remove-color` | Both | translucent red | Background for removed lines in `lang="diff"`. |
 
 The editor is a textarea layered over highlighted code. Keep `--sh-editor-text-color` and
 `--sh-editor-background-color` transparent unless deliberately changing that overlay; set the root's

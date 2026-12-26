@@ -54,6 +54,7 @@ ${R} [data-sh-content] {
 ${R} textarea {
   resize: none;
   display: block;
+  box-sizing: border-box;
   color: var(--sh-editor-text-color);
   background-color: var(--sh-editor-background-color);
   position: absolute;

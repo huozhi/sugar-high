@@ -45,6 +45,24 @@ describe('Code', () => {
     expect(html.match(/data-highlight="true"/g)).toHaveLength(2)
   })
 
+  it.each(['a\nb\n', 'a\r\nb\r\n'])('does not add a line for the final newline in %j', (code) => {
+    const lines = (source: string) =>
+      renderToString(<Code lineNumbers>{source}</Code>).match(/data-sh-code-line="true"/g)
+    expect(lines(code)).toHaveLength(2)
+    expect(lines(code + '\n')).toHaveLength(3)
+  })
+
+  it('has visible default colors for highlighted and diff lines', () => {
+    const html = renderToString(<Code lang="diff">{'-old\n+new'}</Code>)
+    expect(html).toContain('class="sh__line sh__line--diff-remove"')
+    expect(html).toContain('class="sh__line sh__line--diff-add"')
+    // Zero specificity, so existing rules for these classes keep winning.
+    expect(html).toContain(':where([data-sh-code] .sh__line--diff-add)')
+    expect(html).toContain('var(--sh-line-add-color, ')
+    expect(html).toContain('var(--sh-line-remove-color, ')
+    expect(html).toContain('var(--sh-line-highlight-color, ')
+  })
+
   it('default props', () => {
     expect(renderToString(<Code>test</Code>)).toMatchInlineSnapshot(`
       "<style data-precedence="default" data-href="sugar-high-react-code">[data-sh-code] {
@@ -72,7 +90,6 @@ describe('Code', () => {
         border: none;
         box-sizing: border-box;
         width: 100%;
-        padding-right: calc(var(--sh-padding) * 0.5);
         font-family: var(--sh-font-family, inherit);
         font-size: inherit;
         line-height: inherit;
@@ -81,11 +98,19 @@ describe('Code', () => {
       }
       [data-sh-code] .sh__line {
         display: block;
+        box-sizing: border-box;
         width: 100%;
+        padding-right: calc(var(--sh-padding) * 0.5);
         min-height: 1lh;
       }
+      :where([data-sh-code] .sh__line--diff-add) {
+        background-color: var(--sh-line-add-color, rgb(26 156 75 / 15%));
+      }
+      :where([data-sh-code] .sh__line--diff-remove) {
+        background-color: var(--sh-line-remove-color, rgb(217 54 62 / 14%));
+      }
       [data-sh-code] .sh__line[data-highlight] {
-        background-color: var(--sh-line-highlight-color);
+        background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
       }
 
       [data-sh-line-numbers="true"] code {
@@ -139,7 +164,6 @@ describe('Code', () => {
         border: none;
         box-sizing: border-box;
         width: 100%;
-        padding-right: calc(var(--sh-padding) * 0.5);
         font-family: var(--sh-font-family, inherit);
         font-size: inherit;
         line-height: inherit;
@@ -148,11 +172,19 @@ describe('Code', () => {
       }
       [data-sh-code] .sh__line {
         display: block;
+        box-sizing: border-box;
         width: 100%;
+        padding-right: calc(var(--sh-padding) * 0.5);
         min-height: 1lh;
       }
+      :where([data-sh-code] .sh__line--diff-add) {
+        background-color: var(--sh-line-add-color, rgb(26 156 75 / 15%));
+      }
+      :where([data-sh-code] .sh__line--diff-remove) {
+        background-color: var(--sh-line-remove-color, rgb(217 54 62 / 14%));
+      }
       [data-sh-code] .sh__line[data-highlight] {
-        background-color: var(--sh-line-highlight-color);
+        background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
       }
 
       [data-sh-line-numbers="true"] code {
@@ -246,7 +278,6 @@ describe('Code', () => {
         border: none;
         box-sizing: border-box;
         width: 100%;
-        padding-right: calc(var(--sh-padding) * 0.5);
         font-family: var(--sh-font-family, inherit);
         font-size: inherit;
         line-height: inherit;
@@ -255,11 +286,19 @@ describe('Code', () => {
       }
       [data-sh-code] .sh__line {
         display: block;
+        box-sizing: border-box;
         width: 100%;
+        padding-right: calc(var(--sh-padding) * 0.5);
         min-height: 1lh;
       }
+      :where([data-sh-code] .sh__line--diff-add) {
+        background-color: var(--sh-line-add-color, rgb(26 156 75 / 15%));
+      }
+      :where([data-sh-code] .sh__line--diff-remove) {
+        background-color: var(--sh-line-remove-color, rgb(217 54 62 / 14%));
+      }
       [data-sh-code] .sh__line[data-highlight] {
-        background-color: var(--sh-line-highlight-color);
+        background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
       }
 
       [data-sh-line-numbers="true"] code {
@@ -353,7 +392,6 @@ describe('Code', () => {
         border: none;
         box-sizing: border-box;
         width: 100%;
-        padding-right: calc(var(--sh-padding) * 0.5);
         font-family: var(--sh-font-family, inherit);
         font-size: inherit;
         line-height: inherit;
@@ -362,11 +400,19 @@ describe('Code', () => {
       }
       [data-sh-code] .sh__line {
         display: block;
+        box-sizing: border-box;
         width: 100%;
+        padding-right: calc(var(--sh-padding) * 0.5);
         min-height: 1lh;
       }
+      :where([data-sh-code] .sh__line--diff-add) {
+        background-color: var(--sh-line-add-color, rgb(26 156 75 / 15%));
+      }
+      :where([data-sh-code] .sh__line--diff-remove) {
+        background-color: var(--sh-line-remove-color, rgb(217 54 62 / 14%));
+      }
       [data-sh-code] .sh__line[data-highlight] {
-        background-color: var(--sh-line-highlight-color);
+        background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
       }
 
       [data-sh-line-numbers="true"] code {
@@ -418,7 +464,6 @@ describe('Code', () => {
         border: none;
         box-sizing: border-box;
         width: 100%;
-        padding-right: calc(var(--sh-padding) * 0.5);
         font-family: var(--sh-font-family, inherit);
         font-size: inherit;
         line-height: inherit;
@@ -427,11 +472,19 @@ describe('Code', () => {
       }
       [data-sh-code] .sh__line {
         display: block;
+        box-sizing: border-box;
         width: 100%;
+        padding-right: calc(var(--sh-padding) * 0.5);
         min-height: 1lh;
       }
+      :where([data-sh-code] .sh__line--diff-add) {
+        background-color: var(--sh-line-add-color, rgb(26 156 75 / 15%));
+      }
+      :where([data-sh-code] .sh__line--diff-remove) {
+        background-color: var(--sh-line-remove-color, rgb(217 54 62 / 14%));
+      }
       [data-sh-code] .sh__line[data-highlight] {
-        background-color: var(--sh-line-highlight-color);
+        background-color: var(--sh-line-highlight-color, color-mix(in srgb, currentColor 9%, transparent));
       }
 
       [data-sh-line-numbers="true"] code {
