@@ -1,5 +1,19 @@
 # sugar-high
 
+## 2.9.0
+
+### Minor Changes
+
+- 108e5a6: Add `sugar-high/themes`, the theme data that was only available from the React package. `ansi()` also accepts hex colors, so a theme palette can color terminal output: `ansi(parsed, { colors: taffy.dark })`.
+- 58352de: Add `sugar-high/ansi` to color parsed code for terminals. It has no dependencies, includes no languages, and shows control characters in the source instead of sending them to the terminal.
+
+### Patch Changes
+
+- dad36cc: Highlight `<script>` and `<style>` contents in HTML, Vue, and Svelte before their closing tag arrives, so streamed code no longer changes color when the block closes.
+- 6acd27b: Limit `ansi()` colors to foreground codes so bold and background styles cannot carry over to subsequent terminal output.
+- 2a01e6d: Stop coloring JavaScript and TypeScript object keys, fields, and parameters as keywords when they share a keyword's name, such as `type` in `{ type: 'module' }`.
+- eeacedd: Keep highlighting correct after TypeScript generics such as `z.infer<typeof schema>`, `function <T>() {}`, and `{ <K extends string>(key: K): void }`. They were read as JSX tags, so the code after them could lose its colors.
+
 ## 2.8.2
 
 ### Patch Changes
