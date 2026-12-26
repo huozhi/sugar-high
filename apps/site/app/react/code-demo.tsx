@@ -1,63 +1,53 @@
 'use client'
 
 import { useState } from 'react'
-import type { LanguageName } from 'sugar-high'
-import { LanguageScroller } from '../components/language-scroller'
-import { LANGUAGE_EXAMPLES } from '../language-examples'
 import { ThemedCode } from '../components/react-themes'
-import { Switch } from './switch'
+import { DemoCard, Setting } from './demo-card'
 
-// The example shows the props that render it.
-function codeBlockExample(typed: boolean, focus: boolean) {
-  return `import { Code } from '@sugar-high/react'
-import { taffy } from '@sugar-high/react/themes'
+const source = `function Greeting({ name }) {
+  const hi = greet(new Date())
 
-export function Preview({ source }${typed ? ': { source: string }' : ''}) {
   return (
-    <section>
-      <Code
-        title="example.js"
-        lang="javascript"
-        theme={taffy}
-        controls
-        lineNumbers
-        ${focus ? 'focusLines={[[7, 16]]}' : 'highlightLines={[[7, 16]]}'}
-      >
-        {source}
-      </Code>
-    </section>
+    <p className="greeting">
+      {hi}, {name}!
+    </p>
   )
 }`
-}
 
 export function CodeDemo() {
-  const [language, setLanguage] = useState<LanguageName>('typescript')
+  const [lineNumbers, setLineNumbers] = useState(true)
+  const [highlight, setHighlight] = useState(true)
   const [focus, setFocus] = useState(false)
-  const isJavaScript = language === 'javascript' || language === 'typescript'
-  const source = isJavaScript ? codeBlockExample(language === 'typescript', focus) : LANGUAGE_EXAMPLES[language]
-  const lines: [number, number][] = isJavaScript ? [[7, 16]] : focus ? [[1, 3]] : language === 'diff' ? [] : [[1, 1]]
+  const props = [
+    lineNumbers && ' lineNumbers',
+    highlight && ' highlightLines={[2]}',
+    focus && ' focusLines={[[4, 8]]}',
+  ].filter(Boolean).join('')
 
   return (
-    <div className="react-code-demo">
-      <LanguageScroller initialLanguage="typescript" onChange={setLanguage} />
-      <div className="product-card">
-        <div className="product-card__bar">
-          <Switch label="Marked lines" options={['highlight', 'focus']} value={focus ? 'focus' : 'highlight'}
-            onChange={value => setFocus(value === 'focus')} />
+    <DemoCard
+      title="greeting.jsx"
+      className="react-code-demo"
+      settings={
+        <div className="react-demo__settings">
+          <Setting label="line numbers" checked={lineNumbers} onChange={setLineNumbers} />
+          <Setting label="highlight" checked={highlight} onChange={setHighlight} />
+          <Setting label="focus" checked={focus} onChange={setFocus} />
         </div>
-        <div className="react-code-scroll" key={language} tabIndex={0} role="region" aria-label={`${language} code example`}>
-          <ThemedCode
-            className="react-code-preview"
-            lang={language}
-            lineNumbers
-            padding="8px"
-            wrapLongLines={false}
-            {...(focus ? { focusLines: lines } : { highlightLines: lines })}
-          >
-            {source}
-          </ThemedCode>
-        </div>
-      </div>
-    </div>
+      }
+    >
+      <ThemedCode
+        lang="javascript"
+        padding="8px"
+        lineNumbers={lineNumbers}
+        highlightLines={highlight ? [2] : undefined}
+        focusLines={focus ? [[4, 8]] : undefined}
+      >
+        {source}
+      </ThemedCode>
+      <ThemedCode className="react-usage" lang="javascript">
+        {`<Code${props}>\n  {source}\n</Code>`}
+      </ThemedCode>
+    </DemoCard>
   )
 }

@@ -62,12 +62,6 @@
   font-size: 13px;
 }
 
-.react-style-example[data-sh-code] {
-  margin-bottom: 12px;
-  border-radius: var(--docs-radius);
-  overflow: hidden;
-}
-
 .react-theme-picker__mode.live-editor__appearance-toggle {
   width: 40px;
   height: 40px;

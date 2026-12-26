@@ -25,25 +25,6 @@
   margin-inline: auto;
 }
 
-.react-api__component + .react-api__component {
-  margin-top: 42px;
-}
-
-.react-api__component h3 {
-  margin: 0 0 12px;
-  font-size: 1rem;
-  font-family: var(--docs-code-font-family);
-}
-
-.react-api__component .react-api__plain {
-  font-family: inherit;
-}
-
-.react-api__table-wrap {
-  max-width: 100%;
-  overflow-x: auto;
-}
-
 .react-api table {
   width: 100%;
   border-collapse: collapse;
@@ -172,19 +153,6 @@
   transform: rotate(-45deg);
 }
 
-.react-code-preview[data-codice-code] {
-  --sh-line-number-color: #a4a4a4;
-  --sh-line-highlight-color: #dff1ff;
-  padding: 0;
-  background: #f6f6f6;
-  color: #354150;
-}
-
-.react-code-preview .sh__line [data-codice-code-line-number] {
-  position: static;
-  vertical-align: baseline;
-}
-
 .react-product [data-highlight] {
   background: #dff1ff;
 }
@@ -211,32 +179,6 @@
   box-shadow: 0 8px 26px rgb(53 65 80 / 9%);
 }
 
-.react-code-demo {
-  width: min(var(--docs-width), 100%);
-  margin-inline: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 12px;
-}
-
-.react-code-scroll {
-  /* Scroll sideways only: vertical scrolling must always move the page. */
-  overflow: auto hidden;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-}
-
-.react-code-scroll:focus-visible {
-  outline: 2px solid var(--demo-muted);
-  outline-offset: -2px;
-}
-
-.react-code-preview .sh__line--diff-meta,
-.react-code-preview .sh__line--diff-hunk {
-  color: color-mix(in srgb, var(--demo-foreground) 78%, var(--demo-background));
-}
-
 .react-demo__files { display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); }
 .react-demo__files [data-sh-file-tree] { border-right: 1px solid color-mix(in srgb, #888 20%, transparent); }
 .react-demo__document { min-width: 0; }
@@ -255,7 +197,7 @@
   letter-spacing: normal;
 }
 
-.react-product .product-section > .filetree-demo { width: min(800px, 100%); }
+.react-product .react-wide > .product-card { width: min(800px, 100%); }
 
 .filetree-demo [data-sh-file-tree] { padding-block: 12px; }
 .filetree-demo [data-sh-file-tree] [role="treeitem"] { min-height: 22px; line-height: 22px; }
@@ -265,30 +207,12 @@
 .react-product [data-sh="editor"] { font: var(--docs-code-font-size)/22px var(--docs-code-font-family); }
 .react-product [data-sh-header] [data-sh-title] { font: 13px/20px var(--docs-code-font-family); }
 
-.react-product .react-theme-picker { margin-block: 36px 0; }
-
 /* The mono tags crowd a proportional ampersand. */
 .react-product h2 code + code { margin-left: .15em; }
 .react-product h2 code:not(:last-child) { margin-right: .15em; }
 
-.react-switch { display: flex; gap: 4px; }
-.react-switch button {
-  height: 24px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  opacity: .65;
-  cursor: pointer;
-}
-.react-switch button:hover { opacity: 1; }
-.react-switch button[aria-pressed='true'] { background: rgb(120 133 146 / 18%); opacity: 1; }
-.react-switch button:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
-
-/* The code that renders the diff above it. */
-.react-product .react-diff-usage { border-top: 1px solid color-mix(in srgb, #888 20%, transparent); }
+/* The code that renders the example above it. */
+.react-product .react-usage { border-top: 1px solid color-mix(in srgb, #888 20%, transparent); }
 
 /* Three columns do not fit on phones: put the purpose under the name and type. */
 @media (max-width: 600px) {
@@ -310,4 +234,20 @@
   .react-api tbody tr > td:last-child { width: 100%; }
   .react-style-variables td br { display: none; }
   .react-style-variables td:nth-child(2) code { margin-left: 6px; }
+}
+
+.react-product section[id] { scroll-margin-top: 16px; }
+.react-product .product-hero p { margin-top: 12px; }
+
+.react-product .product-section > .docs-details { margin-top: 20px; }
+.react-product .docs-details + .docs-details { margin-top: 4px; }
+
+/* Without line numbers, line the code up with the usage below. */
+.react-code-demo [data-sh]:not(.react-usage, [data-sh-line-numbers='true']) .sh__line { padding-left: 16px; }
+
+/* Reserve the wrapped height so settings do not move under the pointer. */
+@media (max-width: 600px) {
+  .react-code-demo .react-usage { min-height: 120px; }
+  .react-diff-demo [data-sh='diff'] { min-height: 258px; }
+  .react-diff-demo .react-usage { min-height: 76px; }
 }

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Code, Editor, FileTree } from '@sugar-high/react'
 import { useReactTheme } from '../components/react-themes'
+import { DemoCard, Setting } from './demo-card'
 
 const initialFiles: Record<string, string> = {
   'src/index.tsx': `import { useState } from 'react'
@@ -56,10 +57,16 @@ export function FileTreeDemo() {
   const code = files[activeFile]
 
   return (
-    <div className="product-card react-demo filetree-demo" data-mode={readOnly ? 'code' : 'editor'}>
-      <div className="product-card__bar">
-        <span className="product-card__title">{activeFile}</span>
-      </div>
+    <DemoCard
+      title={activeFile}
+      className="filetree-demo"
+      settings={
+        <>
+          <Setting label="read only" checked={readOnly} onChange={setReadOnly} />
+          <span>{code.split('\n').length} lines · {code.length} characters</span>
+        </>
+      }
+    >
       <div className="react-demo__files">
         <FileTree paths={Object.keys(files)} activeFile={activeFile}
           onActiveFileChange={setActiveFile} theme={palette} />
@@ -75,12 +82,6 @@ export function FileTreeDemo() {
           )}
         </div>
       </div>
-      <div className="react-demo__status">
-        <div className="react-demo__settings">
-          <label><input type="checkbox" checked={readOnly} onChange={event => setReadOnly(event.target.checked)} />read only</label>
-        </div>
-        <span>{code.split('\n').length} lines · {code.length} characters</span>
-      </div>
-    </div>
+    </DemoCard>
   )
 }

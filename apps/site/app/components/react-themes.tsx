@@ -5,6 +5,7 @@ import { Code } from '@sugar-high/react'
 import { LIVE_EDITOR_THEME_PRESETS as options } from '../live-editor-presets'
 import type { Theme, ThemePalette } from '@sugar-high/react/themes'
 import { scrollItemScale } from './scroll-effects'
+import { DemoCard } from '../react/demo-card'
 import './react-themes.css'
 
 const ThemeContext = createContext<{
@@ -186,9 +187,9 @@ import { ${id} } from '@sugar-high/react/themes'
 
 <Editor theme={${id}} value={source} onChange={setSource} />`
   return (
-    <ThemedCode className="react-style-example" wrapLongLines={false} lang="typescript" title="editor-theme.tsx">
-      {source}
-    </ThemedCode>
+    <DemoCard title="editor-theme.tsx">
+      <ThemedCode lang="typescript">{source}</ThemedCode>
+    </DemoCard>
   )
 }
 

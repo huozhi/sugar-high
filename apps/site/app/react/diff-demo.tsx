@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Diff } from '@sugar-high/react'
 import { ThemedCode, useReactTheme } from '../components/react-themes'
-import { Switch } from './switch'
+import { DemoCard, Setting } from './demo-card'
 
 const before = `import { price } from './price'
 
@@ -21,43 +21,37 @@ export function total(cart: Cart) {
 
 const patch = `--- a/checkout.tsx
 +++ b/checkout.tsx
-@@ -8,3 +8,3 @@ export function Checkout({ cart }: Props) {
+@@ -8,2 +8,2 @@
    const { user } = useSession()
 -  const amount = cart.items.length * 10
 +  const amount = total(cart)
-
-@@ -24,4 +24,6 @@ export function Checkout({ cart }: Props) {
+@@ -24,3 +24,3 @@
    return (
 -    <Button>Pay</Button>
-+    <Button disabled={!amount} onClick={() => pay(user, amount)}>
-+      Pay {amount}
-+    </Button>
-   )
- }`
-
-type DiffSource = 'versions' | 'patch'
-
-const usage: Record<DiffSource, string> = {
-  versions: '<Diff lang="typescript" before={oldSource} after={newSource} />',
-  patch: '<Diff lang="typescript" patch={gitDiffOutput} />',
-}
++    <Button>Pay {amount}</Button>
+   )`
 
 export function DiffDemo() {
   const { palette } = useReactTheme()
-  const [source, setSource] = useState<DiffSource>('versions')
+  const [fromPatch, setFromPatch] = useState(false)
 
   return (
-    <div className="product-card">
-      <div className="product-card__bar">
-        <Switch<DiffSource> label="Diff source" options={['versions', 'patch']} value={source} onChange={setSource} />
-      </div>
+    <DemoCard
+      title={fromPatch ? 'checkout.tsx' : 'total.ts'}
+      className="react-diff-demo"
+      settings={<Setting label="from a patch" checked={fromPatch} onChange={setFromPatch} />}
+    >
       <Diff
-        {...(source === 'patch' ? { patch } : { before, after })}
+        {...(fromPatch ? { patch } : { before, after })}
         lang="typescript"
         padding="8px"
         theme={palette}
       />
-      <ThemedCode className="react-diff-usage" lang="typescript">{usage[source]}</ThemedCode>
-    </div>
+      <ThemedCode className="react-usage" lang="typescript">
+        {fromPatch
+          ? '<Diff lang="typescript" patch={gitDiffOutput} />'
+          : '<Diff lang="typescript" before={oldSource} after={newSource} />'}
+      </ThemedCode>
+    </DemoCard>
   )
 }
