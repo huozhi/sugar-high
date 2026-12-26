@@ -299,9 +299,6 @@ function tokenize(code, options) {
   let __strQuote = null
   let __strTokenStart = 0
   let __regexQuoteStart = false
-  // Open brackets, so `{ key: 1 }` is told apart from `(param: string)`.
-  /** @type {string[]} */
-  const brackets = []
   // One entry per open template, outermost first: -1 means literal text;
   // otherwise it counts unmatched `{` inside `${...}`, excluding its opening brace.
   const templateStack = []
@@ -381,13 +378,9 @@ function tokenize(code, options) {
         if (last[0] !== T_COMMENT || type === T_SIGN) beforeLast = last
         last = pair
       }
-      if (type === T_SIGN) {
-        if (inJsxTag()) {
-          if (current === '{' || current === '${') __jsxTagExpr++
-          if (current === '}') __jsxTagExpr--
-        }
-        if (current === '{' || current === '(' || current === '[' || current === '${') brackets.push(current)
-        else if (current === '}' || current === ')' || current === ']') brackets.pop()
+      if (inJsxTag() && type === T_SIGN) {
+        if (current === '{' || current === '${') __jsxTagExpr++
+        if (current === '}') __jsxTagExpr--
       }
       tokens.push(pair)
     }
@@ -414,14 +407,14 @@ function tokenize(code, options) {
     }
   }
 
-  /** Whether the pending word before a `:` names an object, interface, or class member. */
-  const isMemberKey = (colon) => {
-    if (brackets[brackets.length - 1] !== '{' || !isIdentifier(current)) return false
+  /** Whether the pending keyword before a `:` names a key, field, or parameter. */
+  const isKeywordName = () => {
+    // `this: T` types the receiver of a function.
+    if (!hasKeyword(current) || current === 'this' && last[1] === '(') return false
     const [kind, value] = last[0] === T_COMMENT ? beforeLast : last
-    // `default:` also belongs to a switch, and `name: for` labels a loop.
-    if (current === 'default' && value !== ',' && (value !== '{' || beforeLast[1] === ')') ||
-        /^\s*(?:for|while|do)\b/.test(code.slice(colon + 1, colon + 20))) return false
-    if (kind === T_SIGN && '{,;'.includes(value) || FieldModifiers.has(value)) return true
+    // `default:` also belongs to a switch.
+    if (current === 'default' && value !== ',' && (value !== '{' || beforeLast[1] === ')')) return false
+    if (kind === T_SIGN && '{(,;'.includes(value) || FieldModifiers.has(value)) return true
     // Without separators, a member starts a line after a complete one.
     if (kind === T_SIGN && !'})]>'.includes(value) || value === 'case') return false
     let i = tokens.length
@@ -753,7 +746,7 @@ function tokenize(code, options) {
       }
     } else {
       if (!isJsxLiterals && (curr === ':' || (curr === '?' || curr === '!') && next === ':') &&
-          isMemberKey(curr === ':' ? i : i + 1)) append(T_PROPERTY)
+          isKeywordName()) append(T_IDENTIFIER)
       if (__jsxExprDepth && curr === '}') {
         append()
         current = curr

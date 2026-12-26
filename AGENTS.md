@@ -74,6 +74,30 @@
 - Run `pnpm --filter sugar-high benchmark` for architecture changes and include the affected
   minified and gzip sizes in the pull request description.
 
+# Highlighting style
+
+The default look is deliberately restrained: most code stays in the text color. Treat it as part of
+the public contract.
+
+- Keep these JavaScript and TypeScript token types, even if another highlighter differs:
+
+  | Code | Token type |
+  | --- | --- |
+  | `foo` in `{ foo: 1 }`, and interface or class fields | `identifier` |
+  | `"foo"` in `{ "foo": 1 }` | `string` |
+  | `foo` in `user.foo` | `property` |
+  | `foo` in `<A foo={1}>` | `property` |
+
+- Do not mark unquoted keys as `property`, by default or behind an option. #294 did this and #295
+  reverted it because it made the `taffy` theme too light; #321 and the first version of #386
+  proposed it again. JSON, YAML, TOML, and HCL keys are `property`; that is not a precedent for
+  JavaScript.
+- Fixing a word with a wrong token type is welcome, such as `type` in `{ type: 'x' }` colored as a
+  keyword. Prefer the fix that adds no new color.
+- Do not change `taffy` colors to make up for a tokenizer change.
+- Before proposing a change to token types or theme colors, search merged, closed, and reverted pull
+  requests for it. Show the result in `taffy` light and dark, not only accuracy numbers.
+
 # Releases
 
 - Pushes to `main` run the `Release PR` workflow, which may create/update the Changesets version PR
