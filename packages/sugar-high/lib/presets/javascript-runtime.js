@@ -23,6 +23,7 @@ const Keywords_Ts = new Set([
 ])
 
 const Signs = new Set([..."+-*/%=!&|^~?:.,;'\"()#@\\", ...JSXBrackets])
+const FieldModifiers = new Set(['readonly', 'static', 'public', 'private', 'protected', 'declare', 'override', 'abstract'])
 const LineTerminator = /[\r\n\u2028\u2029]/
 
 const DefaultOptions = {
@@ -406,6 +407,21 @@ function tokenize(code, options) {
     }
   }
 
+  /** Whether the pending keyword before a `:` names a key, field, or parameter. */
+  const isKeywordName = () => {
+    // `this: T` types the receiver of a function.
+    if (!hasKeyword(current) || current === 'this' && last[1] === '(') return false
+    const [kind, value] = last[0] === T_COMMENT ? beforeLast : last
+    // `default:` also belongs to a switch.
+    if (current === 'default' && value !== ',' && (value !== '{' || beforeLast[1] === ')')) return false
+    if (kind === T_SIGN && '{(,;'.includes(value) || FieldModifiers.has(value)) return true
+    // Without separators, a member starts a line after a complete one.
+    if (kind === T_SIGN && !'})]>'.includes(value) || value === 'case') return false
+    let i = tokens.length
+    while (i-- && tokens[i][0] === T_SPACE);
+    return tokens[i]?.[0] === T_BREAK
+  }
+
   for (let i = 0; i < code.length; i++) {
     const curr = code[i]
     const prev = code[i - 1]
@@ -729,6 +745,8 @@ function tokenize(code, options) {
         append()
       }
     } else {
+      if (!isJsxLiterals && (curr === ':' || (curr === '?' || curr === '!') && next === ':') &&
+          isKeywordName()) append(T_IDENTIFIER)
       if (__jsxExprDepth && curr === '}') {
         append()
         current = curr
