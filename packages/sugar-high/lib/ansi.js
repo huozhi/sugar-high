@@ -20,13 +20,19 @@ const visible = (value) => value.replace(/[\0-\x08\x0a-\x1f\x7f-\x9f]/g, (char) 
 })
 
 /**
- * SGR values pass through and hex colors become 24-bit ones. A terminal cannot show other CSS colors.
+ * Foreground SGR values pass through and hex colors become 24-bit ones. A terminal cannot show other CSS colors.
  * @param {string | number | undefined} color
  */
 const sgr = (color = '') => {
   const value = String(color)
   const hex = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(value)?.[1]
-  if (!hex) return /^[\d;:]*$/.test(value) ? value : ''
+  if (!hex) {
+    // The line ends with SGR 39, which only resets the foreground.
+    if (/^(3[0-79]|9[0-7])$/.test(value)) return value
+    const code = value.replace(/^38:2::/, '38:2:').replaceAll(':', ';')
+    if (!/^38;(5;\d{1,3}|2(;\d{1,3}){3})$/.test(code)) return ''
+    return code.split(';').every(n => +n <= 255) ? code : ''
+  }
   const size = hex.length / 3
   return '38;2' + [0, 1, 2].map(i => ';' + parseInt(hex.slice(i * size, (i + 1) * size).padStart(2, hex[i]), 16)).join('')
 }
