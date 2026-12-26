@@ -19,6 +19,10 @@
       "types": "./lib/core.d.ts",
       "default": "./lib/core.js"
     },
+    "./ansi": {
+      "types": "./lib/ansi.d.ts",
+      "default": "./lib/ansi.js"
+    },
     "./lang": {
       "types": "./lib/lang.d.ts",
       "default": "./lib/lang.js"
@@ -42,6 +46,7 @@
   },
   "devDependencies": {
     "@types/node": "22.12.0",
+    "@xterm/headless": "^6.0.0",
     "typescript": "6.0.2",
     "vitest": "^3.0.2"
   }

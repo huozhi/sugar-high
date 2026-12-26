@@ -41,6 +41,7 @@ Do not call `lang()` when the caller already has a canonical name. The highlight
 - Use `@sugar-high/remark` to highlight fenced Markdown code blocks.
 - Use `sugar-high/core` only when the caller needs to compose parsing and rendering or selectively
   imports language configurations for bundle size.
+- Use `ansi(parse(code, language))` from `sugar-high/ansi` for colored terminal output.
 
 `sugar-high/core` does not include the built-in registry. Import individual configurations from
 `sugar-high/lang/<language>` and pass them to `parse()` when using it.

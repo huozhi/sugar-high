@@ -51,6 +51,7 @@ overrides:
   writeFileSync(join(temporary, 'check.mjs'), `
 import { highlight } from 'sugar-high'
 import { generate, parse, render, tokenize, SugarHigh } from 'sugar-high/core'
+import { ansi } from 'sugar-high/ansi'
 import { lang, languages } from 'sugar-high/lang'
 import { Code, Editor } from '@sugar-high/react'
 import { taffy, vercel } from '@sugar-high/react/themes'
@@ -58,6 +59,7 @@ import remarkSugarHigh, { highlight as remarkHighlight } from '@sugar-high/remar
 
 if (!highlight('const ready = true').includes('sh__token--keyword')) throw new Error('root export')
 if (!render(parse('const ready = true')).includes('sh__line')) throw new Error('core export')
+if (!ansi(parse('Ready')).startsWith('\\x1b[33mReady')) throw new Error('ansi export')
 if (generate(parse('value'))[0].children[0].tokenType !== 'identifier') throw new Error('generated nodes')
 if (!tokenize('value').length || !SugarHigh.TokenMap.size) throw new Error('low-level core')
 if (lang('py') !== 'python' || !languages.length) throw new Error('language exports')
@@ -69,6 +71,7 @@ if (vercel.light.keyword !== '#c41562') throw new Error('Vercel theme export')
   writeFileSync(join(temporary, 'check.ts'), `
 import { highlight, type HighlightOptions, type LanguageName } from 'sugar-high'
 import { generate, parse, render, tokenize, SugarHigh } from 'sugar-high/core'
+import { ansi } from 'sugar-high/ansi'
 import { lang, languages } from 'sugar-high/lang'
 import * as html from 'sugar-high/lang/html'
 import * as javascript from 'sugar-high/lang/javascript'
@@ -85,6 +88,7 @@ const language: LanguageName = 'typescript'
 const options: HighlightOptions = { lang: language, cx: { keyword: 'bold' } }
 highlight('const ready = true', options)
 render(parse('value'))
+ansi(parse('value'), { colors: { keyword: 35, string: '38;5;2' } })
 parse('const x = 1', javascript)
 parse('<p>Hello</p>', html)
 parse('<script>let count = 0</script>', svelte)
