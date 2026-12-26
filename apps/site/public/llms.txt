@@ -1,26 +1,56 @@
-# Sugar High client-side screenshot tool
+# Sugar High
 
-Open `/capture` with base64url-encoded state in the URL fragment:
+> A lightweight, zero-dependency syntax highlighter. It returns HTML, renders in React and Remark, and colors code in the terminal. The default entry includes every language; the core entry includes only the ones you import.
 
-`/capture#code=<base64url-utf8>&lang=<language>&theme=<light|dark>&filename=<name>&width=<320-1200>`
+Install with `npm install sugar-high`. JavaScript and JSX are the default:
 
-The fragment is decoded entirely in the browser and is not sent to the server.
+```js
+import { highlight } from 'sugar-high'
 
-Agent workflow:
+const html = highlight('const ready = true')
+const python = highlight('print("hi")', { lang: 'python' })
+```
 
-1. Base64url-encode the UTF-8 source code without padding.
-2. Open the capture URL in a browser.
-3. Wait until `[data-sugar-high-capture="ready"]` exists.
-4. Screenshot that same `[data-sugar-high-capture="ready"]` element.
+Put the HTML inside `<pre><code>`. Token colors come from CSS variables such as `--sh-keyword`, so set them or use a built-in theme.
 
-JavaScript is the default language. Language names, aliases, and file extensions supported by
-Sugar High are accepted. Invalid values fall back to JavaScript, light mode, and a width of 640px.
+To include only the languages you need:
 
-## Sugar High agent skill
+```js
+import { parse, render } from 'sugar-high/core'
+import * as python from 'sugar-high/lang/python'
 
-Install Sugar High API guidance for a coding agent with the Skills CLI:
+const html = render(parse('print("hi")', python))
+```
 
-`npx skills add huozhi/sugar-high --skill sugar-high`
+In a terminal:
 
-The skill includes the core highlighter plus the `@sugar-high/react` and `@sugar-high/remark`
-APIs. Its source is `skills/sugar-high/SKILL.md` in the Sugar High repository.
+```js
+import { ansi } from 'sugar-high/ansi'
+import { parse } from 'sugar-high/core'
+import * as typescript from 'sugar-high/lang/typescript'
+
+console.log(ansi(parse('const ready = true', typescript)))
+```
+
+In React, with `npm install @sugar-high/react react`:
+
+```jsx
+import { Code, Diff } from '@sugar-high/react'
+import { taffy } from '@sugar-high/react/themes'
+
+<Code lang="typescript" theme={taffy} lineNumbers>{source}</Code>
+<Diff lang="typescript" before={oldSource} after={newSource} />
+```
+
+## Docs
+
+- [Guide](https://raw.githubusercontent.com/huozhi/sugar-high/main/packages/sugar-high/README.md): usage, languages, line highlighting, themes, and styling
+- [API reference](https://raw.githubusercontent.com/huozhi/sugar-high/main/docs/API.md): every export, option, token type, and language alias
+- [React](https://raw.githubusercontent.com/huozhi/sugar-high/main/packages/react/README.md): `Code`, `Diff`, `Editor`, `FileTree`, and server rendering
+- [Remark](https://raw.githubusercontent.com/huozhi/sugar-high/main/packages/remark/README.md): highlight fenced code in Markdown
+- [Migration](https://raw.githubusercontent.com/huozhi/sugar-high/main/docs/MIGRATION.md): upgrade from v1 to v2
+
+## Optional
+
+- [Agent skill](https://raw.githubusercontent.com/huozhi/sugar-high/main/skills/sugar-high/SKILL.md): install with `npx skills add huozhi/sugar-high --skill sugar-high`
+- [Benchmarks](https://raw.githubusercontent.com/huozhi/sugar-high/main/docs/BENCHMARK.md): how speed and size are measured
