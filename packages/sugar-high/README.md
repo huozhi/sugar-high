@@ -118,6 +118,22 @@ const shader = {
 render(parse('myVector color;', shader))
 ```
 
+## Terminal output
+
+`sugar-high/ansi` colors parsed code for a terminal. It has no dependencies and adds only the
+languages you import:
+
+```js
+import { ansi } from 'sugar-high/ansi'
+import { parse } from 'sugar-high/core'
+import * as typescript from 'sugar-high/lang/typescript'
+
+console.log(ansi(parse('const ready = true', typescript)))
+```
+
+Colors come from the terminal's own palette. Pass `colors` to change them. Control characters in the
+source are shown as symbols, so untrusted code cannot clear the screen or move the cursor.
+
 ## Customize tokens
 
 Use `cx` for a class map. It works well with utility CSS, CSS Modules, and global styles while

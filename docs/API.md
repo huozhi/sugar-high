@@ -35,6 +35,18 @@ const html = render(parsed, {
 })
 ```
 
+### `sugar-high/ansi`
+
+Colors parsed code for a terminal instead of rendering HTML. Like core, it includes no languages.
+
+```js
+import { ansi } from 'sugar-high/ansi'
+import { parse } from 'sugar-high/core'
+import * as typescript from 'sugar-high/lang/typescript'
+
+console.log(ansi(parse('const ready = true', typescript)))
+```
+
 ### Advanced: `sugar-high/lang`
 
 `lang(input)` normalizes a canonical name, filename extension, or common fence alias to the
@@ -249,6 +261,22 @@ Core API. Converts parsed code to HTML and accepts only display customization: `
 Core API. Builds typed line and token nodes for integrations that render through React or another
 syntax tree instead of HTML. Generated token nodes expose their semantic `tokenType` separately
 from the syntax-tree `type: 'element'` field.
+
+### `ansi(parsed, options?)`
+
+From `sugar-high/ansi`. Converts parsed code to text with ANSI colors. Every line resets its own
+color, so lines can be cut, padded, or redrawn separately.
+
+`colors` sets the foreground color of each token type as an SGR value. An empty string leaves a type
+uncolored:
+
+```js
+ansi(parsed, { colors: { keyword: '38;2;143;168;201', comment: 32, sign: '' } })
+```
+
+By default keywords, strings, classes, properties, entities, and comments use the terminal's palette.
+Control characters other than tabs are replaced with visible symbols. The function always adds
+colors; print the source itself when output is not a terminal or `NO_COLOR` is set.
 
 ## Processing order
 
