@@ -64,6 +64,6 @@
     "@types/node": "22.12.0",
     "@xterm/headless": "^6.0.0",
     "typescript": "6.0.2",
-    "vitest": "^3.0.2"
+    "vitest": "^4.1.12"
   }
 }
