@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
@@ -7,7 +8,7 @@ import * as python from 'sugar-high/lang/python'
 
 // Registry files are compiled in the user's project, so this one sits outside the site's type check.
 vi.stubGlobal('React', React)
-const file = '../../../../registry/ansi-text.tsx'
+const file = fileURLToPath(new URL('../../../../registry/ansi-text.tsx', import.meta.url))
 const { AnsiText } = await import(/* @vite-ignore */ file)
 
 const render = (text: string) => renderToStaticMarkup(<AnsiText>{text}</AnsiText>)

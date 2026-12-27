@@ -16,7 +16,7 @@
     "version": "changeset version && pnpm --filter sugar-high sizes",
     "release": "pnpm test && pnpm build && changeset publish"
   },
-  "packageManager": "pnpm@12.1.0",
+  "packageManager": "pnpm@12.31.0",
   "license": "MIT",
   "author": "huozhi",
   "devDependencies": {
