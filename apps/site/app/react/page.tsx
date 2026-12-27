@@ -3,6 +3,7 @@ import { FileTreeDemo } from './file-tree-demo'
 import { Props, StyleVariables, codeProps, diffProps, editorProps, fileTreeProps } from './api'
 import { CodeDemo } from './code-demo'
 import { DiffDemo } from './diff-demo'
+import { ShadcnInstall } from './shadcn-install'
 import { ProductNav } from '../product-nav'
 import { CommandBlock } from '../components/command-block'
 import '../product-page.css'
@@ -23,6 +24,7 @@ export default function ReactPage() {
             <h1>React Components</h1>
             <p>Highlighted code, diffs, and an editor. Small, themeable, and server-ready.</p>
             <CommandBlock command="npm install @sugar-high/react react" />
+            <p className="shadcn-hint">Using shadcn/ui? <a href="#shadcn">Add a finished component</a>.</p>
           </header>
 
           <section className="product-section" id="code">
@@ -59,6 +61,14 @@ export default function ReactPage() {
             <Props name="FileTree" rows={fileTreeProps}>
               The tree manages folder expansion and keyboard focus. Your component owns the files and selected path.
             </Props>
+          </section>
+
+          <section className="product-section" id="shadcn">
+            <div className="product-section__head">
+              <h2>shadcn/ui</h2>
+              <p>Add a finished component to your project and edit it as your own code.</p>
+            </div>
+            <div className="react-api"><ShadcnInstall /></div>
           </section>
 
           <section className="product-section" id="themes">

@@ -242,3 +242,46 @@
   .react-diff-demo [data-sh='diff'] { min-height: 258px; }
   .react-diff-demo .react-usage { min-height: 76px; }
 }
+
+.shadcn-install,
+.shadcn-hint {
+  color: var(--docs-muted);
+  font-size: 13px;
+}
+
+.shadcn-install__names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin-bottom: 8px;
+}
+
+.shadcn-install__names button {
+  cursor: pointer;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 13px/20px var(--docs-code-font-family);
+}
+
+.shadcn-install__names button:hover,
+.shadcn-install__names button[aria-pressed='true'] { color: var(--docs-ink); }
+
+.shadcn-install__names button[aria-pressed='true'] {
+  text-decoration: underline 2px #f47067;
+  text-underline-offset: 6px;
+}
+
+.shadcn-install > p { margin: 12px 0 0; line-height: 1.6; }
+
+.shadcn-install a,
+.shadcn-hint a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.shadcn-install a:hover,
+.shadcn-hint a:hover { color: var(--docs-ink); }
+
+.react-product .product-hero .shadcn-hint { font-size: 13px; }
