@@ -65,18 +65,6 @@ const highlight = ({ cx, mark, markLine }: RemarkSugarHighOptions = {}) => (tree
     const fence = String(node.lang || '').trim().split(/\s/, 1)[0]
     const language = fence.match(/^[a-zA-Z\d-]+/)?.[0] || 'unknown'
 
-    const highlightRanges = parseHighlightMeta(node.meta)
-    const highlightLineNumbers = new Set<number>()
-    highlightRanges.forEach((range) => {
-      if (Array.isArray(range)) {
-        for (let i = range[0]; i <= range[1]; i++) {
-          highlightLineNumbers.add(i)
-        }
-      } else {
-        highlightLineNumbers.add(range)
-      }
-    })
-
     const canonicalLang = canonicalizeLang(fence) || canonicalizeLang(language)
     const outputLang = canonicalLang || language
     const codeText =
@@ -89,6 +77,15 @@ const highlight = ({ cx, mark, markLine }: RemarkSugarHighOptions = {}) => (tree
 
     const config = languages.find(({ id }) => id === (canonicalLang || 'javascript'))?.config
     const parsed = parse(codeText, config)
+    const highlightLineNumbers = new Set<number>()
+    for (const range of parseHighlightMeta(node.meta)) {
+      const [start, end] = Array.isArray(range) ? range : [range, range]
+      const last = Math.min(end, parsed.lines.length)
+      for (let i = Math.max(1, start); i <= last; i++) {
+        highlightLineNumbers.add(i)
+      }
+    }
+
     const childrenLines = generate(parsed, {
       cx,
       mark,
