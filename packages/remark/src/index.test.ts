@@ -21,6 +21,15 @@ describe('@sugar-high/remark', () => {
     expect(code.children[1].properties.className).toContain('sh__line--highlighted')
   })
 
+  it('ignores line ranges beyond the code block without expanding them', () => {
+    const block = highlight()(tree('js', '{2-4,9007199254740992-9007199254740993}', 'one\ntwo\nthree'))
+    const lines = block.children[0].children[0].children
+
+    expect(lines[0].properties.className).not.toContain('sh__line--highlighted')
+    expect(lines[1].properties.className).toContain('sh__line--highlighted')
+    expect(lines[2].properties.className).toContain('sh__line--highlighted')
+  })
+
   it.each([
     ['c++', 'cpp'],
     ['C#', 'csharp'],
