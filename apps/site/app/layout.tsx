@@ -34,7 +34,8 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://sugar-high.vercel.app'),
   title: 'Sugar High',
   authors: [{ name: '@huozhi' }],
-  description: 'Super Lightweight Syntax Highlighter',
+  description:
+    'Tiny syntax highlighter for the web and the terminal. 33 languages, zero dependencies.',
   icons: {
     icon: [
       { url: '/icon-light.svg', type: 'image/svg+xml' },
