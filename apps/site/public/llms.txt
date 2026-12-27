@@ -42,7 +42,7 @@ import { taffy } from '@sugar-high/react/themes'
 <Diff lang="typescript" before={oldSource} after={newSource} />
 ```
 
-In a shadcn/ui project, add a finished component (`code-block`, `streaming-code`, or `code-diff`):
+In a shadcn/ui project, add a finished component (`code-block`, `streaming-code`, `code-diff`, or `terminal`):
 
 ```sh
 npx shadcn@latest add huozhi/sugar-high/code-block

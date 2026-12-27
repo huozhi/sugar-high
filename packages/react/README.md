@@ -16,19 +16,24 @@ In a [shadcn/ui](https://ui.shadcn.com) project, add a finished component and ed
 npx shadcn@latest add huozhi/sugar-high/code-block
 npx shadcn@latest add huozhi/sugar-high/streaming-code
 npx shadcn@latest add huozhi/sugar-high/code-diff
+npx shadcn@latest add huozhi/sugar-high/terminal
 ```
 
 ```tsx
 import { CodeBlock } from '@/components/code-block'
 import { StreamingCode } from '@/components/streaming-code'
 import { CodeDiff } from '@/components/code-diff'
+import { Terminal } from '@/components/terminal'
 
 <CodeBlock title="app/page.tsx" code={source} lineNumbers highlightLines={[[2, 4]]} />
 <StreamingCode language="tsx" code={receivedSoFar} streaming={isLoading} />
 <CodeDiff title="cart.ts" before={oldSource} after={newSource} />
+<Terminal command="npx my-cli check" output={savedOutput} />
 ```
 
-`CodeBlock` and `CodeDiff` work in Server Components, so the highlighter never reaches the browser.
+`CodeBlock`, `CodeDiff`, and `Terminal` work in Server Components, so the highlighter never reaches the browser.
+`Terminal` shows real command output, including code colored with `ansi()`, in the colors of your page. Most
+tools print colors to a file with `FORCE_COLOR=1 npx my-cli check > output.txt`.
 Colors are `--sh-*` variables in your global CSS. The highlighter updates through npm. To compare your
 copy of a component with the latest one, run the command again with `--diff`.
 
