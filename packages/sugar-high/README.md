@@ -15,6 +15,10 @@ without requiring a DOM.
 npm install sugar-high
 ```
 
+For React, use [`@sugar-high/react`](https://github.com/huozhi/sugar-high/tree/main/packages/react#readme).
+In a shadcn/ui project, you can add a [finished component](https://github.com/huozhi/sugar-high/tree/main/packages/react#install-with-shadcn),
+such as a code block, streaming code, a diff, or terminal output.
+
 ## Agent skill
 
 Install Sugar High guidance for an AI coding agent with the Skills CLI:

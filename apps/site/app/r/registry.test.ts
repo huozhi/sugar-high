@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
 import { GET, generateStaticParams } from './[file]/route'
 
@@ -10,6 +11,12 @@ describe('shadcn registry', () => {
       'registry.json', ...items.map(({ name }: { name: string }) => `${name}.json`),
     ])
     expect(JSON.stringify(items)).not.toContain('"content"')
+  })
+
+  it('has every component on the React page', async () => {
+    const { items } = await get('registry.json')
+    const page = await readFile(new URL('../react/shadcn-install.tsx', import.meta.url), 'utf8')
+    expect([...page.matchAll(/name: '([^']+)'/g)].map(match => match[1])).toEqual(items.map(({ name }: { name: string }) => name))
   })
 
   it.each(generateStaticParams().slice(1))('includes every file and dependency that $file imports', async ({ file }) => {
