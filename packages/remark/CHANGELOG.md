@@ -1,5 +1,13 @@
 # @sugar-high/remark
 
+## 1.0.6
+
+### Patch Changes
+
+- f95d1cf: Bound fence metadata highlight ranges to the number of lines in the code block.
+- Updated dependencies [25ecb0c]
+  - sugar-high@2.9.1
+
 ## 1.0.5
 
 ### Patch Changes
