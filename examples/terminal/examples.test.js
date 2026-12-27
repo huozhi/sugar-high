@@ -35,3 +35,13 @@ test('diff keeps every code line and pads the background', () => {
   assert(lines.includes('+ ' + '    return cart.total == 7'.padEnd(58)))
   assert(lines.includes('check.py'))
 })
+
+test('diff works as a git pager', () => {
+  const colored = 'commit abc\n\n    fix: it\n\n\x1b[1mdiff --git a/a.js b/a.js\x1b[m\n\x1b[1mindex 1..2 100644\x1b[m\n' +
+    '\x1b[1m--- a/a.js\x1b[m\n\x1b[1m+++ b/a.js\x1b[m\n\x1b[36m@@ -1 +1 @@\x1b[m\n\x1b[31m-const a = 1\x1b[m\n\x1b[32m+\x1b[m\x1b[32mconst a = 2\x1b[m\n'
+  const output = renderDiff(colored, { columns: 20 })
+  assert.match(output, /\x1b\[35mconst/)
+  assert.deepEqual(strip(output).split('\n').map(line => line.trimEnd()), [
+    'commit abc', '', '    fix: it', '', '', 'a.js', '⋯', '- const a = 1', '+ const a = 2',
+  ])
+})

@@ -1,5 +1,6 @@
 // Color a patch, with the code's own colors on top:  git diff | node diff.js [--light]
 import { extname } from 'node:path'
+import { stripVTControlCharacters } from 'node:util'
 import { clean, color, style, width } from './shared.js'
 
 const backgrounds = {
@@ -31,7 +32,8 @@ export function renderDiff(patch, { columns = 80, mode = 'dark' } = {}) {
     hunk = []
   }
 
-  for (const raw of patch.split(/\r?\n/)) {
+  // Git colors the patch itself when it runs a pager.
+  for (const raw of stripVTControlCharacters(patch).replace(/\r?\n$/, '').split(/\r?\n/)) {
     // Tabs would leave gaps in the background.
     const line = clean(raw).replaceAll('\t', '  ')
     if (left > 0 || right > 0) {
@@ -51,6 +53,9 @@ export function renderDiff(patch, { columns = 80, mode = 'dark' } = {}) {
       const file = line.slice(line.lastIndexOf(' b/') + 3)
       name = extname(file).slice(1)
       output.push((output.length ? '\n' : '') + style(1, file))
+    } else if (!/^(index |--- |\+\+\+ |\\)/.test(line)) {
+      // Keep commit messages, file stats, and renames.
+      output.push(line)
     }
   }
   if (hunk.length) flush()
@@ -62,6 +67,8 @@ if (import.meta.main ?? process.argv[1] === import.meta.filename) {
   process.stdin.setEncoding('utf8')
   for await (const chunk of process.stdin) patch += chunk
   console.log(renderDiff(patch, {
-    columns: process.stdout.columns, mode: process.argv.includes('--light') ? 'light' : 'dark',
+    // Git sets COLUMNS for its pager.
+    columns: process.stdout.columns ?? (Number(process.env.COLUMNS) || 80),
+    mode: process.argv.includes('--light') ? 'light' : 'dark',
   }))
 }

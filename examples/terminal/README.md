@@ -37,6 +37,15 @@ git diff | node diff.js
 
 [`diff.js`](diff.js) keeps the code's own colors on the red and green lines. Add `--light` in a light terminal.
 
+To use it for every `git diff` and `git show`, set it as their pager with the full path to your copy:
+
+```sh
+git config --global pager.diff "node ~/path/to/diff.js | less -RF"
+git config --global pager.show "node ~/path/to/diff.js | less -RF"
+```
+
+Undo it with `git config --global --unset pager.diff`, and the same for `pager.show`.
+
 ## Use them in your project
 
 Run `npm install sugar-high`, then copy the file you need together with [`shared.js`](shared.js).
