@@ -8,6 +8,30 @@ Lightweight React code blocks and editors powered by Sugar High.
 npm install @sugar-high/react react
 ```
 
+### Install with shadcn
+
+In a [shadcn/ui](https://ui.shadcn.com) project, add a finished component and edit it as your own code:
+
+```sh
+npx shadcn@latest add huozhi/sugar-high/code-block
+npx shadcn@latest add huozhi/sugar-high/streaming-code
+npx shadcn@latest add huozhi/sugar-high/code-diff
+```
+
+```tsx
+import { CodeBlock } from '@/components/code-block'
+import { StreamingCode } from '@/components/streaming-code'
+import { CodeDiff } from '@/components/code-diff'
+
+<CodeBlock title="app/page.tsx" code={source} lineNumbers highlightLines={[[2, 4]]} />
+<StreamingCode language="tsx" code={receivedSoFar} streaming={isLoading} />
+<CodeDiff title="cart.ts" before={oldSource} after={newSource} />
+```
+
+`CodeBlock` and `CodeDiff` work in Server Components, so the highlighter never reaches the browser.
+Colors are `--sh-*` variables in your global CSS. The highlighter updates through npm. To compare your
+copy of a component with the latest one, run the command again with `--diff`.
+
 ## Editor
 
 ```tsx
