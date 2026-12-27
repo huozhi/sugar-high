@@ -10,7 +10,7 @@
     "To include only the languages you need, import parse and render from sugar-high/core and each language from sugar-high/lang/<name>.",
     "Put the returned HTML inside <pre><code>. Token colors come from CSS variables such as --sh-keyword, so set them or use a theme from sugar-high/themes.",
     "In React, use Code, Diff, or Editor from @sugar-high/react instead of setting HTML yourself.",
-    "In a shadcn/ui project, run: npx shadcn@latest add huozhi/sugar-high/code-block",
+    "For shadcn/ui projects, the huozhi/sugar-high registry has code-block, streaming-code, and code-diff components.",
     "For terminal output, use ansi from sugar-high/ansi with parse from sugar-high/core."
   ]
 }
