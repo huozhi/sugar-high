@@ -21,13 +21,22 @@ describe('@sugar-high/remark', () => {
     expect(code.children[1].properties.className).toContain('sh__line--highlighted')
   })
 
-  it('ignores line ranges beyond the code block without expanding them', () => {
-    const block = highlight()(tree('js', '{2-4,9007199254740992-9007199254740993}', 'one\ntwo\nthree'))
+  it.each([
+    ['{2-4,9007199254740992-9007199254740993}', [2, 3]],
+    ['{2-1000000000}', [2, 3]],
+    ['{2-9007199254740992}', [2, 3]],
+    ['{0-2}', [1, 2]],
+    ['{5-8}', []],
+    ['{3-1}', []],
+    ['{1-2,2-3}', [1, 2, 3]],
+    ['{0,2,9007199254740992}', [2]],
+  ])('highlights only lines in the block for %s', (meta, expected) => {
+    const block = highlight()(tree('js', meta, 'one\ntwo\nthree'))
     const lines = block.children[0].children[0].children
-
-    expect(lines[0].properties.className).not.toContain('sh__line--highlighted')
-    expect(lines[1].properties.className).toContain('sh__line--highlighted')
-    expect(lines[2].properties.className).toContain('sh__line--highlighted')
+    const highlighted = lines.flatMap((line, index) =>
+      line.properties.className.includes('sh__line--highlighted') ? [index + 1] : []
+    )
+    expect(highlighted).toEqual(expected)
   })
 
   it.each([

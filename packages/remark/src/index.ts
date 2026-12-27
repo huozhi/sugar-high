@@ -77,18 +77,15 @@ const highlight = ({ cx, mark, markLine }: RemarkSugarHighOptions = {}) => (tree
 
     const config = languages.find(({ id }) => id === (canonicalLang || 'javascript'))?.config
     const parsed = parse(codeText, config)
-    const highlightRanges = parseHighlightMeta(node.meta)
     const highlightLineNumbers = new Set<number>()
-    highlightRanges.forEach((range) => {
-      if (Array.isArray(range)) {
-        const end = Math.min(range[1], parsed.lines.length)
-        for (let i = Math.max(1, range[0]); i <= end; i++) {
-          highlightLineNumbers.add(i)
-        }
-      } else {
-        highlightLineNumbers.add(range)
+    for (const range of parseHighlightMeta(node.meta)) {
+      const [start, end] = Array.isArray(range) ? range : [range, range]
+      const last = Math.min(end, parsed.lines.length)
+      for (let i = Math.max(1, start); i <= last; i++) {
+        highlightLineNumbers.add(i)
       }
-    })
+    }
+
     const childrenLines = generate(parsed, {
       cx,
       mark,
