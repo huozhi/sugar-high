@@ -1,0 +1,153 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "sugar-high",
+  "homepage": "https://sugar-high.vercel.app",
+  "items": [
+    {
+      "name": "code-block",
+      "type": "registry:component",
+      "title": "Code Block",
+      "description": "A code block with syntax highlighting for 33 languages, a file name, a copy button, line numbers, and highlighted lines. Renders on the server.",
+      "dependencies": [
+        "@sugar-high/react",
+        "sugar-high",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/code-block.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/code-frame.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/copy-button.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "sh-class": "#8d85ff",
+          "sh-identifier": "#354150",
+          "sh-sign": "#8996a3",
+          "sh-property": "#4e8fdf",
+          "sh-entity": "#665ac7",
+          "sh-jsxliterals": "#bf7db6",
+          "sh-string": "#00a99a",
+          "sh-keyword": "#f47067",
+          "sh-comment": "#a19595"
+        },
+        "dark": {
+          "sh-class": "#7eb5ff",
+          "sh-identifier": "#d4d4d4",
+          "sh-sign": "#8b949e",
+          "sh-property": "#79c0ff",
+          "sh-entity": "#b7adff",
+          "sh-jsxliterals": "#d2a8ff",
+          "sh-string": "#88bbb6",
+          "sh-keyword": "#ffada8",
+          "sh-comment": "#8b8b8b"
+        }
+      }
+    },
+    {
+      "name": "streaming-code",
+      "type": "registry:component",
+      "title": "Streaming Code",
+      "description": "Highlights code while an AI reply is still arriving, without flicker.",
+      "dependencies": [
+        "sugar-high",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/streaming-code.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/code-frame.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/copy-button.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "sh-class": "#8d85ff",
+          "sh-identifier": "#354150",
+          "sh-sign": "#8996a3",
+          "sh-property": "#4e8fdf",
+          "sh-entity": "#665ac7",
+          "sh-jsxliterals": "#bf7db6",
+          "sh-string": "#00a99a",
+          "sh-keyword": "#f47067",
+          "sh-comment": "#a19595"
+        },
+        "dark": {
+          "sh-class": "#7eb5ff",
+          "sh-identifier": "#d4d4d4",
+          "sh-sign": "#8b949e",
+          "sh-property": "#79c0ff",
+          "sh-entity": "#b7adff",
+          "sh-jsxliterals": "#d2a8ff",
+          "sh-string": "#88bbb6",
+          "sh-keyword": "#ffada8",
+          "sh-comment": "#8b8b8b"
+        }
+      }
+    },
+    {
+      "name": "code-diff",
+      "type": "registry:component",
+      "title": "Code Diff",
+      "description": "Shows a code change from two versions or a git patch, and keeps syntax colors on every line. Renders on the server.",
+      "dependencies": [
+        "@sugar-high/react",
+        "sugar-high",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/code-diff.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/code-frame.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/copy-button.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "sh-class": "#8d85ff",
+          "sh-identifier": "#354150",
+          "sh-sign": "#8996a3",
+          "sh-property": "#4e8fdf",
+          "sh-entity": "#665ac7",
+          "sh-jsxliterals": "#bf7db6",
+          "sh-string": "#00a99a",
+          "sh-keyword": "#f47067",
+          "sh-comment": "#a19595"
+        },
+        "dark": {
+          "sh-class": "#7eb5ff",
+          "sh-identifier": "#d4d4d4",
+          "sh-sign": "#8b949e",
+          "sh-property": "#79c0ff",
+          "sh-entity": "#b7adff",
+          "sh-jsxliterals": "#d2a8ff",
+          "sh-string": "#88bbb6",
+          "sh-keyword": "#ffada8",
+          "sh-comment": "#8b8b8b"
+        }
+      }
+    }
+  ]
+}
