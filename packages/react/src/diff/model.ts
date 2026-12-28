@@ -131,7 +131,9 @@ export function parsePatch(patch: string): Hunk[] {
       // Some editors strip the space from an empty unchanged line.
       const sign = line[0] ?? ' '
       if (sign === '\\') continue
-      if (!/[ +-]/.test(sign)) {
+      // The git format-patch signature separator looks like a deletion of "- ".
+      const signature = !inside && hunk.beforeStart !== undefined && line === '-- '
+      if (signature || !/[ +-]/.test(sign)) {
         finish()
         leftBefore = leftAfter = 0
         continue
