@@ -97,7 +97,15 @@ index 1..2 100644
     ])
   })
 
+  it('ignores the git format-patch signature but keeps the same text inside a hunk', () => {
+    const patch = '@@ -1 +1 @@\n-- \n+new\n-- \n2.49.0\n'
+    expect(parsePatch(patch)).toMatchObject([
+      { before: '- ', after: 'new', changes: ['-', '+'] },
+    ])
+  })
+
   it('accepts hunks with missing or wrong counts', () => {
+    expect(parsePatch('@@ @@\n-- \n+new')).toMatchObject([{ before: '- ', after: 'new' }])
     expect(parsePatch('@@ @@\n a\n-b\n+c')).toMatchObject([{ before: 'a\nb', after: 'a\nc', beforeStart: undefined }])
     expect(parsePatch('@@ -1,1 +1,1 @@\n a\n-b\n+c')).toMatchObject([{ before: 'a\nb', after: 'a\nc' }])
   })
