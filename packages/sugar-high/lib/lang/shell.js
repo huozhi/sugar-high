@@ -1,13 +1,13 @@
 // @ts-check
-import { onCommentAfter, onCommentEnd } from '../presets/hash-comment-base.js'
-
 export const keywords = new Set([
   'case', 'coproc', 'do', 'done', 'elif', 'else', 'esac', 'export', 'fi', 'for',
   'function', 'if', 'in', 'local', 'readonly', 'return', 'select', 'then', 'time',
   'until', 'while',
 ])
 
-export { onCommentEnd }
+export { onCommentEnd } from '../presets/hash-comment-base.js'
 
 // `#` is plain text inside a word or expansion, such as `$#` or `${path##*/}`.
-export const onCommentStart = onCommentAfter(/[\s;&|()<>`]/)
+/** @param {string} curr @param {string} _next @param {number} index @param {string} code */
+export const onCommentStart = (curr, _next, index, code) =>
+  curr === '#' && (!index || /[\s;&|()<>`]/.test(code[index - 1])) ? 1 : 0
