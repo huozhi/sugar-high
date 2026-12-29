@@ -47,6 +47,17 @@ describe('first-wave language presets', () => {
     ])
   })
 
+  it.each([
+    ['shell', 'echo ${path##*/} ${1#v} $((16#ff)) a#b # note'],
+    ['shell', 'git show HEAD;# note'],
+    ['dockerfile', 'RUN echo ${path##*/} # note'],
+    ['yaml', 'url: https://example.com/#top # note'],
+    ['yaml', 'channel: a#b\t# note'],
+  ])('starts %s comments only outside of words: %s', (lang, code) => {
+    const actual = getTokensAsString(tokenize(code, { lang }))
+    expect(actual.filter(token => token.endsWith('=> comment'))).toEqual(['# note => comment'])
+  })
+
   it('highlights C++ keywords and built-in types', () => {
     const actual = getTokensAsString(tokenize('template <typename T> class Box { public: T value; };', {
       lang: 'cpp',
