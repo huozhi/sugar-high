@@ -1,5 +1,5 @@
 // @ts-check
-import { onCommentEnd, onCommentStart } from '../presets/hash-comment-base.js'
+import { onCommentAfter, onCommentEnd } from '../presets/hash-comment-base.js'
 
 export const keywords = new Set([
   'false', 'False', 'FALSE', 'no', 'No', 'NO', 'null', 'Null', 'NULL',
@@ -12,4 +12,7 @@ export const keys = ':'
 // Plain scalars keep apostrophes inside the word, such as `don't` or `users'`.
 export const word = /[\p{L}\p{N}_$]+(?:-[\p{L}\p{N}_$]+){1,15}(?=[^\S\r\n]*:(?:\s|$))|[\p{L}\p{N}_$]+(?:'[\p{L}\p{N}_$]*)*/uy
 
-export { onCommentEnd, onCommentStart }
+export { onCommentEnd }
+
+// `#` is plain text inside a scalar, such as `https://example.com/#top`.
+export const onCommentStart = onCommentAfter(/\s/)
