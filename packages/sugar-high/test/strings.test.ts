@@ -19,6 +19,8 @@ const cases: Array<[lang: string, literal: string, after: string]> = [
   ['java', '"""\n  {"name": "it\'s"}\n  """', 'int y = 1;'],
   ['java', '"""\n  a \\""" b"""', 'int y = 1;'],
   ['swift', '"""\n  say "hi" to \\(name)\n  """', 'let y = 1'],
+  ['toml', '"""\nsay "hi" # it\'s text\n"""', 'b = 1'],
+  ['toml', "'''\nit's text\n'''", 'b = 1'],
   ['graphql', '"""\nThe "main" type\n"""', 'type A { b: Int }'],
 ]
 
