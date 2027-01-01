@@ -7,3 +7,4 @@ export const keys = '='
 export const word = /\w+(?:-+\w+)*/y
 
 export { onCommentEnd, onCommentStart }
+export { tripleQuoted as onLiteral } from '../presets/strings.js'
