@@ -1,6 +1,4 @@
 // @ts-check
-import { tripleQuoted } from '../presets/strings.js'
-
 export const keywords = new Set([
   'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def', 'del', 'elif',
   'else', 'except', 'finally', 'for', 'from', 'global', 'if', 'import', 'in', 'is', 'lambda',
@@ -8,5 +6,4 @@ export const keywords = new Set([
 ])
 
 export { onCommentStart, onCommentEnd } from '../presets/hash-comment-base.js'
-
-export const onLiteral = tripleQuoted
+export { tripleQuoted as onLiteral } from '../presets/strings.js'
