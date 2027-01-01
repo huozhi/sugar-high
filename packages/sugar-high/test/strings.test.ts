@@ -29,6 +29,23 @@ describe('language string literals', () => {
   })
 
   it.each([
+    ['cpp', "10'000"],
+    ['cpp', "1'000'000u"],
+    ['cpp', "0xFFFF'FFFF"],
+    ['cpp', "3.141'592"],
+    ['cpp', "1'000.5f"],
+    ['c', "0b1010'1010"],
+    ['c', '0x1F'],
+    ['c', '1.5e3'],
+  ])('%s keeps %j in one number', (lang, number) => {
+    const code = `f(${number}, 'a', x.y);\nint b;`
+    const tokens = named(code, lang)
+    expect(tokens.map(([, value]) => value).join('')).toBe(code)
+    expect(tokens).toContainEqual(['class', number])
+    expect(tokens.filter(([type]) => type === 'string')).toEqual([['string', "'a'"]])
+  })
+
+  it.each([
     ['go', '`open'],
     ['kotlin', '"""open'],
     ['csharp', '@"open'],

@@ -1,5 +1,8 @@
 // @ts-check
 
+// Numbers with the digit separators of C++14 and C23, such as `1'000'000`.
+export const word = /\d\w*(?:'\w+)*(?:\.\d\w*(?:'\w+)*)?/y
+
 /**
  * Highlight the `<header>` of an `#include <header>` directive as a string.
  * @param {string} curr
