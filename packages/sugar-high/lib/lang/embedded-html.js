@@ -2,6 +2,14 @@
 import * as css from './css.js'
 import { tokenize as tokenizeJavaScript } from './javascript.js'
 
+const cssOptions = {
+  keywords: css.keywords,
+  word: css.word,
+  onCommentStart: css.onCommentStart,
+  onCommentEnd: css.onCommentEnd,
+  onLiteral: css.onLiteral,
+}
+
 const htmlOptions = {
   keywords: new Set(),
   jsx: true,
@@ -96,7 +104,7 @@ export function tokenizeEmbeddedHtml(code) {
     append(tokenizeHtml(code.slice(cursor, start)))
     append(tokenizeHtml(code.slice(start, openEnd)))
     append(tag === 'style'
-      ? css.tokenize(code.slice(openEnd, closeStart), css)
+      ? css.tokenize(code.slice(openEnd, closeStart), cssOptions)
       : tokenizeJavaScript(code.slice(openEnd, closeStart), { jsx: false }))
     append(tokenizeHtml(code.slice(closeStart, end)))
     cursor = end

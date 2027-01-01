@@ -1,20 +1,9 @@
 // @ts-check
+import { words } from '../presets/words.js'
 
-export const keywords = new Set([
-  'addrspace', 'align', 'allowzero', 'and', 'anyframe', 'anytype', 'asm', 'async', 'await', 'break',
-  'callconv', 'catch', 'comptime', 'const', 'continue', 'defer', 'else', 'enum', 'errdefer', 'error',
-  'export', 'extern', 'false', 'fn', 'for', 'if', 'inline', 'linksection', 'noalias', 'noinline',
-  'nosuspend', 'null', 'opaque', 'or', 'orelse', 'packed', 'pub', 'resume', 'return', 'struct',
-  'suspend', 'switch', 'test', 'threadlocal', 'true', 'try', 'undefined', 'union', 'unreachable',
-  'usingnamespace', 'var', 'volatile', 'while',
-])
+export const keywords = /* @__PURE__ */ words('else for if return break false true while continue enum try const switch catch and null or struct volatile extern union var async await fn defer export inline asm error noinline pub suspend addrspace align allowzero anyframe anytype callconv comptime errdefer linksection noalias nosuspend opaque orelse packed resume test threadlocal undefined unreachable usingnamespace')
 
-export const typeKeywords = new Set([
-  'anyerror', 'anyopaque', 'bool', 'c_char', 'c_int', 'c_long', 'c_longdouble', 'c_longlong',
-  'c_short', 'c_uint', 'c_ulong', 'c_ulonglong', 'c_ushort', 'comptime_float', 'comptime_int',
-  'f16', 'f32', 'f64', 'f80', 'f128', 'i8', 'i16', 'i32', 'i64', 'i128', 'isize', 'noreturn',
-  'type', 'u8', 'u16', 'u32', 'u64', 'u128', 'usize', 'void',
-])
+export const typeKeywords = /* @__PURE__ */ words('void bool type anyerror anyopaque c_char c_int c_long c_longdouble c_longlong c_short c_uint c_ulong c_ulonglong c_ushort comptime_float comptime_int f128 f16 f32 f64 f80 i128 i16 i32 i64 i8 isize noreturn u128 u16 u32 u64 u8 usize')
 
 /** @param {string} curr @param {string | undefined} next */
 export const onCommentStart = (curr, next) => curr === '/' && next === '/' ? 1 : 0

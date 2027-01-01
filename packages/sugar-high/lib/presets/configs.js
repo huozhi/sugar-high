@@ -29,46 +29,208 @@ import * as sql from '../lang/sql.js'
 import * as swift from '../lang/swift.js'
 import * as toml from '../lang/toml.js'
 import * as typescript from '../lang/typescript.js'
-import * as svelte from '../lang/svelte.js'
-import * as vue from '../lang/vue.js'
 import * as yaml from '../lang/yaml.js'
 import * as zig from '../lang/zig.js'
 
+// List each field instead of passing the module itself: a module used as an object makes bundlers
+// add a getter for every export.
 function createConfigs() {
+  const htmlConfig = {
+    jsx: html.jsx,
+    regex: html.regex,
+    templateStrings: html.templateStrings,
+    keywords: html.keywords,
+    onCommentStart: html.onCommentStart,
+    onCommentEnd: html.onCommentEnd,
+    tokenize: html.tokenize,
+  }
+
   return {
-    javascript,
-    typescript,
-    css: css,
-    python: python,
-    c: c,
-    go: go,
-    glsl: glsl,
-    java: java,
-    rust: rust,
-    json: json,
-    diff: diff,
-    shell: shell,
-    cpp: cpp,
-    csharp: csharp,
-    sql: sql,
-    html,
-    vue,
-    svelte,
-    yaml: yaml,
-    markdown: markdown,
-    plaintext: plaintext,
-    ruby: ruby,
-    kotlin: kotlin,
-    swift: swift,
-    php: php,
-    toml: toml,
-    powershell: powershell,
-    dockerfile: dockerfile,
-    graphql: graphql,
-    hcl: hcl,
-    zig: zig,
-    lua: lua,
-    elixir: elixir,
+    javascript: { tokenize: javascript.tokenize },
+    typescript: { tokenize: typescript.tokenize },
+    css: {
+      keywords: css.keywords,
+      word: css.word,
+      onCommentStart: css.onCommentStart,
+      onCommentEnd: css.onCommentEnd,
+      onLiteral: css.onLiteral,
+      tokenize: css.tokenize,
+    },
+    python: {
+      keywords: python.keywords,
+      onCommentStart: python.onCommentStart,
+      onCommentEnd: python.onCommentEnd,
+      onLiteral: python.onLiteral,
+    },
+    c: {
+      keywords: c.keywords,
+      typeKeywords: c.typeKeywords,
+      word: c.word,
+      onCommentStart: c.onCommentStart,
+      onCommentEnd: c.onCommentEnd,
+      onLiteral: c.onLiteral,
+    },
+    go: {
+      keywords: go.keywords,
+      typeKeywords: go.typeKeywords,
+      onCommentStart: go.onCommentStart,
+      onCommentEnd: go.onCommentEnd,
+      onLiteral: go.onLiteral,
+    },
+    glsl: {
+      keywords: glsl.keywords,
+      typeKeywords: glsl.typeKeywords,
+      onCommentStart: glsl.onCommentStart,
+      onCommentEnd: glsl.onCommentEnd,
+    },
+    java: {
+      keywords: java.keywords,
+      typeKeywords: java.typeKeywords,
+      onCommentStart: java.onCommentStart,
+      onCommentEnd: java.onCommentEnd,
+      onLiteral: java.onLiteral,
+    },
+    rust: {
+      keywords: rust.keywords,
+      word: rust.word,
+      onCommentStart: rust.onCommentStart,
+      onCommentEnd: rust.onCommentEnd,
+    },
+    json: {
+      keywords: json.keywords,
+      keys: json.keys,
+      onCommentStart: json.onCommentStart,
+      onCommentEnd: json.onCommentEnd,
+    },
+    diff: {
+      keywords: diff.keywords,
+      word: diff.word,
+      annotateLine: diff.annotateLine,
+    },
+    shell: {
+      keywords: shell.keywords,
+      onCommentStart: shell.onCommentStart,
+      onCommentEnd: shell.onCommentEnd,
+    },
+    cpp: {
+      keywords: cpp.keywords,
+      typeKeywords: cpp.typeKeywords,
+      word: cpp.word,
+      onCommentStart: cpp.onCommentStart,
+      onCommentEnd: cpp.onCommentEnd,
+      onLiteral: cpp.onLiteral,
+    },
+    csharp: {
+      keywords: csharp.keywords,
+      typeKeywords: csharp.typeKeywords,
+      onCommentStart: csharp.onCommentStart,
+      onCommentEnd: csharp.onCommentEnd,
+      onLiteral: csharp.onLiteral,
+    },
+    sql: {
+      caseInsensitive: sql.caseInsensitive,
+      keywords: sql.keywords,
+      typeKeywords: sql.typeKeywords,
+      onCommentStart: sql.onCommentStart,
+      onCommentEnd: sql.onCommentEnd,
+    },
+    html: htmlConfig,
+    vue: htmlConfig,
+    svelte: htmlConfig,
+    yaml: {
+      keywords: yaml.keywords,
+      keys: yaml.keys,
+      word: yaml.word,
+      onCommentStart: yaml.onCommentStart,
+      onCommentEnd: yaml.onCommentEnd,
+    },
+    markdown: {
+      keywords: markdown.keywords,
+      onCommentStart: markdown.onCommentStart,
+      onCommentEnd: markdown.onCommentEnd,
+      tokenize: markdown.tokenize,
+      annotateLine: markdown.annotateLine,
+    },
+    plaintext: { tokenize: plaintext.tokenize },
+    ruby: {
+      keywords: ruby.keywords,
+      onCommentStart: ruby.onCommentStart,
+      onCommentEnd: ruby.onCommentEnd,
+    },
+    kotlin: {
+      keywords: kotlin.keywords,
+      typeKeywords: kotlin.typeKeywords,
+      onCommentStart: kotlin.onCommentStart,
+      onCommentEnd: kotlin.onCommentEnd,
+      onLiteral: kotlin.onLiteral,
+    },
+    swift: {
+      keywords: swift.keywords,
+      typeKeywords: swift.typeKeywords,
+      onCommentStart: swift.onCommentStart,
+      onCommentEnd: swift.onCommentEnd,
+      onLiteral: swift.onLiteral,
+    },
+    php: {
+      keywords: php.keywords,
+      typeKeywords: php.typeKeywords,
+      onCommentStart: php.onCommentStart,
+      onCommentEnd: php.onCommentEnd,
+    },
+    toml: {
+      keywords: toml.keywords,
+      keys: toml.keys,
+      word: toml.word,
+      onCommentStart: toml.onCommentStart,
+      onCommentEnd: toml.onCommentEnd,
+      onLiteral: toml.onLiteral,
+    },
+    powershell: {
+      caseInsensitive: powershell.caseInsensitive,
+      keywords: powershell.keywords,
+      onCommentStart: powershell.onCommentStart,
+      onCommentEnd: powershell.onCommentEnd,
+    },
+    dockerfile: {
+      caseInsensitive: dockerfile.caseInsensitive,
+      keywords: dockerfile.keywords,
+      onCommentStart: dockerfile.onCommentStart,
+      onCommentEnd: dockerfile.onCommentEnd,
+    },
+    graphql: {
+      keywords: graphql.keywords,
+      typeKeywords: graphql.typeKeywords,
+      onCommentStart: graphql.onCommentStart,
+      onCommentEnd: graphql.onCommentEnd,
+      onLiteral: graphql.onLiteral,
+    },
+    hcl: {
+      keywords: hcl.keywords,
+      keys: hcl.keys,
+      onCommentStart: hcl.onCommentStart,
+      onCommentEnd: hcl.onCommentEnd,
+    },
+    zig: {
+      keywords: zig.keywords,
+      typeKeywords: zig.typeKeywords,
+      onCommentStart: zig.onCommentStart,
+      onCommentEnd: zig.onCommentEnd,
+      onLiteral: zig.onLiteral,
+    },
+    lua: {
+      keywords: lua.keywords,
+      onCommentStart: lua.onCommentStart,
+      onCommentEnd: lua.onCommentEnd,
+      onLiteral: lua.onLiteral,
+    },
+    elixir: {
+      keywords: elixir.keywords,
+      keys: elixir.keys,
+      word: elixir.word,
+      onCommentStart: elixir.onCommentStart,
+      onCommentEnd: elixir.onCommentEnd,
+      onLiteral: elixir.onLiteral,
+    },
   }
 }
 
@@ -79,8 +241,4 @@ function configFor(name) {
   return configs[name || 'javascript']
 }
 
-export {
-  c, configFor, configs, cpp, csharp, css, diff, dockerfile, elixir, go, glsl, graphql, hcl, html, java,
-  javascript, json, kotlin, lua, markdown, php, plaintext, powershell, python, ruby,
-  rust, shell, sql, svelte, swift, toml, typescript, vue, yaml, zig,
-}
+export { configFor, configs }

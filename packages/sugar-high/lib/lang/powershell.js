@@ -1,6 +1,8 @@
 // @ts-check
+import { words } from '../presets/words.js'
+
 export const caseInsensitive = true
-export const keywords = new Set(['begin','break','catch','class','continue','data','define','do','dynamicparam','else','elseif','end','enum','exit','filter','finally','for','foreach','from','function','if','in','param','process','return','switch','throw','trap','try','until','using','while'])
+export const keywords = /* @__PURE__ */ words('else for if return break while do continue in enum try switch catch class throw finally from end function until data elseif foreach using begin exit define dynamicparam filter param process trap')
 
 /** @param {string} curr @param {string | undefined} next */
 export const onCommentStart = (curr, next) =>

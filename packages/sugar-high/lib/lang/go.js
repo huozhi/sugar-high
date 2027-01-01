@@ -1,18 +1,11 @@
 // @ts-check
 import { literal } from '../presets/strings.js'
 import { onCommentStart, onCommentEnd } from '../presets/clike-base.js'
+import { words } from '../presets/words.js'
 
-export const typeKeywords = new Set([
-  'bool', 'byte', 'complex64', 'complex128', 'error', 'float32', 'float64', 'int',
-  'int8', 'int16', 'int32', 'int64', 'rune', 'string', 'uint', 'uint8', 'uint16',
-  'uint32', 'uint64', 'uintptr',
-])
+export const typeKeywords = /* @__PURE__ */ words('int bool byte string uint error complex128 complex64 float32 float64 int16 int32 int64 int8 rune uint16 uint32 uint64 uint8 uintptr')
 
-export const keywords = new Set([
-  'break', 'case', 'chan', 'const', 'continue', 'default', 'defer', 'else',
-  'fallthrough', 'for', 'func', 'go', 'goto', 'if', 'import', 'interface', 'map',
-  'package', 'range', 'return', 'select', 'struct', 'switch', 'type', 'var',
-])
+export const keywords = /* @__PURE__ */ words('else for if return break continue case const switch default struct goto import interface var select type defer package fallthrough func chan go map range')
 
 export { onCommentStart, onCommentEnd }
 

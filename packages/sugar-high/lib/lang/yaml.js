@@ -1,9 +1,7 @@
 // @ts-check
+import { words } from '../presets/words.js'
 
-export const keywords = new Set([
-  'false', 'False', 'FALSE', 'no', 'No', 'NO', 'null', 'Null', 'NULL',
-  'off', 'Off', 'OFF', 'on', 'On', 'ON', 'true', 'True', 'TRUE', 'yes', 'Yes', 'YES',
-])
+export const keywords = /* @__PURE__ */ words('false true null on FALSE False NO NULL No Null OFF ON Off On TRUE True YES Yes no off yes')
 
 export const keys = ':'
 
