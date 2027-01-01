@@ -16,6 +16,10 @@ const cases: Array<[lang: string, literal: string, after: string]> = [
   ['csharp', '$@"a\\{x}"', 'var y = 1;'],
   ['csharp', '"""a "" b"""', 'var y = 1;'],
   ['csharp', '""""a """ b""""', 'var y = 1;'],
+  ['java', '"""\n  {"name": "it\'s"}\n  """', 'int y = 1;'],
+  ['java', '"""\n  a \\""" b"""', 'int y = 1;'],
+  ['swift', '"""\n  say "hi" to \\(name)\n  """', 'let y = 1'],
+  ['graphql', '"""\nThe "main" type\n"""', 'type A { b: Int }'],
 ]
 
 describe('language string literals', () => {
@@ -49,6 +53,7 @@ describe('language string literals', () => {
     ['go', '`open'],
     ['kotlin', '"""open'],
     ['csharp', '@"open'],
+    ['java', '"""open'],
   ])('%s keeps an unclosed literal to the end', (lang, code) => {
     expect(named(code, lang)).toEqual([['string', code]])
   })
