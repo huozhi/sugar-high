@@ -4,6 +4,7 @@ import {
   T_BREAK, T_CLASS as T_CLS_NUMBER, T_COMMENT, T_ENTITY, T_IDENTIFIER,
   T_JSX_LITERALS, T_KEYWORD, T_PROPERTY, T_SIGN, T_SPACE, T_STRING,
 } from '../shared.js'
+import { onCommentEnd as isCommentEnd_Js } from './clike-base.js'
 
 /** @param {string} words */
 const wordSet = (words) => new Set(words.split(' '))
@@ -101,10 +102,6 @@ const isQuote = (chr) => chr === '"' || chr === "'"
 
 /** @returns {number} 0 = none; 1 = line comment; 2 = block comment */
 const isCommentStart_Js = (curr, next) => curr === '/' ? '/*'.indexOf(next) + 1 : 0
-
-/** @returns {number} */
-const isCommentEnd_Js = (prev, curr, index, _code, start) =>
-  prev === '*' && curr === '/' && !(index < start + 3) ? 2 : curr === '\n' ? 1 : 0
 
 /**
  * @param {string} code

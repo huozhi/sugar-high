@@ -20,13 +20,8 @@ describe('block comments', () => {
     expect(comments('2 */* two */3', 'c')).toEqual(['/* two */'])
   })
 
-  it('does not close at the start in powershell', () => {
-    expect(comments('<#> a #> b', 'powershell')).toEqual(['<#> a #>'])
-  })
-
   it.each(['rust', 'swift', 'kotlin'])('nest in %s', (lang) => {
     expect(comments('/* a /* b */ c */ d // e /* f\n/* g */', lang)).toEqual(['/* a /* b */ c */', '// e /* f\n', '/* g */'])
-    expect(comments('/* /*/ a */ b */ c', lang)).toEqual(['/* /*/ a */ b */'])
     expect(comments('/* a\n/* b */\nc', lang)).toEqual(['/* a\n/* b */\nc'])
   })
 

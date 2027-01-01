@@ -14,11 +14,8 @@ export const keywords = new Set([
 export const word = /-*[\p{L}_$][\p{L}\p{N}_$]*(?:-+[\p{L}\p{N}_$]+)*/uy
 
 /** @param {string} curr @param {string | undefined} next */
-export const onCommentStart = (curr, next) => curr === '/' && next === '*' ? 1 : 0
-
-/** @param {string} prev @param {string} curr @param {number} [index] @param {string} [_code] @param {number} [start] */
-export const onCommentEnd = (prev, curr, index, _code, start) =>
-  prev === '*' && curr === '/' && !(index < start + 3) ? 1 : 0
+export const onCommentStart = (curr, next) => curr === '/' && next === '*' ? 2 : 0
+export { onCommentEnd } from '../presets/clike-base.js'
 
 export const onLiteral = (curr, index, code) => {
   if (curr !== '#') return 0
