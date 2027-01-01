@@ -13,7 +13,7 @@ export const keywords = new Set([
 // Hyphenated names such as `font-size`, `--color`, or `-webkit-box`, but not `-1rem`.
 export const word = /-*[\p{L}_$][\p{L}\p{N}\p{M}_$]*(?:-+[\p{L}\p{N}\p{M}_$]+)*/uy
 
-/** @param {string} curr @param {string | undefined} next */
+/** @param {string} curr @param {string | undefined} next @returns {number} 0 = none; 2 = block comment */
 export const onCommentStart = (curr, next) => curr === '/' && next === '*' ? 2 : 0
 export { onCommentEnd } from '../presets/clike-base.js'
 
