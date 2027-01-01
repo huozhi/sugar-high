@@ -129,7 +129,11 @@ function tokenize(code, options) {
       continue
     }
 
-    if (wordEnd || isWord(curr)) {
+    // `.5` is a number, unlike the `.0` in `pair.0`.
+    const isDecimal = curr === '.' && isDigitCode(code.charCodeAt(i + 1)) &&
+      (!i || !isWord(code[i - 1]) && !')]'.includes(code[i - 1]))
+
+    if (wordEnd || isDecimal || isWord(curr)) {
       const start = i++
       if (wordEnd) i = wordEnd
       else while (i < code.length && isWord(code[i])) i++
@@ -145,7 +149,7 @@ function tokenize(code, options) {
           ? T_KEYWORD
           : lastSignificant === '.' || options?.keys && isKey(code, i, options.keys, true)
             ? T_PROPERTY
-            : (isDigitCode(value.charCodeAt(0)) || value === 'null' || isUpperStart(value))
+            : (isDecimal || isDigitCode(value.charCodeAt(0)) || value === 'null' || isUpperStart(value))
               ? T_CLASS
               : T_IDENTIFIER
       append(type, value)
