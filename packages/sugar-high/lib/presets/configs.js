@@ -160,6 +160,7 @@ function createConfigs() {
     kotlin: {
       keywords: kotlin.keywords,
       typeKeywords: kotlin.typeKeywords,
+      word: kotlin.word,
       onCommentStart: kotlin.onCommentStart,
       onCommentEnd: kotlin.onCommentEnd,
       onLiteral: kotlin.onLiteral,
@@ -167,6 +168,7 @@ function createConfigs() {
     swift: {
       keywords: swift.keywords,
       typeKeywords: swift.typeKeywords,
+      word: swift.word,
       onCommentStart: swift.onCommentStart,
       onCommentEnd: swift.onCommentEnd,
       onLiteral: swift.onLiteral,
