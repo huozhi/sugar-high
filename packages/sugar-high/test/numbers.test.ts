@@ -20,6 +20,8 @@ describe('numbers', () => {
   it.each([
     ['rust', 'pair.0', [['identifier', 'pair'], ['sign', '.'], ['property', '0']]],
     ['rust', 'f().0', [['sign', ')'], ['sign', '.'], ['property', '0']]],
+    ['rust', 'f()?.0', [['sign', '?'], ['sign', '.'], ['property', '0']]],
+    ['rust', 'P { a }.0', [['sign', '}'], ['sign', '.'], ['property', '0']]],
     ['rust', '0..5', [['class', '0'], ['sign', '..'], ['class', '5']]],
   ])('keeps the dot in %s code %j', (lang, code, expected) => {
     expect(named(code, lang).slice(-3)).toEqual(expected)

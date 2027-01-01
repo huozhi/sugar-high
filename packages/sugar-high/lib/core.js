@@ -129,9 +129,9 @@ function tokenize(code, options) {
       continue
     }
 
-    // `.5` is a number, unlike the `.0` in `pair.0`.
+    // `.5` is a number, unlike the `.0` in `pair.0` or `next()?.0`.
     const isDecimal = curr === '.' && isDigitCode(code.charCodeAt(i + 1)) &&
-      (!i || !isWord(code[i - 1]) && !')]'.includes(code[i - 1]))
+      (!i || !isWord(code[i - 1]) && !')]}?'.includes(code[i - 1]))
 
     if (wordEnd || isDecimal || isWord(curr)) {
       const start = i++
