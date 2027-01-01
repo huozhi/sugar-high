@@ -75,17 +75,14 @@ function tokenize(code, options) {
     const curr = code[i]
     const next = code[i + 1]
 
+    // 0 = none; 1 = line comment; 2 = block comment. It ends where `onCommentEnd` returns the same number.
     const commentType = onCommentStart(curr, next, i, code)
     if (commentType) {
-      const start = i++
-      while (i < code.length) {
-        if (onCommentEnd(code[i - 1], code[i], i, code, start) == commentType) {
-          i++
-          break
-        }
-        i++
-      }
-      append(T_COMMENT, code.slice(start, i))
+      const start = i
+      // The two characters that open a block comment do not close it, as in `/*/`.
+      i += commentType === 2 ? 3 : 1
+      while (i < code.length && onCommentEnd(code[i - 1], code[i], i, code, start) != commentType) i++
+      append(T_COMMENT, code.slice(start, ++i))
       continue
     }
 
@@ -193,8 +190,8 @@ export { generate, parse, render, SugarHigh, tokenize }
  * @typedef {Object} ParseOptions
  * @property {Set<string>} [keywords]
  * @property {Set<string>} [typeKeywords]
- * @property {(curr: string, next: string, index: number, code: string) => number | boolean} [onCommentStart]
- * @property {(prev: string, curr: string, index: number, code: string, start: number) => number | boolean} [onCommentEnd]
+ * @property {(curr: string, next: string, index: number, code: string) => number | boolean} [onCommentStart] 0 = none; 1 = line comment; 2 = block comment.
+ * @property {(prev: string, curr: string, index: number, code: string, start: number) => number | boolean} [onCommentEnd] The same numbers, for the comment that ends at `curr`.
  * @property {(curr: string, index: number, code: string) => number | null | undefined} [onLiteral]
  * @property {':' | '='} [keys] Separator after a key; the word or quoted string before it is a property.
  * @property {boolean} [caseInsensitive]

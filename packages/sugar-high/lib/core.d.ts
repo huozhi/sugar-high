@@ -88,7 +88,13 @@ export type DisplayOptions = {
 export type ParseOptions = {
   keywords?: Set<string>
   typeKeywords?: Set<string>
+  /** Whether a comment starts at `curr`: `0` no, `1` a line comment, `2` a block comment. */
   onCommentStart?: (curr: string, next: string, index: number, code: string) => number | boolean
+  /**
+   * Whether a comment ends at `curr`: `0` no, `1` a line comment, `2` a block comment. The comment
+   * ends when this is the number that `onCommentStart` returned, so a newline (`1`) does not end a
+   * block comment (`2`).
+   */
   onCommentEnd?: (
     prev: string,
     curr: string,
