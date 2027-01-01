@@ -1,10 +1,10 @@
 {
-  "measuredAt": "2026-12-26T19:59:50.282Z",
+  "measuredAt": "2027-01-01T17:26:12.976Z",
   "engines": [
     {
       "id": "sugar-high",
       "label": "Sugar High",
-      "version": "2.9.0"
+      "version": "2.9.2"
     },
     {
       "id": "prismjs",
@@ -15,13 +15,120 @@
       "id": "highlight.js",
       "label": "highlight.js",
       "version": "11.12.0"
+    },
+    {
+      "id": "gpu-lexer",
+      "label": "gpu-lexer",
+      "version": "0.0.7",
+      "browserOnly": true
     }
   ],
-  "runtime": "v26.13.1",
+  "runtime": "v22.21.1",
   "platform": "darwin arm64",
   "cpu": "Apple M4",
   "targetMiB": 4,
   "runs": 5,
+  "browser": {
+    "browser": "Chrome 151",
+    "results": [
+      {
+        "engine": "sugar-high",
+        "targetKiB": 10,
+        "iterations": 410,
+        "runs": 5,
+        "milliseconds": 0.3114634146414152,
+        "spreadPercent": 2.8191072662915886
+      },
+      {
+        "engine": "prismjs",
+        "targetKiB": 10,
+        "iterations": 410,
+        "runs": 5,
+        "milliseconds": 1.0121951219512195,
+        "spreadPercent": 1.3253012048192783
+      },
+      {
+        "engine": "highlight.js",
+        "targetKiB": 10,
+        "iterations": 410,
+        "runs": 5,
+        "milliseconds": 1.6456097561048297,
+        "spreadPercent": 0.5187490736600775
+      },
+      {
+        "engine": "gpu-lexer",
+        "targetKiB": 10,
+        "iterations": 410,
+        "runs": 5,
+        "milliseconds": 1.2200000000072688,
+        "spreadPercent": 6.177528989559453
+      },
+      {
+        "engine": "sugar-high",
+        "targetKiB": 100,
+        "iterations": 41,
+        "runs": 5,
+        "milliseconds": 3.319512194976574,
+        "spreadPercent": 15.42983100728853
+      },
+      {
+        "engine": "prismjs",
+        "targetKiB": 100,
+        "iterations": 41,
+        "runs": 5,
+        "milliseconds": 10.2463414636327,
+        "spreadPercent": 3.7372054279091094
+      },
+      {
+        "engine": "highlight.js",
+        "targetKiB": 100,
+        "iterations": 41,
+        "runs": 5,
+        "milliseconds": 18.12682926836537,
+        "spreadPercent": 1.1840688908752006
+      },
+      {
+        "engine": "gpu-lexer",
+        "targetKiB": 100,
+        "iterations": 41,
+        "runs": 5,
+        "milliseconds": 8.017073170804396,
+        "spreadPercent": 4.989351989933251
+      },
+      {
+        "engine": "sugar-high",
+        "targetKiB": 500,
+        "iterations": 9,
+        "runs": 5,
+        "milliseconds": 25.5,
+        "spreadPercent": 8.97603486228352
+      },
+      {
+        "engine": "prismjs",
+        "targetKiB": 500,
+        "iterations": 9,
+        "runs": 5,
+        "milliseconds": 73.40000000099342,
+        "spreadPercent": 8.174386920870292
+      },
+      {
+        "engine": "highlight.js",
+        "targetKiB": 500,
+        "iterations": 9,
+        "runs": 5,
+        "milliseconds": 90.16666666666667,
+        "spreadPercent": 2.686383240544647
+      },
+      {
+        "engine": "gpu-lexer",
+        "targetKiB": 500,
+        "iterations": 9,
+        "runs": 5,
+        "milliseconds": 37.388888888888886,
+        "spreadPercent": 3.9227340232032866
+      }
+    ]
+  },
   "results": [
     {
       "engine": "sugar-high",
@@ -30,10 +137,10 @@
       "outputBytes": 276734,
       "iterations": 410,
       "runs": 5,
-      "milliseconds": 0.554860468292683,
-      "mibPerSecond": 18.56265350616856,
-      "spreadPercent": 7.121616510033679,
-      "retainedHeapMiB": 0.032073974609375,
+      "milliseconds": 0.3377454268292682,
+      "mibPerSecond": 30.495402155049852,
+      "spreadPercent": 8.268677966535671,
+      "retainedHeapMiB": 0.4039764404296875,
       "checksum": 567581434
     },
     {
@@ -43,10 +150,10 @@
       "outputBytes": 83873,
       "iterations": 410,
       "runs": 5,
-      "milliseconds": 1.1719370926829267,
-      "mibPerSecond": 8.78859682955195,
-      "spreadPercent": 18.800042706257923,
-      "retainedHeapMiB": 0.6339035034179688,
+      "milliseconds": 1.1489850609756096,
+      "mibPerSecond": 8.964157121801028,
+      "spreadPercent": 3.4488300903550764,
+      "retainedHeapMiB": 0.7014083862304688,
       "checksum": 172023523
     },
     {
@@ -56,10 +163,10 @@
       "outputBytes": 45679,
       "iterations": 410,
       "runs": 5,
-      "milliseconds": 2.034473373170732,
-      "mibPerSecond": 5.062579217311367,
-      "spreadPercent": 2.307924147220712,
-      "retainedHeapMiB": 0,
+      "milliseconds": 2.172634248780488,
+      "mibPerSecond": 4.740642665910643,
+      "spreadPercent": 8.690794654032628,
+      "retainedHeapMiB": 0.3736572265625,
       "checksum": 93687629
     },
     {
@@ -69,10 +176,10 @@
       "outputBytes": 2601924,
       "iterations": 41,
       "runs": 5,
-      "milliseconds": 5.242946146341463,
-      "mibPerSecond": 18.643678574227504,
-      "spreadPercent": 12.438866072136905,
-      "retainedHeapMiB": 3.2882537841796875,
+      "milliseconds": 5.07467175609756,
+      "mibPerSecond": 19.26189661763333,
+      "spreadPercent": 12.310554428620197,
+      "retainedHeapMiB": 3.7259750366210938,
       "checksum": 535996344
     },
     {
@@ -82,10 +189,10 @@
       "outputBytes": 791547,
       "iterations": 41,
       "runs": 5,
-      "milliseconds": 13.945917682926828,
-      "mibPerSecond": 7.00906207513629,
-      "spreadPercent": 1.141317092850526,
-      "retainedHeapMiB": 6.721168518066406,
+      "milliseconds": 18.564788634146343,
+      "mibPerSecond": 5.265225727083518,
+      "spreadPercent": 34.210925997016076,
+      "retainedHeapMiB": 6.731132507324219,
       "checksum": 163058682
     },
     {
@@ -95,10 +202,10 @@
       "outputBytes": 429911,
       "iterations": 41,
       "runs": 5,
-      "milliseconds": 21.99258029268293,
-      "mibPerSecond": 4.4445809192701375,
-      "spreadPercent": 1.1080818148784437,
-      "retainedHeapMiB": 2.3827590942382812,
+      "milliseconds": 24.184912609756097,
+      "mibPerSecond": 4.041685174208317,
+      "spreadPercent": 5.35703300720695,
+      "retainedHeapMiB": 2.45977783203125,
       "checksum": 88561666
     },
     {
@@ -108,10 +215,10 @@
       "outputBytes": 12953124,
       "iterations": 9,
       "runs": 5,
-      "milliseconds": 32.96301855555556,
-      "mibPerSecond": 14.826252395945879,
-      "spreadPercent": 6.86762712959549,
-      "retainedHeapMiB": 16.982284545898438,
+      "milliseconds": 35.68775,
+      "mibPerSecond": 13.694279769302186,
+      "spreadPercent": 9.438158767734222,
+      "retainedHeapMiB": 18.544403076171875,
       "checksum": 595843704
     },
     {
@@ -121,10 +228,10 @@
       "outputBytes": 3943215,
       "iterations": 9,
       "runs": 5,
-      "milliseconds": 85.31683333333334,
-      "mibPerSecond": 5.728272062413405,
-      "spreadPercent": 5.753657989523118,
-      "retainedHeapMiB": 33.43549346923828,
+      "milliseconds": 104.26431944444444,
+      "mibPerSecond": 4.687298928731987,
+      "spreadPercent": 4.216072948747395,
+      "retainedHeapMiB": 33.44084167480469,
       "checksum": 181387890
     },
     {
@@ -134,10 +241,10 @@
       "outputBytes": 2141945,
       "iterations": 9,
       "runs": 5,
-      "milliseconds": 113.5140508888889,
-      "mibPerSecond": 4.305352764789326,
-      "spreadPercent": 3.465751985822183,
-      "retainedHeapMiB": 12.125129699707031,
+      "milliseconds": 121.1768241111111,
+      "mibPerSecond": 4.033098213473495,
+      "spreadPercent": 8.951784789654353,
+      "retainedHeapMiB": 12.156707763671875,
       "checksum": 98529470
     }
   ],
@@ -148,10 +255,10 @@
       "sourceBytes": 10800,
       "iterations": 410,
       "runs": 5,
-      "milliseconds": 0.4735330268292683,
-      "mibPerSecond": 21.75071649416554,
-      "spreadPercent": 5.218888078234453,
-      "retainedHeapMiB": 0.30889129638671875,
+      "milliseconds": 0.3470772365853658,
+      "mibPerSecond": 29.675477189222775,
+      "spreadPercent": 31.641360831401222,
+      "retainedHeapMiB": 0.39429473876953125,
       "checksum": 892185
     },
     {
@@ -161,10 +268,10 @@
       "outputBytes": 276734,
       "iterations": 410,
       "runs": 5,
-      "milliseconds": 0.07460193170731708,
-      "mibPerSecond": 138.06187563072567,
-      "spreadPercent": 27.689656263749214,
-      "retainedHeapMiB": 0.30278778076171875,
+      "milliseconds": 0.08485518292682927,
+      "mibPerSecond": 121.37953466046888,
+      "spreadPercent": 19.367736779644602,
+      "retainedHeapMiB": 0.37454986572265625,
       "checksum": 567581434
     },
     {
@@ -173,10 +280,10 @@
       "sourceBytes": 102496,
       "iterations": 41,
       "runs": 5,
-      "milliseconds": 4.849223585365853,
-      "mibPerSecond": 20.15741304017442,
-      "spreadPercent": 14.955659328856852,
-      "retainedHeapMiB": 2.943450927734375,
+      "milliseconds": 4.692226609756098,
+      "mibPerSecond": 20.83185891558122,
+      "spreadPercent": 7.27331646621312,
+      "retainedHeapMiB": 3.2536239624023438,
       "checksum": 846042
     },
     {
@@ -186,10 +293,10 @@
       "outputBytes": 2601924,
       "iterations": 41,
       "runs": 5,
-      "milliseconds": 0.761967487804878,
-      "mibPerSecond": 128.2834298035114,
-      "spreadPercent": 27.680516994677944,
-      "retainedHeapMiB": 3.4316329956054688,
+      "milliseconds": 1.2911026341463414,
+      "mibPerSecond": 75.70877802368086,
+      "spreadPercent": 12.505442755616913,
+      "retainedHeapMiB": 3.5001907348632812,
       "checksum": 535996344
     },
     {
@@ -198,10 +305,10 @@
       "sourceBytes": 512458,
       "iterations": 9,
       "runs": 5,
-      "milliseconds": 29.183277777777775,
-      "mibPerSecond": 16.74650930434753,
-      "spreadPercent": 6.4184758150287236,
-      "retainedHeapMiB": 14.626396179199219,
+      "milliseconds": 27.77305555555556,
+      "mibPerSecond": 17.59684064503856,
+      "spreadPercent": 13.17816123030506,
+      "retainedHeapMiB": 16.19908905029297,
       "checksum": 940746
     },
     {
@@ -211,10 +318,10 @@
       "outputBytes": 12953124,
       "iterations": 9,
       "runs": 5,
-      "milliseconds": 10.38045377777778,
-      "mibPerSecond": 47.080603921492305,
-      "spreadPercent": 11.910350801134069,
-      "retainedHeapMiB": 17.383758544921875,
+      "milliseconds": 19.21007877777778,
+      "mibPerSecond": 25.440709457280473,
+      "spreadPercent": 18.712996415487126,
+      "retainedHeapMiB": 17.450904846191406,
       "checksum": 595843704
     }
   ],
@@ -224,35 +331,45 @@
     "results": [
       {
         "engine": "sugar-high",
-        "minified": 13297,
-        "gzip": 5760
+        "minified": 11097,
+        "gzip": 5273
       },
       {
         "engine": "prismjs",
         "minified": 14927,
-        "gzip": 5635
+        "gzip": 5706
       },
       {
         "engine": "highlight.js",
         "minified": 30200,
-        "gzip": 11453
+        "gzip": 11554
+      },
+      {
+        "engine": "gpu-lexer",
+        "minified": 70613,
+        "gzip": 31550
       }
     ],
     "tsx": [
       {
         "engine": "sugar-high",
-        "minified": 13297,
-        "gzip": 5760
+        "minified": 11097,
+        "gzip": 5273
       },
       {
         "engine": "prismjs",
         "minified": 20602,
-        "gzip": 7261
+        "gzip": 7346
       },
       {
         "engine": "highlight.js",
         "minified": 32079,
-        "gzip": 11970
+        "gzip": 12082
+      },
+      {
+        "engine": "gpu-lexer",
+        "minified": 70613,
+        "gzip": 31550
       }
     ],
     "languageSets": [
@@ -276,18 +393,23 @@
         "results": [
           {
             "engine": "sugar-high",
-            "minified": 22354,
-            "gzip": 9216
+            "minified": 19993,
+            "gzip": 8904
           },
           {
             "engine": "prismjs",
             "minified": 47965,
-            "gzip": 17421
+            "gzip": 17762
           },
           {
             "engine": "highlight.js",
             "minified": 79154,
-            "gzip": 24674
+            "gzip": 24870
+          },
+          {
+            "engine": "gpu-lexer",
+            "minified": 70613,
+            "gzip": 31550
           }
         ]
       },
@@ -325,21 +447,64 @@
         "results": [
           {
             "engine": "sugar-high",
-            "minified": 32926,
-            "gzip": 12330
+            "minified": 29063,
+            "gzip": 11945
           },
           {
             "engine": "prismjs",
             "minified": 85680,
-            "gzip": 28719
+            "gzip": 29126
           },
           {
             "engine": "highlight.js",
             "minified": 136103,
-            "gzip": 42375
+            "gzip": 42705
+          },
+          {
+            "engine": "gpu-lexer",
+            "minified": 70613,
+            "gzip": 31550
           }
         ]
       }
-    ]
+    ],
+    "package": {
+      "languages": [
+        "javascript",
+        "typescript",
+        "css",
+        "python",
+        "c",
+        "go",
+        "glsl",
+        "java",
+        "rust",
+        "json",
+        "diff",
+        "shell",
+        "cpp",
+        "csharp",
+        "sql",
+        "html",
+        "vue",
+        "svelte",
+        "yaml",
+        "markdown",
+        "ruby",
+        "kotlin",
+        "swift",
+        "php",
+        "toml",
+        "powershell",
+        "dockerfile",
+        "graphql",
+        "hcl",
+        "zig",
+        "lua",
+        "elixir"
+      ],
+      "minified": 29503,
+      "gzip": 12197
+    }
   }
 }

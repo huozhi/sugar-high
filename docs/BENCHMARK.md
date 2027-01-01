@@ -32,12 +32,14 @@ with `--perf`, which shows the combined effect of every pending change against t
 pnpm --filter sugar-high benchmark:large
 ```
 
-The benchmark installs pinned PrismJS and highlight.js versions into a temporary directory and
-removes the directory when it finishes. These comparison libraries are not workspace dependencies.
+The benchmark installs pinned PrismJS, highlight.js, and gpu-lexer versions into a temporary directory
+and removes the directory when it finishes. These comparison libraries are not workspace dependencies.
 
-It generates deterministic TypeScript inputs and reports:
+It generates deterministic TypeScript inputs and first times every library in Chrome, because gpu-lexer
+needs WebGPU. This part uses `agent-browser` (on `PATH`, or set `AGENT_BROWSER_BIN`). It then measures the
+libraries that also run in Node and reports:
 
-- complete highlight-to-HTML time and throughput
+- complete highlight-to-HTML time in Chrome and in Node, and throughput in Node
 - sample range across timed runs
 - approximate retained heap, including returned HTML
 - HTML-to-source size expansion
@@ -71,13 +73,14 @@ pnpm --filter sugar-high benchmark:large --write
 
 This runs the same suite, saves the raw results and environment metadata to
 `docs/benchmark-results.json`, and refreshes the generated table in `packages/sugar-high/README.md`.
-The homepage imports that JSON snapshot on the server and displays the 100 KiB timing, so both
+The homepage imports that JSON snapshot on the server and displays the 100 KiB Chrome timing, so both
 surfaces show the same run without shipping benchmark libraries to visitors. Commit the snapshot
 and README together. Running without `--write` leaves the published results unchanged.
 
 The comparison measures warmed highlight-to-HTML calls with an explicit TypeScript language.
-Package loading and initialization happen before timing. Each library and input size runs in a
-separate Node process, with garbage collection before each timed sample. The generated source is
+Package loading and initialization happen before timing. In Chrome, each library and input size runs
+the TypeScript bundle described below in a new worker. In Node, each runs in a separate process, with
+garbage collection before each timed sample. The generated source is
 repeated TypeScript interfaces and classes, so these results describe that workload rather than
 all languages, real-world files, browser rendering, or highlighting quality. The snapshot includes
 actual source bytes, iterations, sample spread, and library versions for inspection.
@@ -85,7 +88,7 @@ actual source bytes, iterations, sample spread, and library versions for inspect
 ## Comparison bundle sizes
 
 The large-file suite also measures browser ESM bundles with Bun (available on
-`PATH`, or set `BUN_BIN`). All three bundles export a working highlight-to-HTML function. They are
+`PATH`, or set `BUN_BIN`). All bundles export a working highlight-to-HTML function. They are
 minified with the same bundler settings and gzip-compressed with Node at level 9. Sizes exclude
 theme CSS, source maps, and application code. Required grammar dependencies are included. For
 TypeScript only:
@@ -93,24 +96,27 @@ TypeScript only:
 - Sugar High: `sugar-high/core` plus `sugar-high/lang/typescript`.
 - PrismJS: core plus C-like, JavaScript, and TypeScript grammars.
 - highlight.js: core plus the TypeScript grammar.
+- gpu-lexer: the default entry, whose one model reads every language, so its size is the same in every
+  row. It returns spans; the bundle adds a few lines that turn them into HTML.
 
 Sugar High's TypeScript includes JSX, but the other two selections do not highlight it. The
 "Gzip with JSX" row adds what each library needs: the markup, JSX, and TSX grammars for PrismJS, and
 the XML grammar for highlight.js.
 
-Two more rows include several languages, with JSX. The languages are the same for every library:
+Two more rows include several languages, with JSX. The languages are the same for the three libraries
+with grammars:
 
 - 14 languages: HTML, CSS, JavaScript, TypeScript, JSON, Shell, YAML, Markdown, Diff, Python, Go, Rust,
   Java, and SQL.
-- 28 languages: every language the three libraries share, adding C, C++, C#, GLSL, Ruby, Kotlin, Swift,
+- 28 languages: every language these three libraries share, adding C, C++, C#, GLSL, Ruby, Kotlin, Swift,
   PHP, TOML, PowerShell, Dockerfile, GraphQL, Lua, and Elixir.
 
-The homepage shows the JSX, 14-language, and 28-language sizes. The README also has the
-TypeScript-only sizes. PrismJS and highlight.js split some languages into more token types, which
-adds to their size.
+The homepage compares the 28-language sizes and shows Sugar High's JSX size. The README also has the
+TypeScript-only sizes and the size of the complete Sugar High package, which adds Vue, Svelte, HCL, and
+Zig. PrismJS and highlight.js split some languages into more token types, which adds to their size.
 
 These sizes describe selective imports, not each package's default entry or its full language
-catalog. Timing uses the existing public highlighting calls (Sugar High's root API, Prism's
-`highlight`, and highlight.js with an explicit language). The bundle exports are smoke-checked
-against the TypeScript fixture before timing starts. The snapshot records the Bun version and
+catalog. Node timing uses the existing public highlighting calls (Sugar High's root API, Prism's
+`highlight`, and highlight.js with an explicit language). Every bundle is checked for highlighted
+output before its timing starts. The snapshot records the Bun version and
 exact byte counts, and the generated README and website share those measurements.

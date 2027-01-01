@@ -1,8 +1,10 @@
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { cpus, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { promisify } from 'node:util'
 import { gzipSync } from 'node:zlib'
 
 const script = fileURLToPath(import.meta.url)
@@ -11,13 +13,14 @@ const engines = [
   { id: 'sugar-high', label: 'Sugar High', version: sugarHighVersion },
   { id: 'prismjs', label: 'PrismJS', version: '1.30.0' },
   { id: 'highlight.js', label: 'highlight.js', version: '11.12.0' },
+  { id: 'gpu-lexer', label: 'gpu-lexer', version: '0.0.7', browserOnly: true },
 ]
 const phases = [
   { id: 'sugar-high-parse', label: 'parse' },
   { id: 'sugar-high-render', label: 'render parsed result' },
 ]
 
-// Languages that all three libraries support, by their name in each: Sugar High, PrismJS, highlight.js.
+// Languages that the three libraries with grammars share, by their name in each: Sugar High, PrismJS, highlight.js.
 // PrismJS names include required grammars, in load order. The first 14 are the most common ones.
 const sharedLanguages = [
   ['html', ['markup'], 'xml'],
@@ -246,6 +249,16 @@ function installComparisons() {
   }
 }
 
+// One model reads every language. It returns spans, so the entry turns them into HTML like the others.
+const gpuLexer = `
+  import { parse } from 'gpu-lexer'
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;' }
+  export const highlight = async source => (await parse(source)).map(({ type, start, end }) => {
+    const text = source.slice(start, end).replace(/[&<>]/g, character => entities[character])
+    return type === 'plain' ? text : \`<span class="\${type}">\${text}</span>\`
+  }).join('')
+`
+
 async function measureBundles(directory) {
   const sugar = fileURLToPath(new URL('../lib/', import.meta.url))
   const typescript = {
@@ -314,14 +327,31 @@ async function measureBundles(directory) {
     for (const engine of engines) {
       const entry = join(directory, `${engine.id}-${name}-entry.js`)
       const output = join(directory, `${engine.id}-${name}-bundle.mjs`)
-      writeFileSync(entry, entries[engine.id])
+      writeFileSync(entry, engine.browserOnly ? gpuLexer : entries[engine.id])
       execFileSync(bun, ['build', entry, '--bundle', '--minify', '--target=browser', `--outfile=${output}`], { stdio: 'pipe' })
       const bundled = readFileSync(output)
-      const { highlight } = await import(pathToFileURL(output).href)
-      if (!isHighlighted(highlight)) throw new Error(`${engine.id} bundle did not highlight ${name}`)
+      // The browser benchmark checks the output of the engines that cannot run here.
+      if (!engine.browserOnly) {
+        const { highlight } = await import(pathToFileURL(output).href)
+        if (!isHighlighted(highlight)) throw new Error(`${engine.id} bundle did not highlight ${name}`)
+      }
       bundles.push({ engine: engine.id, minified: bundled.byteLength, gzip: gzipSync(bundled, { level: 9 }).byteLength })
     }
     return bundles
+  }
+  // The whole package, including languages that not every library here has.
+  const measurePackage = async () => {
+    const { languages } = await import('../lib/lang.js')
+    const entry = join(directory, 'sugar-high-package-entry.js')
+    const output = join(directory, 'sugar-high-package-bundle.mjs')
+    writeFileSync(entry, `export { highlight } from ${JSON.stringify(join(sugar, 'index.js'))}`)
+    execFileSync(bun, ['build', entry, '--bundle', '--minify', '--target=browser', `--outfile=${output}`], { stdio: 'pipe' })
+    const bundled = readFileSync(output)
+    return {
+      languages: languages.map(({ id }) => id).filter(id => id !== 'plaintext'),
+      minified: bundled.byteLength,
+      gzip: gzipSync(bundled, { level: 9 }).byteLength,
+    }
   }
   // A missing grammar throws, so highlighting once in every language proves the bundle is complete.
   const measureLanguages = async languages => ({
@@ -340,6 +370,95 @@ async function measureBundles(directory) {
       await measureLanguages(sharedLanguages.slice(0, 14)),
       await measureLanguages(sharedLanguages),
     ],
+    package: await measurePackage(),
+  }
+}
+
+// Runs in a new worker for each engine and size, so they share no compiled code.
+const browserWorker = `
+  // Without this, PrismJS answers the message itself.
+  self.Prism = { disableWorkerMessageHandler: true, manual: true }
+  onmessage = ({ data }) => measure(data).then(samples => postMessage({ samples }), error => postMessage({ error: String(error) }))
+  async function measure({ engine, source, iterations, runs }) {
+    const { highlight } = await import('/' + engine + '-typescript-bundle.mjs')
+    if (!(await highlight(source)).includes('<span')) throw new Error(engine + ' did not produce highlighted HTML')
+    for (let index = 0; index < iterations; index++) await highlight(source)
+    const samples = []
+    for (let run = 0; run < runs; run++) {
+      const start = performance.now()
+      for (let index = 0; index < iterations; index++) await highlight(source)
+      samples.push((performance.now() - start) / iterations)
+    }
+    return samples
+  }
+`
+const browserPage = `<!doctype html><script type="module">
+  const results = []
+  try {
+    for (const { source, ...job } of await (await fetch('/jobs')).json()) {
+      const samples = await new Promise((resolve, reject) => {
+        const worker = new Worker('/worker.mjs', { type: 'module' })
+        worker.onmessage = ({ data }) => {
+          worker.terminate()
+          data.error ? reject(new Error(job.engine + ': ' + data.error)) : resolve(data.samples)
+        }
+        worker.onerror = ({ message }) => reject(new Error(job.engine + ': ' + message))
+        worker.postMessage({ source, ...job })
+      })
+      results.push({ ...job, samples })
+    }
+    await fetch('/results', { method: 'POST', body: JSON.stringify({ userAgent: navigator.userAgent, results }) })
+  } catch (error) {
+    await fetch('/results', { method: 'POST', body: JSON.stringify({ error: String(error) }) })
+  }
+</script>`
+
+/** Time the TypeScript bundles in Chrome, the only place where all engines run. */
+async function measureBrowser(directory, sizes, iterationsFor, runs) {
+  const agentBrowser = (...args) => promisify(execFile)(process.env.AGENT_BROWSER_BIN || 'agent-browser', args, {
+    env: { ...process.env, AGENT_BROWSER_SESSION: 'sugar-high-benchmark' },
+  })
+  const jobs = sizes.flatMap(targetKiB => engines.map(({ id }) => ({
+    engine: id, targetKiB, source: makeSource(targetKiB * 1024), iterations: iterationsFor(targetKiB), runs,
+  })))
+  let server
+  let timeout
+  try {
+    const report = await new Promise((resolve, reject) => {
+      timeout = setTimeout(() => reject(new Error('The browser benchmark did not finish')), 5 * 60 * 1000)
+      const javascript = { 'content-type': 'text/javascript' }
+      server = createServer((request, response) => {
+        if (request.url === '/results') {
+          const chunks = []
+          request.on('data', chunk => chunks.push(chunk)).on('end', () => {
+            response.end()
+            resolve(JSON.parse(Buffer.concat(chunks)))
+          })
+        } else if (request.url === '/jobs') response.end(JSON.stringify(jobs))
+        else if (request.url === '/worker.mjs') response.writeHead(200, javascript).end(browserWorker)
+        else if (engines.some(({ id }) => request.url === `/${id}-typescript-bundle.mjs`)) {
+          response.writeHead(200, javascript).end(readFileSync(join(directory, request.url)))
+        } else if (request.url === '/') response.writeHead(200, { 'content-type': 'text/html' }).end(browserPage)
+        else response.writeHead(404).end()
+      }).listen(0, '127.0.0.1', () => {
+        // WebGPU needs a secure context, which localhost is.
+        agentBrowser('--args', '--enable-unsafe-webgpu', 'open', `http://localhost:${server.address().port}/`).catch(reject)
+      })
+    })
+    if (report.error) throw new Error(`The browser benchmark failed: ${report.error}`)
+    return {
+      browser: `Chrome ${report.userAgent.match(/Chrome\/(\d+)/)?.[1]}`,
+      results: report.results.map(({ samples, ...result }) => ({
+        ...result,
+        milliseconds: median(samples),
+        spreadPercent: (Math.max(...samples) - Math.min(...samples)) / median(samples) * 100,
+      })),
+    }
+  } finally {
+    clearTimeout(timeout)
+    await agentBrowser('close').catch(() => {})
+    server?.closeAllConnections()
+    server?.close()
   }
 }
 
@@ -352,12 +471,15 @@ async function runBenchmarks(comparisonDirectory) {
   const targetMiB = positiveNumber(process.env.BENCH_TARGET_MIB, 4)
   const runs = Math.ceil(positiveNumber(process.env.BENCH_RUNS, 3))
   const iterationOverride = positiveNumber(process.env.BENCH_ITERATIONS, 0)
+  const iterationsFor = size => iterationOverride || Math.max(3, Math.ceil(targetMiB * 1024 / size))
+  process.stderr.write('Timing the libraries in Chrome...\n')
+  const browser = await measureBrowser(comparisonDirectory, sizes, iterationsFor, runs)
   const results = []
   const phaseResults = []
 
   for (const size of sizes) {
-    const iterations = iterationOverride || Math.max(3, Math.ceil(targetMiB * 1024 / size))
-    for (const engine of engines) {
+    const iterations = iterationsFor(size)
+    for (const engine of engines.filter(engine => !engine.browserOnly)) {
       const output = execFileSync(process.execPath, [
         '--expose-gc',
         script,
@@ -436,6 +558,7 @@ async function runBenchmarks(comparisonDirectory) {
     cpu: cpus()[0]?.model,
     targetMiB,
     runs,
+    browser,
     results,
     phases: phaseResults,
     bundles,
@@ -447,8 +570,8 @@ async function runBenchmarks(comparisonDirectory) {
     const marker = /<!-- benchmark:start -->[\s\S]*?<!-- benchmark:end -->/
     if (!marker.test(readme)) throw new Error('README benchmark markers are missing')
     const rows = sizes.map(size => {
-      const matching = results.filter(result => result.targetKiB === size)
-      return `| ${formatSize(matching[0].sourceBytes)} | ${engines.map(engine => matching.find(result => result.engine === engine.id).milliseconds.toFixed(2)).join(' | ')} |`
+      const matching = browser.results.filter(result => result.targetKiB === size)
+      return `| ${formatSize(Buffer.byteLength(makeSource(size * 1024)))} | ${engines.map(engine => matching.find(result => result.engine === engine.id).milliseconds.toFixed(2)).join(' | ')} |`
     })
     const bundleRows = [
       ['Minified', bundles.results, 'minified'],
@@ -460,10 +583,10 @@ async function runBenchmarks(comparisonDirectory) {
     )
     const markdown = [
       '<!-- benchmark:start -->',
-      `Measured ${snapshot.measuredAt.slice(0, 10)} with Node ${snapshot.runtime}, ${snapshot.platform}, ${snapshot.cpu}.`,
+      `Measured ${snapshot.measuredAt.slice(0, 10)} with ${browser.browser}, ${snapshot.platform}, ${snapshot.cpu}.`,
       '',
       `| TypeScript | ${engines.map(engine => `${engine.label} ${engine.version}`).join(' | ')} |`,
-      '| --- | ---: | ---: | ---: |',
+      `| --- |${engines.map(() => ' ---: |').join('')}`,
       ...bundleRows,
       ...rows,
       '',
@@ -471,10 +594,12 @@ async function runBenchmarks(comparisonDirectory) {
       'Sizes are browser bundles, minified with Bun; gzip uses level 9. Theme CSS is excluded. The first two',
       'rows are TypeScript only. Sugar High always includes JSX; the JSX row adds the grammars the other',
       'libraries need for it. The last two size rows cover the 14 most common languages, including JSX, and',
-      'all 28 languages that the three libraries share.',
+      'all 28 languages that the first three libraries share. gpu-lexer has one model for every language,',
+      'so its size stays the same.',
+      `The complete Sugar High package has ${bundles.package.languages.length} languages and is ${(bundles.package.gzip / 1024).toFixed(2)} KiB with gzip.`,
       'Loading and initialization are excluded. Each library highlights the same generated TypeScript',
-      'into HTML using an explicit language. Grammars and HTML output differ; this is not a measure',
-      'of highlighting quality or browser rendering speed. Results vary by machine and workload.',
+      'into HTML in Chrome, where gpu-lexer needs WebGPU. Grammars and HTML output differ; this is not a',
+      'measure of highlighting quality or page rendering speed. Results vary by machine and workload.',
       '<!-- benchmark:end -->',
     ].join('\n')
     writeFileSync(new URL('../../../docs/benchmark-results.json', import.meta.url), JSON.stringify(snapshot, null, 2) + '\n')
@@ -487,7 +612,14 @@ async function runBenchmarks(comparisonDirectory) {
     return
   }
 
-  console.log('Large TypeScript highlight-to-HTML benchmark')
+  console.log(`TypeScript highlight-to-HTML in ${browser.browser}\n`)
+  console.table(browser.results.map(result => ({
+    size: `${result.targetKiB} KiB`,
+    library: result.engine,
+    'ms / file': result.milliseconds.toFixed(3),
+    'sample range': `${result.spreadPercent.toFixed(1)}%`,
+  })))
+  console.log('\nLarge TypeScript highlight-to-HTML benchmark in Node\n')
   console.log(`${process.version} · ${process.platform} ${process.arch} · ${cpus()[0]?.model || 'unknown CPU'}`)
   console.log(`${runs} timed runs per row; median reported; about ${targetMiB} MiB processed per run\n`)
   console.table(report)

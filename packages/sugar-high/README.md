@@ -291,30 +291,32 @@ options, and lower-level functions. Upgrading from v1? Read the
 
 ## Benchmarks
 
-Sugar High, PrismJS, and highlight.js highlighting the same generated TypeScript files:
+Sugar High, PrismJS, highlight.js, and gpu-lexer highlighting the same generated TypeScript files:
 
 <!-- benchmark:start -->
-Measured 2026-12-26 with Node v26.13.1, darwin arm64, Apple M4.
+Measured 2027-01-01 with Chrome 151, darwin arm64, Apple M4.
 
-| TypeScript | Sugar High 2.9.0 | PrismJS 1.30.0 | highlight.js 11.12.0 |
-| --- | ---: | ---: | ---: |
-| Minified (KiB) | 12.99 | 14.58 | 29.49 |
-| Gzip (KiB) | 5.63 | 5.50 | 11.18 |
-| Gzip with JSX (KiB) | 5.63 | 7.09 | 11.69 |
-| Gzip with 14 languages (KiB) | 9.00 | 17.01 | 24.10 |
-| Gzip with 28 languages (KiB) | 12.04 | 28.05 | 41.38 |
-| 11 KiB | 0.55 | 1.17 | 2.03 |
-| 100 KiB | 5.24 | 13.95 | 21.99 |
-| 500 KiB | 32.96 | 85.32 | 113.51 |
+| TypeScript | Sugar High 2.9.2 | PrismJS 1.30.0 | highlight.js 11.12.0 | gpu-lexer 0.0.7 |
+| --- | ---: | ---: | ---: | ---: |
+| Minified (KiB) | 10.84 | 14.58 | 29.49 | 68.96 |
+| Gzip (KiB) | 5.15 | 5.57 | 11.28 | 30.81 |
+| Gzip with JSX (KiB) | 5.15 | 7.17 | 11.80 | 30.81 |
+| Gzip with 14 languages (KiB) | 8.70 | 17.35 | 24.29 | 30.81 |
+| Gzip with 28 languages (KiB) | 11.67 | 28.44 | 41.70 | 30.81 |
+| 11 KiB | 0.31 | 1.01 | 1.65 | 1.22 |
+| 100 KiB | 3.32 | 10.25 | 18.13 | 8.02 |
+| 500 KiB | 25.50 | 73.40 | 90.17 | 37.39 |
 
 Median milliseconds per file; lower is better. 5 timed samples after warmup.
 Sizes are browser bundles, minified with Bun; gzip uses level 9. Theme CSS is excluded. The first two
 rows are TypeScript only. Sugar High always includes JSX; the JSX row adds the grammars the other
 libraries need for it. The last two size rows cover the 14 most common languages, including JSX, and
-all 28 languages that the three libraries share.
+all 28 languages that the first three libraries share. gpu-lexer has one model for every language,
+so its size stays the same.
+The complete Sugar High package has 32 languages and is 11.91 KiB with gzip.
 Loading and initialization are excluded. Each library highlights the same generated TypeScript
-into HTML using an explicit language. Grammars and HTML output differ; this is not a measure
-of highlighting quality or browser rendering speed. Results vary by machine and workload.
+into HTML in Chrome, where gpu-lexer needs WebGPU. Grammars and HTML output differ; this is not a
+measure of highlighting quality or page rendering speed. Results vary by machine and workload.
 <!-- benchmark:end -->
 
 Run `pnpm --filter sugar-high benchmark:large --write` to refresh this table and the

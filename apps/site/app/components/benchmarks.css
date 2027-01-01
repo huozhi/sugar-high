@@ -6,48 +6,37 @@
   scroll-margin-top: 32px;
 }
 .benchmarks h2 {
-  margin: 0 0 24px;
+  margin: 0 0 32px;
   text-align: center;
   font-size: clamp(26px, 4vw, 36px);
   line-height: 1.2;
   letter-spacing: -.045em;
 }
-.benchmarks [data-engine='sugar-high'] { --bar-color: #82b8aa; }
-.benchmarks [data-engine='prismjs'] { --bar-color: #a4b2bc; }
-.benchmarks [data-engine='highlight.js'] { --bar-color: #c4ccd2; }
-.benchmarks__table { width: 100%; table-layout: fixed; border-collapse: collapse; }
-.benchmarks__table th, .benchmarks__table td { border: 0; }
-.benchmarks__table thead th { padding: 0 0 12px 24px; text-align: left; white-space: nowrap; font-size: 11px; font-weight: 500; color: #788592; }
-.benchmarks__table thead th:first-child { width: 100px; padding-left: 0; }
-.benchmarks__unit::before { content: '· '; }
-.benchmarks__table tbody th { padding: 0 0; text-align: left; font-size: 12px; font-weight: 400; color: #64717e; white-space: nowrap; }
-.benchmarks__table td { padding: 0 0 0 24px; }
-.benchmarks__measurement { display: grid; grid-template-columns: minmax(0, 1fr) 46px; align-items: center; gap: 8px; }
-.benchmarks__track { display: block; height: 6px; }
-.benchmarks__track > span { display: block; height: 100%; background: var(--bar-color); border-radius: 2px; }
-.benchmarks__value { text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
-.benchmarks [data-engine='sugar-high'] th, .benchmarks [data-engine='sugar-high'] .benchmarks__value { font-weight: 600; color: #354150; }
-.benchmarks__methodology { display: block; width: fit-content; margin: 18px auto 0; color: #788592; font-size: 11px; text-underline-offset: 3px; }
+.benchmarks__charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; }
+.benchmarks__chart { width: 100%; align-self: start; border-collapse: collapse; }
+.benchmarks__chart caption { padding: 0 0 12px; text-align: left; font-size: 14px; font-weight: 600; color: #354150; }
+.benchmarks__chart caption span { margin-left: 6px; font-size: 12px; font-weight: 400; color: #788592; }
+.benchmarks__chart :is(th, td) { padding: 5px 0; border: 0; font-size: 12px; font-weight: 400; line-height: 1.5; color: #64717e; white-space: nowrap; }
+.benchmarks__chart th { position: relative; width: 84px; text-align: left; }
+/* Starts where the bar does, so it covers no text. */
+.benchmarks__version { position: absolute; top: 50%; left: 100%; z-index: 1; padding-left: 6px; transform: translateY(-50%); font-size: 10px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; color: #354150; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.benchmarks__chart tr:hover .benchmarks__version { opacity: 1; }
+.benchmarks__bar > span { display: block; height: 12px; background: #ccd3d9; border-radius: 3px; }
+.benchmarks__chart .benchmarks__value { width: 76px; text-align: right; font-variant-numeric: tabular-nums; }
+.benchmarks__chart .benchmarks__ratio { width: 44px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.benchmarks [data-engine='sugar-high'] .benchmarks__bar > span { background: #82b8aa; }
+.benchmarks [data-engine='sugar-high'] :is(th, .benchmarks__value) { font-weight: 600; color: #354150; }
+.benchmarks__note { text-wrap: balance; max-width: 560px; margin: 28px auto 0; text-align: center; font-size: 12px; line-height: 1.6; color: #788592; }
+.benchmarks__methodology { display: block; width: fit-content; margin: 8px auto 0; color: #788592; font-size: 11px; text-underline-offset: 3px; }
 .benchmarks__sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-.benchmarks__explanation { max-width: 640px; margin: 32px auto 0; }
-.benchmarks__explanation h3 { margin: 0 0 12px; font-size: 18px; line-height: 1.4; letter-spacing: -.02em; }
-.benchmarks__explanation p { margin: 0 0 12px; font-size: 14px; line-height: 1.7; }
-.benchmarks__explanation p:last-child { margin-bottom: 0; }
-/* Without the bars, every number fits without scrolling. */
 @media (max-width: 820px) {
-  .benchmarks__table thead th { padding-left: 8px; text-align: right; vertical-align: bottom; line-height: 1.4; white-space: normal; }
-  .benchmarks__table thead th:first-child { width: 72px; }
-  .benchmarks__table td { padding-left: 8px; }
-  .benchmarks__measurement { display: block; text-align: right; }
-  .benchmarks__track { display: none; }
-  .benchmarks__unit { display: block; }
-  .benchmarks__unit::before { content: none; }
+  .benchmarks__charts { grid-template-columns: minmax(0, 1fr); gap: 36px; }
 }
 @media (max-width: 680px) {
   .benchmarks { margin: 48px auto; padding: 0 20px; }
 }
 @media (max-width: 360px) {
-  .benchmarks__table { table-layout: auto; }
-  .benchmarks__table thead th { padding-left: 4px; font-size: 10px; }
-  .benchmarks__table thead th:first-child { width: auto; }
+  .benchmarks__chart th { width: 74px; }
+  .benchmarks__chart .benchmarks__value { width: 68px; }
+  .benchmarks__chart .benchmarks__ratio { width: 38px; }
 }
