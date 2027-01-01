@@ -1,13 +1,8 @@
 // @ts-check
 import { onCommentEnd, onCommentStart } from '../presets/hash-comment-base.js'
+import { words } from '../presets/words.js'
 
-export const keywords = new Set([
-  'after', 'alias', 'and', 'case', 'catch', 'cond', 'def', 'defdelegate', 'defexception',
-  'defguard', 'defguardp', 'defimpl', 'defmacro', 'defmacrop', 'defmodule', 'defoverridable',
-  'defp', 'defprotocol', 'defstruct', 'do', 'else', 'end', 'false', 'fn', 'for', 'if', 'import',
-  'in', 'nil', 'not', 'or', 'quote', 'raise', 'receive', 'require', 'rescue', 'reraise', 'throw',
-  'true', 'try', 'unless', 'unquote', 'use', 'when', 'with',
-])
+export const keywords = /* @__PURE__ */ words('else for if false true do in case try catch and or throw import not end when fn nil with def use alias raise require rescue unless after cond defdelegate defexception defguard defguardp defimpl defmacro defmacrop defmodule defoverridable defp defprotocol defstruct quote receive reraise unquote')
 
 // Keyword lists and maps: `[name: "x"]`, `%{ok: true}`.
 export const keys = ':'

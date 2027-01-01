@@ -1,11 +1,7 @@
 // @ts-check
+import { words } from '../presets/words.js'
 
-export const keywords = new Set([
-  'BEGIN', 'END', '__ENCODING__', '__FILE__', '__LINE__', 'alias', 'and', 'begin', 'break',
-  'case', 'class', 'def', 'defined', 'do', 'else', 'elsif', 'end', 'ensure', 'false', 'for', 'if',
-  'in', 'module', 'next', 'nil', 'not', 'or', 'redo', 'rescue', 'retry', 'return', 'self', 'super',
-  'then', 'true', 'undef', 'unless', 'until', 'when', 'while', 'yield',
-])
+export const keywords = /* @__PURE__ */ words('else for if return break false true while do in case class and or not end when yield nil super then until def self alias begin module rescue unless BEGIN END __ENCODING__ __FILE__ __LINE__ defined elsif ensure next redo retry undef')
 
 /** @param {number} index @param {string} code */
 function isBlockCommentStart(index, code) {

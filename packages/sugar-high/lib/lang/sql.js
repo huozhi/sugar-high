@@ -1,20 +1,9 @@
 // @ts-check
+import { words } from '../presets/words.js'
 
-export const keywords = new Set([
-  'add', 'all', 'alter', 'and', 'as', 'asc', 'between', 'by', 'case', 'check',
-  'column', 'constraint', 'create', 'cross', 'database', 'default', 'delete', 'desc',
-  'distinct', 'drop', 'else', 'end', 'exists', 'foreign', 'from', 'full', 'group',
-  'having', 'in', 'index', 'inner', 'insert', 'into', 'is', 'join', 'key', 'left',
-  'like', 'limit', 'not', 'null', 'offset', 'on', 'or', 'order', 'outer', 'primary',
-  'references', 'right', 'select', 'set', 'table', 'then', 'union', 'unique', 'update',
-  'values', 'view', 'when', 'where', 'with',
-])
+export const keywords = /* @__PURE__ */ words('else in case default and null or as from not end is union when where on select set then with add by delete into join all alter asc between check column constraint create cross database desc distinct drop exists foreign full group having index inner insert key left like limit offset order outer primary references right table unique update values view')
 
-export const typeKeywords = new Set([
-  'bigint', 'binary', 'bit', 'blob', 'boolean', 'char', 'date', 'datetime', 'decimal',
-  'double', 'float', 'int', 'integer', 'interval', 'json', 'numeric', 'real', 'smallint',
-  'text', 'time', 'timestamp', 'uuid', 'varchar',
-])
+export const typeKeywords = /* @__PURE__ */ words('int float double char boolean decimal time bigint binary bit blob date datetime integer interval json numeric real smallint text timestamp uuid varchar')
 
 export const caseInsensitive = true
 
