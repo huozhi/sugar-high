@@ -157,6 +157,8 @@ function tokenize(code, options) {
       const start = i++
       if (curr === '.') while (code[i] === '.') i++
       append(T_SIGN, code.slice(start, i))
+      // A dot before a space, or alone at the end of a line as in `git add .`, accesses no property.
+      if (curr === '.' && (isInlineSpace(code, i) || !((code[start - 1] || '') + code[i]).trim())) lastSignificant = ''
       continue
     }
 
