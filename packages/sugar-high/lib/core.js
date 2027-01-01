@@ -13,8 +13,10 @@ const isWord = (value) => {
   const c = value.charCodeAt(0)
   return c < 128
     ? c >= 97 && c <= 122 || c >= 65 && c <= 90 || c >= 48 && c <= 57 || c === 95 || c === 36
-    : /[\p{L}\p{N}]/u.test(value)
+    : /[\p{L}\p{N}\p{M}]/u.test(value)
 }
+// Any other character, with the marks that belong to it, such as an emoji and its variation selector.
+const symbol = /.\p{M}*/suy
 /** @param {number} c */
 const isDigitCode = (c) => c >= 48 && c <= 57
 /** @param {string} code @param {number} index */
@@ -166,7 +168,8 @@ function tokenize(code, options) {
       continue
     }
 
-    const value = code.codePointAt(i) > 0xffff ? curr + next : curr
+    symbol.lastIndex = i
+    const [value] = symbol.exec(code) || [curr]
     append(T_STRING, value)
     i += value.length
   }

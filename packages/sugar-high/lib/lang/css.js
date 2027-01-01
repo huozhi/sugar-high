@@ -11,7 +11,7 @@ export const keywords = new Set([
 ])
 
 // Hyphenated names such as `font-size`, `--color`, or `-webkit-box`, but not `-1rem`.
-export const word = /-*[\p{L}_$][\p{L}\p{N}_$]*(?:-+[\p{L}\p{N}_$]+)*/uy
+export const word = /-*[\p{L}_$][\p{L}\p{N}\p{M}_$]*(?:-+[\p{L}\p{N}\p{M}_$]+)*/uy
 
 /** @param {string} curr @param {string | undefined} next */
 export const onCommentStart = (curr, next) => curr === '/' && next === '*' ? 1 : 0
