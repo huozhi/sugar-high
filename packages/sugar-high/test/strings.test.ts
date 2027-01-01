@@ -41,6 +41,9 @@ describe('language string literals', () => {
     ['c', "0b1010'1010"],
     ['c', '0x1F'],
     ['c', '1.5e3'],
+    ['c', '1.f'],
+    ['c', '1.e5'],
+    ['cpp', '0x1.Fp3'],
   ])('%s keeps %j in one number', (lang, number) => {
     const code = `f(${number}, 'a', x.y);\nint b;`
     const tokens = named(code, lang)
