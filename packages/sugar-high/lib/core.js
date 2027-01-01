@@ -143,7 +143,7 @@ function tokenize(code, options) {
         ? T_CLASS
         : keywords.has(normalized)
           ? T_KEYWORD
-          : lastSignificant === '.' && curr !== '$' || options?.keys && isKey(code, i, options.keys, true)
+          : lastSignificant === '.' || options?.keys && isKey(code, i, options.keys, true)
             ? T_PROPERTY
             : (isDigitCode(value.charCodeAt(0)) || value === 'null' || isUpperStart(value))
               ? T_CLASS
@@ -158,7 +158,7 @@ function tokenize(code, options) {
       if (curr === '.') while (code[i] === '.') i++
       append(T_SIGN, code.slice(start, i))
       // A dot before a space, or alone at the end of a line as in `git add .`, accesses no property.
-      if (isInlineSpace(code, i) || !((code[start - 1] || '') + code[i]).trim()) lastSignificant = ''
+      if (curr === '.' && (isInlineSpace(code, i) || !((code[start - 1] || '') + code[i]).trim())) lastSignificant = ''
       continue
     }
 

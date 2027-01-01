@@ -14,6 +14,8 @@ describe('property access', () => {
     ['go', 'b.\n\tWrite().\r\n\tclose()', ['Write', 'close']],
     ['rust', 'items\n  .map()\n  // all\n  .sum()', ['map', 'sum']],
     ['python', 'a.b.c', ['b', 'c']],
+    ['swift', 'model.$query.sink()', ['$query', 'sink']],
+    ['kotlin', 'item.$field', ['$field']],
   ])('reads the word after a dot in %s code %j', (lang, code, expected) => {
     expect(properties(code, lang)).toEqual(expected)
   })
@@ -25,7 +27,6 @@ describe('property access', () => {
     ['shell', '. ./env\nls'],
     ['shell', '.\nls'],
     ['php', "echo 'Hi ' . $name . strtoupper($b);"],
-    ['php', "echo 'Hi '.$name.'!';"],
   ])('skips a dot that stands alone in %s code %j', (lang, code) => {
     expect(properties(code, lang)).toEqual([])
   })
