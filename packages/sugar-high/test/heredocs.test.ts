@@ -35,6 +35,7 @@ describe('heredocs', () => {
     ['shell', 'cat <<EOF\nls'],
     ['ruby', 'class << self\n  def a; end\nself\nend'],
     ['ruby', 'list <<item\nitem'],
+    ['ruby', 'list << User\nUser.new'],
     ['php', '$a = 1 << B;\nB();'],
   ])('%s keeps other uses of << in %j as code', (lang, code) => {
     expect(named(code, lang).filter(([type]) => type === 'string')).toEqual([])

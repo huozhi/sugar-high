@@ -1,5 +1,4 @@
 // @ts-check
-import { heredoc } from '../presets/strings.js'
 
 export const keywords = new Set([
   'BEGIN', 'END', '__ENCODING__', '__FILE__', '__LINE__', 'alias', 'and', 'begin', 'break',
@@ -41,5 +40,4 @@ export function onCommentEnd(_prev, curr, index, code) {
   return 1
 }
 
-// `<<~SQL`, `<<-SQL`, or `<<SQL`. Names are in capitals, unlike in `list <<item`.
-export const onLiteral = heredoc(/<<[~-]?["'`]?([A-Z_]\w*)/)
+export { heredoc as onLiteral } from '../presets/strings.js'

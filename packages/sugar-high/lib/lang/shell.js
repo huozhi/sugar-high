@@ -1,6 +1,4 @@
 // @ts-check
-import { heredoc } from '../presets/strings.js'
-
 export const keywords = new Set([
   'case', 'coproc', 'do', 'done', 'elif', 'else', 'esac', 'export', 'fi', 'for',
   'function', 'if', 'in', 'local', 'readonly', 'return', 'select', 'then', 'time',
@@ -14,5 +12,4 @@ export { onCommentEnd } from '../presets/hash-comment-base.js'
 export const onCommentStart = (curr, _next, index, code) =>
   curr === '#' && (!index || /[\s;&|()<>`]/.test(code[index - 1])) ? 1 : 0
 
-// `<<EOF` or `<<-'EOF'`, but not the here string `<<<`.
-export const onLiteral = heredoc(/(?:^|[^<])<<-?\s*["'\\]?([a-z_][\w-]*)/i)
+export { heredoc as onLiteral } from '../presets/strings.js'

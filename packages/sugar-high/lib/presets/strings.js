@@ -29,18 +29,16 @@ export function tripleQuoted(curr, index, code) {
     ? triple(curr, index, code) : 0
 }
 
+// An opening line such as `cat <<EOF`, up to the line that starts with its name. Names are in capitals,
+// unlike in `class << self`.
+const heredocLines = /.*[^<]<<(?:<|[~-]? *)["'`\\]?([A-Z_][\dA-Z_-]*)(?![\w;-])[\s\S]*?\n[ \t]*\1(?![\w-])/y
+
 /**
- * Build an `onLiteral` hook for heredocs: the lines after an `opening` are text up to the line that
- * starts with the captured name. Without that line, `<<` was another operator.
- * @param {RegExp} opening
+ * An `onLiteral` hook for heredocs. It starts at the end of the opening line, which stays code.
+ * @param {string} curr @param {number} index @param {string} code
  */
-export const heredoc = (opening) =>
-  /** @param {string} curr @param {number} index @param {string} code */
-  (curr, index, code) => {
-    if (curr !== '\n' && curr !== '\r') return 0
-    const name = opening.exec(code.slice(code.lastIndexOf('\n', index - 1) + 1, index))?.[1]
-    if (!name) return 0
-    const close = new RegExp(`\\n[ \\t]*${name}(?![\\w-])`, 'g')
-    close.lastIndex = index
-    return close.test(code) ? close.lastIndex - index : 0
-  }
+export function heredoc(curr, index, code) {
+  if (curr !== '\n' && curr !== '\r') return 0
+  heredocLines.lastIndex = code.lastIndexOf('\n', index - 1) + 1
+  return heredocLines.test(code) ? heredocLines.lastIndex - index : 0
+}
