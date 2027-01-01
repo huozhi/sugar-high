@@ -15,12 +15,13 @@ function isBlockCommentStart(index, code) {
 
 /**
  * @param {string} curr
- * @param {string} _next
+ * @param {string} next
  * @param {number} index
  * @param {string} code
  */
-export function onCommentStart(curr, _next, index, code) {
-  if (curr === '#') return 1
+export function onCommentStart(curr, next, index, code) {
+  // `#{` interpolates inside a regex or backticks, unless it is the first thing on its line.
+  if (curr === '#') return next === '{' && code.slice(code.lastIndexOf('\n', index) + 1, index).trim() ? 0 : 1
   if (curr === '=' && isBlockCommentStart(index, code)) return 2
   return 0
 }

@@ -23,6 +23,13 @@ describe('tokenize - Ruby preset', () => {
     expect(actual).toContain('# Says hello => comment')
   })
 
+  it('keeps interpolation in regexes and backticks out of comments', () => {
+    const input = 'a =~ /\\A#{b}/ # one\n`ls #{dir}`\n  #{two}\nc #three'
+    const comments = getTokensAsString(tokenize(input, ruby)).filter(token => token.endsWith('=> comment'))
+
+    expect(comments).toEqual(['# one => comment', '#{two} => comment', '#three => comment'])
+  })
+
   it('highlights block comments', () => {
     const input = '=begin\nDocumentation\n=end\nclass Greeter\nend'
     const actual = getTokensAsString(tokenize(input, ruby))
