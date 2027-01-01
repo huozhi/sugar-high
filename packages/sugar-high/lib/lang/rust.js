@@ -9,7 +9,7 @@ export const keywords = new Set([
   'priv', 'typeof', 'unsized', 'virtual', 'yield', 'try',
 ])
 
-// An apostrophe never opens a string: it starts a char literal (`'z'`, `'\n'`), a lifetime (`'a`), or stands alone.
-export const word = /'(?:\\.[^'\n]*'?|\w+'?)?/y
+// An apostrophe never opens a string: it starts a char literal (`'z'`, `'"'`, `'\n'`), a lifetime (`'a`), or stands alone.
+export const word = /'(?:\\.[^'\n]*'?|[^\\'\n]'|\w+'?)?/uy
 
 export { onCommentEnd, onCommentStart }
