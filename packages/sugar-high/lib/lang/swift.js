@@ -4,3 +4,4 @@ export const keywords = new Set(['as','associatedtype','break','case','catch','c
 export const typeKeywords = new Set(['Any','Bool','Character','Double','Float','Int','Never','String','UInt','Void'])
 export { onCommentEnd, onCommentStart }
 export { tripleQuoted as onLiteral } from '../presets/strings.js'
+export { quotedName as word } from '../presets/strings.js'

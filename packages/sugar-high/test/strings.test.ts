@@ -50,6 +50,14 @@ describe('language string literals', () => {
   })
 
   it.each([
+    ['kotlin', "`doesn't crash when user is null`"],
+    ['kotlin', '`in`'],
+    ['swift', '`default`'],
+  ])('%s reads %j as a name', (lang, name) => {
+    expect(named(`${name}()\n'`, lang).slice(0, 2)).toEqual([['identifier', name], ['sign', '(']])
+  })
+
+  it.each([
     ['go', '`open'],
     ['kotlin', '"""open'],
     ['csharp', '@"open'],

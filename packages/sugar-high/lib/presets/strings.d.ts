@@ -3,3 +3,4 @@ export function literal(
   ...patterns: RegExp[]
 ): (curr: string, index: number, code: string) => number;
 export function tripleQuoted(curr: string, index: number, code: string): number;
+export const quotedName: RegExp;

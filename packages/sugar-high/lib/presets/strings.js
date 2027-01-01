@@ -1,5 +1,8 @@
 // @ts-check
 
+/** A name in backticks may be a keyword, or a whole sentence in Kotlin tests. */
+export const quotedName = /`[^`\r\n]+`/y
+
 /**
  * Build an `onLiteral` hook that matches `patterns` at a token starting with one of `starts`.
  * Other quotes fall through to the default `"` and `'` strings. A pattern with back-references
