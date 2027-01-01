@@ -28,3 +28,19 @@ export function tripleQuoted(curr, index, code) {
   return (curr === '"' || curr === "'") && code[index + 1] === curr && code[index + 2] === curr
     ? triple(curr, index, code) : 0
 }
+
+/**
+ * Build an `onLiteral` hook for heredocs: the lines after an `opening` are text up to the line that
+ * starts with the captured name. Without that line, `<<` was another operator.
+ * @param {RegExp} opening
+ */
+export const heredoc = (opening) =>
+  /** @param {string} curr @param {number} index @param {string} code */
+  (curr, index, code) => {
+    if (curr !== '\n' && curr !== '\r') return 0
+    const name = opening.exec(code.slice(code.lastIndexOf('\n', index - 1) + 1, index))?.[1]
+    if (!name) return 0
+    const close = new RegExp(`\\n[ \\t]*${name}(?![\\w-])`, 'g')
+    close.lastIndex = index
+    return close.test(code) ? close.lastIndex - index : 0
+  }

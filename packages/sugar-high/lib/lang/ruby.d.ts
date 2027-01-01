@@ -1,4 +1,5 @@
 export const keywords: Set<string>;
+export function onLiteral(curr: string, index: number, code: string): number;
 export function onCommentStart(
   curr: string,
   next: string,
