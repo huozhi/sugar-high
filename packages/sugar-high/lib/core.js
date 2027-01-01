@@ -77,15 +77,11 @@ function tokenize(code, options) {
 
     const commentType = onCommentStart(curr, next, i, code)
     if (commentType) {
-      const start = i++
-      while (i < code.length) {
-        if (onCommentEnd(code[i - 1], code[i], i, code, start) == commentType) {
-          i++
-          break
-        }
-        i++
-      }
-      append(T_COMMENT, code.slice(start, i))
+      const start = i
+      // The two characters that open a block comment do not close it, as in `/*/`.
+      i += commentType === 2 ? 3 : 1
+      while (i < code.length && onCommentEnd(code[i - 1], code[i], i, code, start) != commentType) i++
+      append(T_COMMENT, code.slice(start, ++i))
       continue
     }
 
