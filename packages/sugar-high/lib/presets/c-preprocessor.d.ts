@@ -1,3 +1,4 @@
+export const word: RegExp;
 /**
  * Highlight the `<header>` of an `#include <header>` directive as a string.
  * @param {string} curr
