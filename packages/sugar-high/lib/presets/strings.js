@@ -16,3 +16,19 @@ export const literal = (starts, ...patterns) => {
     return pattern.test(code) ? pattern.lastIndex - index : 0
   }
 }
+
+/**
+ * An `onLiteral` hook for triple-quoted strings with backslash escapes, such as Python docstrings
+ * and Java text blocks. They may hold single quotes of the same kind.
+ * @param {string} curr @param {number} index @param {string} code
+ */
+export function tripleQuoted(curr, index, code) {
+  if (curr !== '"' && curr !== "'") return 0
+  if (code[index + 1] !== curr || code[index + 2] !== curr) return 0
+
+  for (let i = index + 3; i < code.length; i++) {
+    if (code[i] === '\\') i++
+    else if (code[i] === curr && code[i + 1] === curr && code[i + 2] === curr) return i + 3 - index
+  }
+  return code.length - index
+}

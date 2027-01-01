@@ -15,3 +15,4 @@ export const keywords = new Set([
 ])
 
 export { onCommentStart, onCommentEnd }
+export { tripleQuoted as onLiteral } from '../presets/strings.js'
