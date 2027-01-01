@@ -9,3 +9,4 @@ export { onCommentEnd, onCommentStart }
 
 // Raw `"""` strings have no escapes.
 export const onLiteral = literal('"', /"""[\s\S]*?(?:"""|$)/)
+export { quotedName as word } from '../presets/strings.js'

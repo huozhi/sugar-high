@@ -6,3 +6,4 @@ export const keywords = /* @__PURE__ */ words('else for if return break false tr
 export const typeKeywords = /* @__PURE__ */ words('Float Int String Any Double Bool Character Never UInt Void')
 export { onCommentEnd, onCommentStart }
 export { tripleQuoted as onLiteral } from '../presets/strings.js'
+export { quotedName as word } from '../presets/strings.js'
