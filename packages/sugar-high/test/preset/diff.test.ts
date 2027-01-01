@@ -42,6 +42,22 @@ describe('diff preset', () => {
     expect(html).toContain('class="sh__line sh__line--diff-add"')
   })
 
+  it('ends strings on their own line', () => {
+    const input = [
+      "-// don't do this",
+      '+// do "this"',
+      '+const a = "it\'s \\" fine", b = \'x\'',
+      " echo 'it'\\''s' \\\"",
+      ' 5" wide\r',
+      '+const c = 1',
+    ].join('\n')
+    const tokens = parse(input, diff).lines.flatMap(line => line.tokens)
+    expect(tokens.filter(token => token.type === 'string').map(token => token.value)).toEqual([
+      '"this"', '"it\'s \\" fine"', "'x'", "'it'", "'s'",
+    ])
+    expect(parse(input, diff).lines.map(line => line.value).join('\n')).toBe(input.replace('\r', ''))
+  })
+
   it('does not highlight filename extensions in metadata', () => {
     const parsed = parse([
       'diff --git a/src/index.tsx b/src/index.tsx',
