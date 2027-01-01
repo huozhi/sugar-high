@@ -130,14 +130,15 @@ function tokenize(code, options) {
     }
 
     // `.5` is a number, unlike the `.0` in `pair.0` or `next()?.0`.
-    const isDecimal = curr === '.' && isDigitCode(code.charCodeAt(i + 1)) &&
+    const isDigit = isDigitCode(code.charCodeAt(i))
+    const isNumber = isDigit || curr === '.' && isDigitCode(code.charCodeAt(i + 1)) &&
       (!i || !isWord(code[i - 1]) && !')]}?'.includes(code[i - 1]))
 
-    if (wordEnd || isDecimal || isWord(curr)) {
+    if (wordEnd || isNumber || isWord(curr)) {
       const start = i++
       if (wordEnd) i = wordEnd
       else while (i < code.length && isWord(code[i])) i++
-      if (isDigitCode(curr.charCodeAt(0)) && code[i] === '.' && isDigitCode(code.charCodeAt(i + 1))) {
+      if (isDigit && code[i] === '.' && isDigitCode(code.charCodeAt(i + 1))) {
         i++
         while (i < code.length && isWord(code[i])) i++
       }
@@ -149,7 +150,7 @@ function tokenize(code, options) {
           ? T_KEYWORD
           : lastSignificant === '.' || options?.keys && isKey(code, i, options.keys, true)
             ? T_PROPERTY
-            : (isDecimal || isDigitCode(value.charCodeAt(0)) || value === 'null' || isUpperStart(value))
+            : (isNumber || value === 'null' || isUpperStart(value))
               ? T_CLASS
               : T_IDENTIFIER
       append(type, value)
