@@ -1,6 +1,8 @@
 // @ts-check
 import { onCommentEnd, onCommentStart } from '../presets/hash-comment-base.js'
-export const keywords = new Set(['directive','enum','extend','fragment','implements','input','interface','mutation','on','query','repeatable','scalar','schema','subscription','type','union'])
-export const typeKeywords = new Set(['Boolean','Float','ID','Int','String'])
+import { words } from '../presets/words.js'
+
+export const keywords = /* @__PURE__ */ words('enum interface union on type implements directive extend fragment input mutation query repeatable scalar schema subscription')
+export const typeKeywords = /* @__PURE__ */ words('Float Int String Boolean ID')
 export { onCommentEnd, onCommentStart }
 export { tripleQuoted as onLiteral } from '../presets/strings.js'

@@ -1,5 +1,24 @@
 # sugar-high
 
+## 2.9.2
+
+### Patch Changes
+
+- 8650756: Keep block comments that start with `/*/`, such as banners, open until their real end. JavaScript with doc comments also highlights faster.
+- 0c0673b: Highlight PHP attributes such as `#[Route('/')]` as code instead of comments.
+- 8132917: Keep a quote that does not close on its line, such as the one in `don't`, from coloring the following lines of a diff as a string.
+- cb507c3: Highlight hyphenated TOML keys such as `default-features`, table names, and dates as a single token.
+- 607a8ec: Keep digit separators inside C and C++ numbers, such as `10'000`, so they no longer open a string that swallows the following lines.
+- 4dac8ea: Stop coloring the word after a standalone dot as a property, such as the second `git` in `git add .` followed by `git commit`, or `$name` in PHP concatenation.
+- 221e0ac: Keep multi-line strings in TOML intact, so quotes inside them no longer split them or affect the code after them.
+- 8098432: Keep combining marks with their letter outside JavaScript, so words in Hindi, Thai, or vocalized Arabic are one token instead of alternating between two colors.
+- dc3f8a9: Keep `#` inside a word out of Shell, Dockerfile, and YAML comments, such as `${path##*/}` and `https://example.com/#top`, so the rest of the line keeps its highlighting.
+- 9e73911: Keep a quote in a Rust char literal such as `'"'` from coloring the code after it as a string.
+- 66558d1: Make the default bundle about 6% smaller. Highlighting stays the same.
+- 397ff2c: Highlight decimals without a leading zero as numbers, such as `.5rem` in CSS or `vec3(.5)` in GLSL. Their digits were colored as properties.
+- 90bdf52: Keep Java text blocks, Swift multiline strings, and GraphQL block strings intact, so quotes inside them no longer split them or affect the code after them.
+- c50a748: Keep C and C++ numbers such as `1.f`, `1.e5`, and `0x1.Fp3` in one token. The part after the dot was colored as a property.
+
 ## 2.9.1
 
 ### Patch Changes

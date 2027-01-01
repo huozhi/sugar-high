@@ -1,4 +1,5 @@
 // @ts-check
+// Comment hooks return 0 = none; 1 = line comment, ends at a newline; 2 = block comment, ends at `*/`.
 
 /** @param {string | undefined} next */
 const slashComment = (next) => next === '/' ? 1 : next === '*' ? 2 : 0

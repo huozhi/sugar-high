@@ -21,6 +21,13 @@ describe('tokenize - rust preset', () => {
     expect(actual.some(token => token.endsWith(' => string'))).toBe(false)
   })
 
+  it.each(["'\"'", "b'\"'", "'/'", "' '", "'é'", "'🦀'"])('reads %s as a char literal', (char) => {
+    const actual = getTokensAsString(tokenize(`match c { ${char} => true, 'a' => "b" }`, rust))
+    expect(actual).toContain(`${char.replace('b', '')} => identifier`)
+    expect(actual).toContain('true => keyword')
+    expect(actual.filter(token => token.endsWith(' => string'))).toEqual(['"b" => string'])
+  })
+
   it('highlights line, doc, and block comments', () => {
     const actual = getTokensAsString(
       tokenize('/// Docs\nfn main() { // note\n  let a = 1; /* block\n  comment */\n}\n', rust)

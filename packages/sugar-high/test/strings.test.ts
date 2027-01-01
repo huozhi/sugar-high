@@ -19,6 +19,8 @@ const cases: Array<[lang: string, literal: string, after: string]> = [
   ['java', '"""\n  {"name": "it\'s"}\n  """', 'int y = 1;'],
   ['java', '"""\n  a \\""" b"""', 'int y = 1;'],
   ['swift', '"""\n  say "hi" to \\(name)\n  """', 'let y = 1'],
+  ['toml', '"""\nsay "hi" # it\'s text\n"""', 'b = 1'],
+  ['toml', "'''\nit's text\n'''", 'b = 1'],
   ['graphql', '"""\nThe "main" type\n"""', 'type A { b: Int }'],
 ]
 
@@ -41,6 +43,9 @@ describe('language string literals', () => {
     ['c', "0b1010'1010"],
     ['c', '0x1F'],
     ['c', '1.5e3'],
+    ['c', '1.f'],
+    ['c', '1.e5'],
+    ['cpp', '0x1.Fp3'],
   ])('%s keeps %j in one number', (lang, number) => {
     const code = `f(${number}, 'a', x.y);\nint b;`
     const tokens = named(code, lang)

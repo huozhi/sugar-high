@@ -4,14 +4,13 @@ import {
   T_BREAK, T_CLASS as T_CLS_NUMBER, T_COMMENT, T_ENTITY, T_IDENTIFIER,
   T_JSX_LITERALS, T_KEYWORD, T_PROPERTY, T_SIGN, T_SPACE, T_STRING,
 } from '../shared.js'
-
-/** @param {string} words */
-const wordSet = (words) => new Set(words.split(' '))
+import { onCommentEnd as isCommentEnd_Js } from './clike-base.js'
+import { words } from './words.js'
 
 const JsWords = 'for do while if else return function var let const true false undefined this new delete typeof in instanceof void break continue switch case default throw try catch finally debugger with yield async await class extends super import export from static'
-const Keywords_Js = /* @__PURE__ */ wordSet(JsWords)
-const Keywords_Ts = /* @__PURE__ */ wordSet(JsWords + ' type interface enum implements readonly abstract declare namespace module private protected public override keyof infer is asserts satisfies as unknown never any number string boolean bigint symbol object')
-const FieldModifiers = /* @__PURE__ */ wordSet('readonly static public private protected declare override abstract')
+const Keywords_Js = /* @__PURE__ */ words(JsWords)
+const Keywords_Ts = /* @__PURE__ */ words(JsWords + ' type interface enum implements readonly abstract declare namespace module private protected public override keyof infer is asserts satisfies as unknown never any number string boolean bigint symbol object')
+const FieldModifiers = /* @__PURE__ */ words('readonly static public private protected declare override abstract')
 
 const JSXBrackets = '<>{}[]'
 // Holds `</` and `/>` too, so it matches every sign token.
@@ -101,9 +100,6 @@ const isQuote = (chr) => chr === '"' || chr === "'"
 
 /** @returns {number} 0 = none; 1 = line comment; 2 = block comment */
 const isCommentStart_Js = (curr, next) => curr === '/' ? '/*'.indexOf(next) + 1 : 0
-
-/** @returns {number} */
-const isCommentEnd_Js = (prev, curr) => prev === '*' && curr === '/' ? 2 : curr === '\n' ? 1 : 0
 
 /**
  * @param {string} code
@@ -428,6 +424,8 @@ function tokenize(code, options, detectTypeScript) {
     if (commentType) {
       append()
       const start = i
+      // The two characters that open a block comment do not close it, as in `/*/`.
+      i += commentType === 2 ? 3 : 1
       while (i < code.length && onCommentEnd(code[i - 1], code[i], i, code, start) != commentType) i++
       append(T_COMMENT, code.slice(start, i + 1))
     } else if (curr === '/' && regex && (!jsxContexts.length || jsxExprDepth || jsxTagExpr > 0)) {

@@ -18,6 +18,10 @@ describe('language registry', () => {
     expect(Object.keys(configs)).toEqual(languages.map(({ id }) => id))
   })
 
+  it.each(Object.keys(configs))('lists every export of the %s preset in its config', async (id) => {
+    expect(configs[id]).toEqual({ ...await import(`../lib/lang/${id}.js`) })
+  })
+
   it.each(languages.map(({ id }) => id))('exports %s as an individual configuration', async (id) => {
     expect(Object.keys(await import(`sugar-high/lang/${id}`))).not.toHaveLength(0)
   })

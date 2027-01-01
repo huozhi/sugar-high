@@ -98,6 +98,25 @@ the public contract.
 - Before proposing a change to token types or theme colors, search merged, closed, and reverted pull
   requests for it. Show the result in `taffy` light and dark, not only accuracy numbers.
 
+# Changing a lexer
+
+- Put a rule in the narrowest place that can express it: the language preset first (`word`,
+  `onLiteral`, `keys`, comment hooks), then a shared helper in `lib/presets`, and `core.js` last.
+  Syntax of one language, such as PHP's `$name`, never belongs in `core.js`.
+- Most languages run through `core.js`. For a change there, check other languages that use the same
+  characters, and add tests that their tokens stay the same. For example, `.5` is a number in CSS,
+  but the `.0` in Rust's `next()?.0` is a property.
+- Search `lib/presets` before writing a scanner. Extend a helper such as `literal()` instead of
+  adding or moving a hand-written loop.
+- Hooks run for almost every token. Compare `curr` first and return early; run a regex, slice, or
+  string concatenation only after that.
+- Highlight, do not validate. Prefer a short pattern that accepts some invalid code over a precise
+  one, and leave rare cases alone when fixing them costs size in `core.js`.
+- Measure size and speed from `packages/sugar-high` with
+  `node scripts/benchmark.mjs --markdown --perf --base origin/main`. In the pull request, state the
+  gzip change of `sugar-high` and `sugar-high/core`, the speed of the affected languages, and any
+  case that is still wrong.
+
 # Releases
 
 - Pushes to `main` run the `Release PR` workflow, which may create/update the Changesets version PR

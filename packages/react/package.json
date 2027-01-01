@@ -1,6 +1,6 @@
 {
   "name": "@sugar-high/react",
-  "version": "2.6.0",
+  "version": "2.6.1",
   "description": "Lightweight React code blocks, diffs, and editors powered by Sugar High",
   "keywords": [
     "react",

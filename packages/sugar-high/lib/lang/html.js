@@ -1,7 +1,7 @@
 // @ts-check
 import { tokenizeEmbeddedHtml } from './embedded-html.js'
 
-export const keywords = new Set([])
+export const keywords = new Set()
 export const jsx = true
 export const regex = false
 export const templateStrings = false

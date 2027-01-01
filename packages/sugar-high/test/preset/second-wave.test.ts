@@ -55,6 +55,17 @@ describe('second-wave language presets', () => {
     expect(actual).toContain('server => identifier')
   })
 
+  it('keeps hyphenated TOML keys together', () => {
+    const code = '[my-tool.lint-rules]\ndefault-features = false\nrust-version="1.80"\nday = 2027-01-01\nmin = -1e-5'
+    const actual = getTokensAsString(tokenize(code, { lang: 'toml' }))
+    expect(actual).toContain('my-tool => identifier')
+    expect(actual).toContain('lint-rules => property')
+    expect(actual).toContain('default-features => property')
+    expect(actual).toContain('rust-version => property')
+    expect(actual).toContain('2027-01-01 => class')
+    expect(actual).toContain('1e-5 => class')
+  })
+
   it('highlights HCL blocks and attribute names', () => {
     const actual = getTokensAsString(tokenize([
       'resource "aws_instance" "web" {',

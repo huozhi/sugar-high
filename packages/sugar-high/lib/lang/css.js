@@ -3,21 +3,16 @@ import {
   T_BREAK, T_CLASS, T_COMMENT, T_IDENTIFIER, T_PROPERTY, T_SIGN, T_SPACE,
 } from '../shared.js'
 import { tokenize as tokenizePlain } from '../core.js'
+import { words } from '../presets/words.js'
 
-export const keywords = new Set([
-  // css keywords like @media, @import, @keyframes, etc.
-  '@media', '@import', '@keyframes', '@font-face', '@supports', '@page', '@counter-style',
-  '@font-feature-values', '@viewport', '@counter-style', '@font-feature-values', '@document',
-])
+export const keywords = /* @__PURE__ */ words('@counter-style @document @font-face @font-feature-values @import @keyframes @media @page @supports @viewport')
 
 // Hyphenated names such as `font-size`, `--color`, or `-webkit-box`, but not `-1rem`.
-export const word = /-*[\p{L}_$][\p{L}\p{N}_$]*(?:-+[\p{L}\p{N}_$]+)*/uy
+export const word = /-*[\p{L}_$][\p{L}\p{N}\p{M}_$]*(?:-+[\p{L}\p{N}\p{M}_$]+)*/uy
 
-/** @param {string} curr @param {string | undefined} next */
-export const onCommentStart = (curr, next) => curr === '/' && next === '*' ? 1 : 0
-
-/** @param {string} prev @param {string} curr */
-export const onCommentEnd = (prev, curr) => prev === '*' && curr === '/' ? 1 : 0
+/** @param {string} curr @param {string | undefined} next @returns {number} 0 = none; 2 = block comment */
+export const onCommentStart = (curr, next) => curr === '/' && next === '*' ? 2 : 0
+export { onCommentEnd } from '../presets/clike-base.js'
 
 export const onLiteral = (curr, index, code) => {
   if (curr !== '#') return 0

@@ -64,6 +64,7 @@ const baseIndex = process.argv.indexOf('--base')
 const base = baseIndex === -1 ? undefined : process.argv[baseIndex + 1]
 
 // Languages supported by every 2.x release, with enough code per sample to exercise each lexer.
+// Avoid code that an older release misread, as one long string is faster than the right tokens.
 const samples = {
   javascript: 'import { readFile } from "node:fs/promises"\nexport async function load(path, { retries = 3 } = {}) {\n  // Retry transient failures\n  for (let i = 0; i < retries; i++) {\n    try { return JSON.parse(await readFile(path, "utf8")) } catch (error) { if (i === retries - 1) throw error }\n  }\n}\nconst view = <List items={users.filter(u => u.active)} render={(u) => `${u.name} (${u.id})`} />\n',
   typescript: 'interface User { id: number; name: string; roles: readonly string[] }\nexport class Store<T extends User> {\n  #items = new Map<number, T>()\n  get(id: number): T | undefined { return this.#items.get(id) }\n  set(item: T): this { this.#items.set(item.id, item); return this }\n}\ntype Status = "idle" | "loading" | `error:${string}`\n',
@@ -74,6 +75,10 @@ const samples = {
   go: 'package main\n\nimport "fmt"\n\ntype User struct {\n\tName string `json:"name"`\n}\n\nfunc (u *User) Greet(args ...string) error {\n\t// Print a greeting\n\tfmt.Printf("hi %s %v\\n", u.Name, args)\n\treturn nil\n}\n',
   json: '{\n  "name": "sugar-high",\n  "version": "1.0.0",\n  "keywords": ["syntax", "highlight"],\n  "private": false,\n  "config": { "port": 8080, "debug": null }\n}\n',
   yaml: 'name: Test\non:\n  push:\n    branches: [main]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: echo "don\'t stop" # comment\n',
+  cpp: '#include <vector>\n\nconstexpr int kLimit = 1000;\n\ntemplate <typename T>\nstd::vector<T> scale(const std::vector<T>& input, float ratio) {\n  // Skip empty values\n  std::vector<T> output;\n  for (size_t i = 0; i < input.size() && i < kLimit; ++i) {\n    if (input[i] != \'\\0\') output.push_back(input[i] * ratio + 0.5f);\n  }\n  return output;\n}\n',
+  java: 'package app.users;\n\npublic class User {\n  private final String name;\n\n  /* Names are trimmed on creation */\n  public User(String name) { this.name = name.trim(); }\n\n  @Override\n  public String toString() { return "User(" + this.name + ")"; }\n}\n',
+  php: '<?php\nnamespace App\\Controller;\n\nclass UserController extends Controller {\n  private int $limit = 10;\n\n  public function index(Request $request): Response {\n    // List active users\n    return $this->render(\'users\', [\'title\' => \'Hi \' . $request->name, \'limit\' => $this->limit]);\n  }\n}\n',
+  diff: 'diff --git a/src/user.js b/src/user.js\n--- a/src/user.js\n+++ b/src/user.js\n@@ -1,4 +1,4 @@\n import { load } from "./load.js"\n-const user = load(\'ada\', 10)\n+const user = await load("ada", 20) // skip the cache\n export default user.name\n',
 }
 
 /**
