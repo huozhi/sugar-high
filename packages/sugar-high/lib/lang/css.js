@@ -3,12 +3,9 @@ import {
   T_BREAK, T_CLASS, T_COMMENT, T_IDENTIFIER, T_PROPERTY, T_SIGN, T_SPACE,
 } from '../shared.js'
 import { tokenize as tokenizePlain } from '../core.js'
+import { words } from '../presets/words.js'
 
-export const keywords = new Set([
-  // css keywords like @media, @import, @keyframes, etc.
-  '@media', '@import', '@keyframes', '@font-face', '@supports', '@page', '@counter-style',
-  '@font-feature-values', '@viewport', '@counter-style', '@font-feature-values', '@document',
-])
+export const keywords = /* @__PURE__ */ words('@counter-style @document @font-face @font-feature-values @import @keyframes @media @page @supports @viewport')
 
 // Hyphenated names such as `font-size`, `--color`, or `-webkit-box`, but not `-1rem`.
 export const word = /-*[\p{L}_$][\p{L}\p{N}\p{M}_$]*(?:-+[\p{L}\p{N}\p{M}_$]+)*/uy

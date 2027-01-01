@@ -1,18 +1,10 @@
 // @ts-check
 import { onCommentStart, onCommentEnd } from '../presets/clike-base.js'
 import { onLiteral, word } from '../presets/c-preprocessor.js'
+import { words } from '../presets/words.js'
 
-export const typeKeywords = new Set([
-  'void', 'char', 'short', 'int', 'long', 'float', 'double', 'signed', 'unsigned',
-  '_Bool', '_Complex', '_Imaginary',
-])
+export const typeKeywords = /* @__PURE__ */ words('int float void double char long short signed unsigned _Bool _Complex _Imaginary')
 
-export const keywords = new Set([
-  'auto', 'break', 'case', 'const', 'continue', 'default', 'do', 'else', 'enum',
-  'extern', 'for', 'goto', 'if', 'inline', 'register', 'restrict', 'return',
-  'sizeof', 'static', 'struct', 'switch', 'typedef', 'union', 'volatile', 'while',
-  '_Alignas', '_Alignof', '_Atomic', '_Generic', '_Noreturn', '_Static_assert',
-  '_Thread_local',
-])
+export const keywords = /* @__PURE__ */ words('else for if return break while do continue case enum const switch default struct goto static volatile extern union inline sizeof auto register restrict typedef _Alignas _Alignof _Atomic _Generic _Noreturn _Static_assert _Thread_local')
 
 export { onCommentStart, onCommentEnd, onLiteral, word }

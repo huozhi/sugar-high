@@ -1,6 +1,6 @@
 // @ts-check
 
-export const keywords = new Set([])
+export const keywords = new Set()
 
 // Each line stands alone, so a quote that does not close on its line, such as in `don't`, opens no string.
 export const word = /\\[\\"']|(["'])(?!(?:\\.|(?!\1)[^\\\r\n])*\1)/y

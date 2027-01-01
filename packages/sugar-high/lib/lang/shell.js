@@ -1,9 +1,7 @@
 // @ts-check
-export const keywords = new Set([
-  'case', 'coproc', 'do', 'done', 'elif', 'else', 'esac', 'export', 'fi', 'for',
-  'function', 'if', 'in', 'local', 'readonly', 'return', 'select', 'then', 'time',
-  'until', 'while',
-])
+import { words } from '../presets/words.js'
+
+export const keywords = /* @__PURE__ */ words('else for if return while do in case function readonly select then until export elif local time coproc done esac fi')
 
 export { onCommentEnd } from '../presets/hash-comment-base.js'
 

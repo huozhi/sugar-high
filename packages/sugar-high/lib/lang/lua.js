@@ -1,9 +1,7 @@
 // @ts-check
+import { words } from '../presets/words.js'
 
-export const keywords = new Set([
-  'and', 'break', 'do', 'else', 'elseif', 'end', 'false', 'for', 'function', 'goto', 'if', 'in',
-  'local', 'nil', 'not', 'or', 'repeat', 'return', 'then', 'true', 'until', 'while',
-])
+export const keywords = /* @__PURE__ */ words('else for if return break false true while do in and or goto not end function nil then until elseif local repeat')
 
 /**
  * @param {string} curr

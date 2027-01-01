@@ -2,7 +2,7 @@
 import { T_IDENTIFIER, T_SIGN } from '../shared.js'
 import { onCommentEnd, onCommentStart } from '../presets/plain-base.js'
 
-export const keywords = new Set([])
+export const keywords = new Set()
 
 // A backtick fence cannot have another backtick in its info string.
 const blockStart = /^((?: {0,3}>[ \t]?)* {0,3})(`{3,}(?=[^`]*$)|~{3,})?/

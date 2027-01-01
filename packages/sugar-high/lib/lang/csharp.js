@@ -1,23 +1,11 @@
 // @ts-check
 import { literal } from '../presets/strings.js'
 import { onCommentEnd, onCommentStart } from '../presets/clike-base.js'
+import { words } from '../presets/words.js'
 
-export const keywords = new Set([
-  'abstract', 'as', 'async', 'await', 'base', 'break', 'case', 'catch', 'checked',
-  'class', 'const', 'continue', 'default', 'delegate', 'do', 'else', 'enum', 'event',
-  'explicit', 'extern', 'false', 'finally', 'fixed', 'for', 'foreach', 'from', 'get',
-  'global', 'goto', 'if', 'implicit', 'in', 'init', 'interface', 'internal', 'into', 'is',
-  'join', 'let', 'lock', 'namespace', 'new', 'null', 'on', 'operator', 'orderby', 'out',
-  'override', 'params', 'partial', 'private', 'protected', 'public', 'readonly', 'record',
-  'ref', 'remove', 'required', 'return', 'sealed', 'select', 'set', 'sizeof', 'stackalloc',
-  'static', 'struct', 'switch', 'this', 'throw', 'true', 'try', 'typeof', 'unchecked',
-  'unsafe', 'using', 'value', 'virtual', 'volatile', 'when', 'where', 'while', 'with', 'yield',
-])
+export const keywords = /* @__PURE__ */ words('else for if return break false true while do continue in case enum try const switch catch class default null struct throw as goto static finally from interface private public volatile extern is protected when where yield abstract async await new on operator override readonly select set this with foreach get global init internal let namespace out sizeof using virtual explicit into join ref required sealed typeof unsafe base checked delegate event fixed implicit lock orderby params partial record remove stackalloc unchecked value')
 
-export const typeKeywords = new Set([
-  'bool', 'byte', 'char', 'decimal', 'double', 'dynamic', 'float', 'int', 'long', 'nint',
-  'nuint', 'object', 'sbyte', 'short', 'string', 'uint', 'ulong', 'ushort', 'void',
-])
+export const typeKeywords = /* @__PURE__ */ words('int float void bool double char long short byte object string uint decimal dynamic nint nuint sbyte ulong ushort')
 
 export { onCommentEnd, onCommentStart }
 

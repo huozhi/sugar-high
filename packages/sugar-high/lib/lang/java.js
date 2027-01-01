@@ -1,18 +1,10 @@
 // @ts-check
 import { onCommentStart, onCommentEnd } from '../presets/clike-base.js'
+import { words } from '../presets/words.js'
 
-export const typeKeywords = new Set([
-  'boolean', 'byte', 'char', 'double', 'float', 'int', 'long', 'short', 'void',
-])
+export const typeKeywords = /* @__PURE__ */ words('int float void double char long short byte boolean')
 
-export const keywords = new Set([
-  'abstract', 'assert', 'break', 'case', 'catch', 'class', 'const', 'continue',
-  'default', 'do', 'else', 'enum', 'extends', 'final', 'finally', 'for', 'goto',
-  'if', 'implements', 'import', 'instanceof', 'interface', 'native', 'new',
-  'package', 'private', 'protected', 'public', 'return', 'static', 'strictfp',
-  'super', 'switch', 'synchronized', 'this', 'throw', 'throws', 'transient',
-  'try', 'volatile', 'while',
-])
+export const keywords = /* @__PURE__ */ words('else for if return break while do continue case enum try const switch catch class default throw goto static finally import interface private public volatile protected abstract final new super this implements package assert extends instanceof throws native strictfp synchronized transient')
 
 export { onCommentStart, onCommentEnd }
 export { tripleQuoted as onLiteral } from '../presets/strings.js'
