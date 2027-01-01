@@ -1,5 +1,5 @@
 // @ts-check
-import { onCommentEnd, onCommentStart } from '../presets/clike-base.js'
+import { onCommentStart, onNestedCommentEnd as onCommentEnd } from '../presets/clike-base.js'
 
 export const keywords = new Set([
   'as', 'break', 'const', 'continue', 'crate', 'else', 'enum', 'extern', 'false', 'fn', 'for',

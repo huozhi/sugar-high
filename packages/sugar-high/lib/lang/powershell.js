@@ -6,6 +6,6 @@ export const keywords = new Set(['begin','break','catch','class','continue','dat
 export const onCommentStart = (curr, next) =>
   curr === '#' ? 1 : curr === '<' && next === '#' ? 2 : 0
 
-/** @param {string} prev @param {string} curr */
-export const onCommentEnd = (prev, curr) =>
-  curr === '\n' ? 1 : prev === '#' && curr === '>' ? 2 : 0
+/** @param {string} prev @param {string} curr @param {number} [index] @param {string} [_code] @param {number} [start] */
+export const onCommentEnd = (prev, curr, index, _code, start) =>
+  curr === '\n' ? 1 : prev === '#' && curr === '>' && !(index < start + 3) ? 2 : 0

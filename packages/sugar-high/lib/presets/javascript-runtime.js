@@ -103,7 +103,8 @@ const isQuote = (chr) => chr === '"' || chr === "'"
 const isCommentStart_Js = (curr, next) => curr === '/' ? '/*'.indexOf(next) + 1 : 0
 
 /** @returns {number} */
-const isCommentEnd_Js = (prev, curr) => prev === '*' && curr === '/' ? 2 : curr === '\n' ? 1 : 0
+const isCommentEnd_Js = (prev, curr, index, _code, start) =>
+  prev === '*' && curr === '/' && !(index < start + 3) ? 2 : curr === '\n' ? 1 : 0
 
 /**
  * @param {string} code
