@@ -36,6 +36,14 @@ describe('second-wave language presets', () => {
     ])
   })
 
+  it('keeps PHP attributes out of comments', () => {
+    const source = "#[Route('/api', methods: ['GET'])] # note\n#[\n  Required,\n]\nfunction run() {} #note"
+    const actual = getTokensAsString(tokenize(source, { lang: 'php' }))
+    expect(actual).toContain('Route => class')
+    expect(actual).toContain("'/api' => string")
+    expect(actual.filter(token => token.endsWith('=> comment'))).toEqual(['# note => comment', '#note => comment'])
+  })
+
   it('highlights TOML bare and quoted keys', () => {
     const actual = getTokensAsString(tokenize('name = "web"\n"quoted key" = 1\n[server]\nport = 8080', {
       lang: 'toml',
