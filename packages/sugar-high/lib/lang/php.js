@@ -9,3 +9,5 @@ export { onCommentEnd }
 // `#[` opens an attribute, such as `#[Route('/')]`.
 /** @param {string} curr @param {string | undefined} next */
 export const onCommentStart = (curr, next) => next === '[' ? 0 : onCommentStartWithHash(curr, next)
+
+export { heredoc as onLiteral } from '../presets/strings.js'

@@ -1,4 +1,5 @@
 export const keywords: Set<string>;
+export { heredoc as onLiteral } from '../presets/strings.js';
 export function onCommentStart(
   curr: string,
   next: string,

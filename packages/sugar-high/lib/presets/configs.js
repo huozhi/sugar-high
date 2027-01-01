@@ -111,6 +111,7 @@ function createConfigs() {
       keywords: shell.keywords,
       onCommentStart: shell.onCommentStart,
       onCommentEnd: shell.onCommentEnd,
+      onLiteral: shell.onLiteral,
     },
     cpp: {
       keywords: cpp.keywords,
@@ -156,6 +157,7 @@ function createConfigs() {
       keywords: ruby.keywords,
       onCommentStart: ruby.onCommentStart,
       onCommentEnd: ruby.onCommentEnd,
+      onLiteral: ruby.onLiteral,
     },
     kotlin: {
       keywords: kotlin.keywords,
@@ -176,6 +178,7 @@ function createConfigs() {
       typeKeywords: php.typeKeywords,
       onCommentStart: php.onCommentStart,
       onCommentEnd: php.onCommentEnd,
+      onLiteral: php.onLiteral,
     },
     toml: {
       keywords: toml.keywords,
@@ -209,6 +212,7 @@ function createConfigs() {
       keys: hcl.keys,
       onCommentStart: hcl.onCommentStart,
       onCommentEnd: hcl.onCommentEnd,
+      onLiteral: hcl.onLiteral,
     },
     zig: {
       keywords: zig.keywords,

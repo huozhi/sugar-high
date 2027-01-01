@@ -9,3 +9,5 @@ export { onCommentEnd } from '../presets/hash-comment-base.js'
 /** @param {string} curr @param {string} _next @param {number} index @param {string} code */
 export const onCommentStart = (curr, _next, index, code) =>
   curr === '#' && (!index || /[\s;&|()<>`]/.test(code[index - 1])) ? 1 : 0
+
+export { heredoc as onLiteral } from '../presets/strings.js'

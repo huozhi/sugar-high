@@ -35,3 +35,5 @@ export function onCommentEnd(_prev, curr, index, code) {
   if (/^=end(?:\s|$)/.test(line)) return 2
   return 1
 }
+
+export { heredoc as onLiteral } from '../presets/strings.js'
