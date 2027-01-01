@@ -16,32 +16,70 @@ jobs:
   comment:
     if: >-
       github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.pull_requests[0]
+      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - name: Download bundle size report
-        uses: actions/download-artifact@v7
-        with:
-          name: bundle-size-report-${{ github.event.workflow_run.pull_requests[0].number }}
-          path: report
-          github-token: ${{ github.token }}
-          run-id: ${{ github.event.workflow_run.id }}
-      - name: Update pull request comment
+      # `workflow_run.pull_requests` is empty for forks, so look the pull request up by its head.
+      - name: Find pull request
+        id: pull-request
         uses: actions/github-script@v8
         with:
           script: |
+            const { head_repository, head_branch, head_sha } = context.payload.workflow_run
+            if (!head_repository) return core.notice('The head repository no longer exists.')
+            const pulls = await github.paginate(github.rest.pulls.list, {
+              ...context.repo,
+              state: 'open',
+              head: `${head_repository.owner.login}:${head_branch}`,
+            })
+            const pull = pulls.find(({ head }) =>
+              head.sha === head_sha && head.repo?.id === head_repository.id
+            )
+            if (!pull) return core.notice(`No open pull request is at ${head_sha}.`)
+            core.setOutput('number', pull.number)
+      - name: Download bundle size report
+        if: steps.pull-request.outputs.number
+        uses: actions/download-artifact@v7
+        with:
+          name: bundle-size-report-${{ steps.pull-request.outputs.number }}
+          path: report
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      # Code from the pull request wrote the report, so only copy rows that look like sizes.
+      - name: Update pull request comment
+        if: steps.pull-request.outputs.number
+        uses: actions/github-script@v8
+        env:
+          PULL_REQUEST: ${{ steps.pull-request.outputs.number }}
+        with:
+          script: |
             const fs = require('fs')
-            const body = fs.readFileSync('report/size-report.md', 'utf8')
+            const row = /^\| `sugar-high(?:\/[a-z]+)?` \| [\d.]+ KiB \| [\d.]+ KiB \| (?:—|[+−]\d+ B \([+−][\d.]+%\)) \|$/
+            const rows = fs.readFileSync('report/size-report.md', 'utf8')
+              .split('\n')
+              .filter(line => row.test(line))
+              .slice(0, 10)
+            if (!rows.length) return core.setFailed('The report has no bundle sizes.')
+            const marker = '<!-- sugar-high-size-report -->'
+            const body = [
+              marker,
+              '### Bundle size',
+              '',
+              '| Entry | Base gzip | PR gzip | Change |',
+              '| --- | ---: | ---: | ---: |',
+              ...rows,
+              '',
+              '_Bun browser ESM bundle, minified and gzip-compressed._',
+            ].join('\n')
             const { owner, repo } = context.repo
-            const issue_number = context.payload.workflow_run.pull_requests[0].number
+            const issue_number = Number(process.env.PULL_REQUEST)
             const comments = await github.paginate(github.rest.issues.listComments, {
               owner,
               repo,
               issue_number,
             })
             const previous = comments.find(comment =>
-              comment.user?.type === 'Bot' && comment.body?.includes('<!-- sugar-high-size-report -->')
+              comment.user?.type === 'Bot' && comment.body?.includes(marker)
             )
             if (previous) {
               await github.rest.issues.updateComment({ owner, repo, comment_id: previous.id, body })
